@@ -13,4 +13,4 @@ window.REPARTO_LOCAL = 'shivos';
 window.REPARTO_OWNER = 'ivanyacar@gmail.com';
 // Clave pública de avisos (Firebase Console → Configuración del proyecto → Cloud Messaging → Certificados push web → Generar par de claves).
 // Mientras esté vacía, la app del repartidor no ofrece activar avisos.
-window.FCM_VAPID_KEY = '';
+window.FCM_VAPID_KEY = 'BIDck0qJ2B6a9EW_ie3ikkCRK12sLxBhzJPAOiSAvtEoFH_NpnhPHfQw8VxI2v-FrtWE8oh_PZtZb0HEJamG-qI';
