@@ -89,6 +89,16 @@ service cloud.firestore {
           && request.resource.data.pago is string && request.resource.data.pago.size() <= 120;
       }
 
+      // Celu del repartidor para los avisos push (lo registra él desde su app; el panel solo lo lee).
+      match /tokens/{k} {
+        allow read: if isStaff(l) || (isRider(l) && k == rkey());
+        allow create, update, delete: if isRider(l) && k == rkey();
+      }
+      // Avisos de "sin señal" ya enviados (los escribe el servidor; el panel los muestra).
+      match /alertas/{k} {
+        allow read: if isStaff(l);
+      }
+
       // Posición en vivo de cada repartidor.
       match /pos/{k} {
         allow read: if isStaff(l);

@@ -11,3 +11,6 @@ window.FIREBASE_CONFIG = {
 window.REPARTO_LOCAL = 'shivos';
 // Dueño: único que puede crear el local la primera vez.
 window.REPARTO_OWNER = 'ivanyacar@gmail.com';
+// Clave pública de avisos (Firebase Console → Configuración del proyecto → Cloud Messaging → Certificados push web → Generar par de claves).
+// Mientras esté vacía, la app del repartidor no ofrece activar avisos.
+window.FCM_VAPID_KEY = '';

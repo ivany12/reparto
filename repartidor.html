@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Shivos Reparto</title>
 <link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
@@ -93,6 +95,7 @@ h2{margin:0;font-family:var(--display);font-weight:400;font-size:24px;letter-spa
 <script src="map.js"></script>
 <script type="module">
 import { ref, col, getDoc, setDoc, updateDoc, onSnapshot, query, where, deleteField, keyOf, login, onUser, logout } from './fb.js';
+import { estadoAvisos, activarAvisos } from './push.js';
 const $app = document.getElementById('app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = n => '$ ' + Math.round(n || 0).toLocaleString('es-AR');
@@ -101,6 +104,7 @@ const ls = { get: k => { try { return localStorage.getItem(k); } catch { return 
 let EMAIL = '', ME = '', LOC = null, orders = [], listos = [], order = [], unsub = [];
 const quitados = new Set(); // listos que Nacho destildó
 let ordenSal = []; // orden en que elige llevar los listos (ids)
+let push = estadoAvisos(); // avisos al celu: off | iphone | pedir | bloqueado | ok
 let pos = null, gps = 'idle', watchId = null, lastSent = 0, lock = null;
 let fin = false, finT = 0, vuelta = false, hadStops = false; // fin: acaba de entregar el último · vuelta: volviendo al local
 const screen = html => { render.last = null; $app.innerHTML = html; };
@@ -127,6 +131,7 @@ onUser(async user => {
   if (LOC.color && /^#[0-9a-f]{6}$/i.test(LOC.color)) document.documentElement.style.setProperty('--acc', LOC.color);
   try { order = JSON.parse(ls.get('rep_order') || '[]'); } catch { order = []; }
   watchOrders();
+  activarAvisos(EMAIL, ME, false).then(r => { push = r; render(); }).catch(() => { push = estadoAvisos(); });
 });
 
 /* ── pedidos ── */
@@ -226,7 +231,14 @@ function onPos(p) {
 async function wake() {
   try { if ('wakeLock' in navigator && !lock && document.visibilityState === 'visible') { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; render(); }); render(); } } catch { }
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && watchId !== null) { wake(); publish(true); } });
+let ocultoDesde = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { ocultoDesde = Date.now(); return; }
+  if (watchId === null) return;
+  // Volvió de segundo plano: el celu pudo haber cortado el GPS, así que se vuelve a pedir y se avisa al local enseguida.
+  if (ocultoDesde && Date.now() - ocultoDesde > 20000) { navigator.geolocation.clearWatch(watchId); watchId = null; startGps(); }
+  ocultoDesde = 0; wake(); publish(true);
+});
 function publish(force) {
   const now = Date.now();
   if (!pos || !ME) return;
@@ -483,6 +495,9 @@ function render() {
   const gpsChip = { ok: ['ok', 'GPS activo'], wait: ['warn', 'Buscando GPS…'], denied: ['warn', 'GPS sin permiso'], no: ['warn', 'Sin GPS'], idle: ['', 'GPS en espera'] }[gps];
   const head = '<header class="rh"><span class="wm">' + esc(LOC.nombre || 'Shivo\'s') + '</span><span class="rt">Reparto</span><span class="sp"></span>' +
     '<span class="chip ' + gpsChip[0] + '"><i></i>' + gpsChip[1] + '</span><button class="chip" id="who" aria-label="Salir">' + esc(ME) + '</button></header>';
+  const pushMsg = push === 'pedir' ? '<div class="banner">🔔 Activá los avisos: si el local te pierde de vista, te suena el celu para que vuelvas a abrir la app. <button class="btn y" id="pushon" style="margin-top:8px;width:100%">Activar avisos</button></div>'
+    : push === 'iphone' ? '<div class="banner">🔔 Para recibir avisos en iPhone: en Safari tocá Compartir → «Agregar a inicio» y abrí Reparto desde ese ícono.</div>'
+    : push === 'bloqueado' ? '<div class="banner">🔔 Los avisos están bloqueados. Activá las notificaciones de esta app en los ajustes del celu.</div>' : '';
   let body, act = '';
   const chosen = listos.filter(o => !quitados.has(o.id));
   const lord = listosOrd(), lch = lord.filter(o => !quitados.has(o.id));
@@ -521,10 +536,11 @@ function render() {
     const got = !!cur.llegoT;
     act = '<div class="act"><button class="go ' + (got ? 'ok' : '') + '" id="go">' + (got ? 'Entregado ✓' : 'Llegué a ' + esc(cur.nombre || 'destino')) + '</button></div>';
   }
-  const html = head + body + act;
+  const html = head + pushMsg + body + act;
   if (html === render.last) { updateNav(); return; } // no tocamos el DOM si no cambió nada visible: así no se pierden toques
   $app.innerHTML = html; render.last = html;
   const w = document.getElementById('who'); if (w) w.onclick = logout;
+  const po = document.getElementById('pushon'); if (po) po.onclick = () => { po.disabled = true; activarAvisos(EMAIL, ME, true).then(r => { push = r; render(); toast(r === 'ok' ? 'Avisos activados' : 'No se activaron los avisos'); }).catch(e => { console.error(e); push = estadoAvisos(); render(); toast('No se pudieron activar los avisos'); }); };
   document.querySelectorAll('[data-first]').forEach(b => b.onclick = () => primero(orders.find(x => x.id === b.dataset.first)));
   const bs = document.getElementById('sug'); if (bs) bs.onclick = sugerir;
   const bl = document.getElementById('sugl'); if (bl) bl.onclick = sugerirListos;
