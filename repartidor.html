@@ -139,7 +139,7 @@ function watchOrders() {
   unsub.forEach(u => u()); unsub = [];
   const fail = err => { console.error(err); center('<h2>Sin conexión con el local</h2><p class="muted">' + esc(err.code) + '</p><button class="btn" onclick="location.reload()">Reintentar</button>'); };
   // En camino con este repartidor.
-  unsub.push(onSnapshot(col('dirs'), snap => { DIRS = {}; snap.forEach(d => DIRS[d.id] = d.data()); }, () => { }));
+  unsub.push(onSnapshot(col('dirs'), snap => { SAVED = {}; snap.forEach(d => SAVED[d.id] = d.data()); }, () => { }));
   unsub.push(onSnapshot(query(col('pedidos'), where('repartidorEmail', '==', EMAIL), where('estado', '==', 'camino')), snap => {
     orders = []; snap.forEach(d => orders.push(d.data()));
     // pedido nuevo que le asignaron solo (la caja lo marcó "Enviado" en Fudo): suena, vibra y avisa que deje la pantalla prendida
@@ -182,7 +182,7 @@ function moverListo(id, d) {
   ordenSal = ch.concat(listos.map(o => o.id).filter(x => !ch.includes(x)));
   render();
 }
-let DIRS = {}; GEO.setKnown(k => (k && DIRS[k]) || null); // direcciones que el local ubicó a mano
+let SAVED = {}; GEO.setKnown(k => (k && SAVED[k]) || null); // direcciones que el local ubicó a mano
 const geoTried = new Set();
 function ensureGeo(o) {
   if (o.geo || geoTried.has(o.id) || !o.dir) return;
