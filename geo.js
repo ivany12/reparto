@@ -76,43 +76,78 @@
     return { lat: +x.lat, lng: +x.lon, label: String(x.display_name || '').split(',').slice(0, 4).join(','), src: 'osm', exact: !!(x.address && x.address.house_number) };
   };
 
+  /* Dirección -> { calle, altura }. Descarta código postal, ciudad, piso/depto ("casa", "6D", "Planta alta") y no confunde "9 de Julio" con la altura. */
+  function parseDir(dir) {
+    const t = String(dir || '').replace(/\b[A-Z]\d{4}[A-Z]{3}\b/g, ' ').replace(/\bC\.?P\.?\s*\d{4}\b/gi, ' ');
+    const segs = t.split(',').map(x => x.trim()).filter(Boolean);
+    const seg = segs.find(x => /\d/.test(x)) || segs[0] || '';
+    const nums = []; let m; const re = /\d{1,5}(?!\d)/g;
+    while ((m = re.exec(seg))) { if (/^\s*(de\b|º|°)/i.test(seg.slice(m.index + m[0].length))) continue; nums.push({ v: m[0], i: m.index }); }
+    const n = nums.find(x => x.v.length >= 3) || nums[0]; // la altura: el primer número de 3+ cifras (si no hay, el primero)
+    if (!n) return { calle: normDir(seg), altura: '' };
+    return { calle: normDir(seg.slice(0, n.i)).replace(/[\s,.]+$/, ''), altura: n.v };
+  }
+  /* Clave estable de una dirección (para recordar las que se ubicaron a mano). */
+  function keyDir(dir) {
+    const p = parseDir(dir);
+    const s = (p.calle + ' ' + p.altura).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\b(avenida|calle|pasaje|boulevard|diagonal|camino)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+    return 'a' + h.toString(36) + s.length;
+  }
+  let known = null; // función(clave) -> {lat,lng} | null: direcciones que ya se ubicaron a mano (la pone cada pantalla)
+  const setKnown = fn => { known = fn; };
+
   /* Dirección -> lista de candidatos [{lat,lng,label,src,exact}] (los exactos primero). Vacía si no encuentra nada.
-     Prueba variantes del texto (Pje -> Pasaje, sin "Pasaje") en Georef (CABA y provincia de Buenos Aires) y, si no hay una exacta, en OpenStreetMap. */
+     Prueba variantes del texto en Georef (CABA y provincia de Buenos Aires) y, si no hay una exacta, en OpenStreetMap:
+     "Pje" -> Pasaje, sin "Pasaje", sin iniciales ("Rufino J. Cuervo" -> "Rufino Cuervo"), primer + último nombre. Como última chance, solo el último nombre (queda "aproximada"). */
   async function search(dir, near) {
     dir = String(dir || '').trim();
     if (dir.length < 4) return [];
-    const m = dir.match(/^(.*?\d{1,5})/); // calle + altura; descarta piso/depto
-    const base = normDir(m ? m[1] : dir);
-    const vs = [...new Set([base, base.replace(TIPO, '')])].filter(Boolean);
+    const p = parseDir(dir), alt = p.altura ? ' ' + p.altura : '';
     const out = [];
+    const k = known && p.altura ? known(keyDir(dir)) : null;
+    if (k && isFinite(k.lat) && isFinite(k.lng)) out.push({ lat: +k.lat, lng: +k.lng, label: 'ubicación guardada', src: 'guardada', exact: true, lvl: -1 });
+    const noTipo = p.calle.replace(TIPO, '');
+    const noInit = noTipo.split(' ').filter(w => w.replace(/\./g, '').length > 1).join(' ');
+    const w = noInit.split(' ').filter(Boolean);
+    const ends = w.length >= 3 ? w[0] + ' ' + w[w.length - 1] : noInit;
+    const last = w.length >= 2 && w[w.length - 1].length >= 4 ? w[w.length - 1] : '';
+    const uniq = a => [...new Set(a.filter(Boolean))];
+    const L0 = uniq([p.calle, noTipo]).map(c => c + alt);              // el texto tal cual
+    const L1 = uniq([noInit, ends]).filter(c => !L0.includes(c + alt)).map(c => c + alt); // sin iniciales / primer + último
+    const L2 = p.altura && last ? [last + alt] : [];                    // último recurso: solo el apellido de la calle
     // near = {lat,lng,km}: solo direcciones dentro de esa zona (ej. la zona de reparto del local). Las de afuera se cuentan en .lejos.
     let lejos = 0, lejosEj = '';
-    const add = c => {
+    const all = [];
+    const add = (c, lvl, exact) => {
       if (!c) return;
       if (near && dist(c, near) > near.km * 1000) { lejos++; lejosEj = lejosEj || c.label; return; }
-      if (!out.some(o => dist(o, c) < 30)) out.push(c);
+      all.push({ ...c, lvl, exact: exact && c.exact });
     };
     const G = 'https://apis.datos.gob.ar/georef/api/direcciones?max=10&direccion=';
-    const jobs = [];
-    vs.forEach(q => ['02', '06'].forEach(prov => jobs.push(getJson(G + encodeURIComponent(q) + '&provincia=' + prov).then(j => ((j && j.direcciones) || []).forEach(d => add(fromGeoref(d)))))));
-    await Promise.all(jobs);
+    const georef = (qs, lvl, exact) => Promise.all(qs.flatMap(q => ['02', '06'].map(prov => getJson(G + encodeURIComponent(q) + '&provincia=' + prov).then(j => ((j && j.direcciones) || []).forEach(d => add(fromGeoref(d), lvl, exact))))));
+    await Promise.all([georef(L0, 0, true), georef(L1, 1, true)]);
     let vb = '';
     if (near) { const dl = near.km / 111, dg = near.km / (111 * Math.cos(near.lat * Math.PI / 180)); vb = '&bounded=1&viewbox=' + [near.lng - dg, near.lat + dl, near.lng + dg, near.lat - dl].map(x => x.toFixed(5)).join(','); }
-    if (!out.some(c => c.exact)) {
-      for (const q of vs.slice(0, 2)) {
+    if (!all.some(c => c.exact) && !out.length) {
+      for (const q of [...L0, ...L1].slice(0, 3)) {
         const j = await getJson('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=1&countrycodes=ar' + vb + '&q=' + encodeURIComponent(q + ', Buenos Aires'));
-        (Array.isArray(j) ? j : []).forEach(x => add(fromOsm(x)));
+        (Array.isArray(j) ? j : []).forEach(x => add(fromOsm(x), 2, true));
       }
     }
-    out.sort((a, b) => (b.exact ? 1 : 0) - (a.exact ? 1 : 0));
+    if (!all.length && !out.length && L2.length) await georef(L2, 3, false);
+    const dn = c => near ? dist(c, near) : 0;
+    all.sort((a, b) => (b.exact ? 1 : 0) - (a.exact ? 1 : 0) || a.lvl - b.lvl || dn(a) - dn(b));
+    all.forEach(c => { if (!out.some(o => dist(o, c) < 30)) out.push(c); });
     const res = out.slice(0, 5); res.lejos = lejos; res.lejosEj = lejosEj;
     return res;
   }
-  /* Primer candidato como {lat,lng,src} o null. */
+  /* Primer candidato como {lat,lng,src} (con aprox:true si no es seguro) o null. */
   async function geocode(dir, near) {
     const r = await search(dir, near);
-    return r[0] ? { lat: r[0].lat, lng: r[0].lng, src: r[0].src } : null;
+    return r[0] ? { lat: r[0].lat, lng: r[0].lng, src: r[0].src, ...(r[0].exact ? {} : { aprox: true }) } : null;
   }
 
-  window.GEO = { waPhone, dist, bearing, etaMin, firstName, token, geocode, search, inBox };
+  window.GEO = { waPhone, dist, bearing, etaMin, firstName, token, geocode, search, inBox, parseDir, keyDir, setKnown };
 })();

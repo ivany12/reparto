@@ -65,6 +65,7 @@ h2{margin:0;font-family:var(--display);font-weight:400;font-size:24px;letter-spa
 .tag.cobrar{background:var(--warn);color:#000;border-color:var(--warn)}.tag.ok{color:var(--ok);border-color:var(--ok)}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .warn{color:var(--warn)}.okc{color:var(--ok)}
+.geoalert{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--warn);border-radius:12px;background:#2a1a10}.geoalert .row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.geoalert i{font-style:normal;font-size:13px}
 /* modal */
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:2000;display:flex;align-items:flex-end;justify-content:center}
 .md{background:var(--panel);border:1px solid var(--line);border-radius:22px 22px 0 0;width:min(560px,100%);max-height:92dvh;overflow-y:auto;padding:16px max(18px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
@@ -121,6 +122,9 @@ const BASE_FALLBACK = { lat: -34.6045, lng: -58.4895 };
 // Zona de reparto: las direcciones que se buscan al cargar un pedido tienen que caer dentro de este radio (km) del local.
 const radioKm = () => { const r = +(LOC && LOC.radio); return r > 0 ? r : 6; };
 const zona = () => { const b = (LOC && LOC.base) || BASE_FALLBACK; return { lat: b.lat, lng: b.lng, km: radioKm() }; };
+// Direcciones que alguien ubicó a mano en el mapa: se recuerdan, así el próximo pedido a esa dirección sale ubicado solo.
+let DIRS = {}; GEO.setKnown(k => (k && DIRS[k]) || null);
+const recordar = (dir, g) => { const k = GEO.keyDir(dir); if (k && g && isFinite(g.lat) && isFinite(g.lng)) setDoc(ref('dirs', k), { lat: g.lat, lng: g.lng, dir: String(dir).slice(0, 120), t: Date.now() }).catch(() => { }); };
 
 let EMAIL = '', LOC = null, pedidos = [], posiciones = {}, alertas = {}, placing = null, selId = null, started = false;
 const isOwner = () => LOC && LOC.owner === EMAIL;
@@ -187,6 +191,7 @@ function start() {
   onSnapshot(ref(), s => { if (s.exists()) { LOC = s.data(); drawRiders(); drawMap(); } });
   onSnapshot(query(col('pedidos'), where('creado', '>=', startOfDay(1))), snap => { pedidos = []; snap.forEach(d => pedidos.push(d.data())); drawList(); drawMap(); avisarFudoEntregados(); }, err => toast('Sin conexión con la base: ' + err.code));
   onSnapshot(col('inbox'), snap => (snap.docChanges ? snap.docChanges() : []).forEach(ch => { if (ch.type !== 'removed') importarFudo(ch.doc.data(), ch.doc.id); }), () => { });
+  onSnapshot(col('dirs'), snap => { DIRS = {}; snap.forEach(d => DIRS[d.id] = d.data()); }, () => { });
   onSnapshot(col('alertas'), snap => { alertas = {}; snap.forEach(d => alertas[d.id] = d.data()); drawList(); }, () => { });
   onSnapshot(col('pos'), snap => { posiciones = {}; snap.forEach(d => posiciones[d.id] = d.data()); drawRiders(); drawList(); drawMap(); }, () => { });
   setInterval(() => { drawList(); drawRiders(); }, 30000);
@@ -258,7 +263,9 @@ function drawList() {
   const by = e => pedidos.filter(o => o.estado === e).sort((a, b) => a.creado - b.creado);
   const sec = (t, l, empty, rev, extra) => '<div class="sec"><h3>' + t + ' <small>' + l.length + (extra || '') + '</small></h3>' + (l.length ? (rev ? l.slice().reverse() : l).map(card).join('') : '<p class="empty">' + empty + '</p>') + '</div>';
   const hoy = dayKey(Date.now()), ent = by('entregado').filter(o => dayKey(o.entregaT || o.creado) === hoy);
-  const html = sec('Cocinando', by('cocina'), 'Sin pedidos en cocina.') + sec('Listos para despachar', by('listo'), 'Nada esperando repartidor.') +
+  const sinU = activos().filter(o => !o.geo || o.geo.aprox).sort((a, b) => a.creado - b.creado);
+  const aviso = sinU.length ? '<div class="geoalert"><b>⚠ ' + (sinU.length === 1 ? 'Un pedido sin ubicación segura' : sinU.length + ' pedidos sin ubicación segura') + '</b><span class="muted">Si no está bien ubicado, el repartidor no ve la parada en su mapa. Ubicalo antes de que salga.</span>' + sinU.map(o => '<div class="row"><span><b>#' + o.num + '</b> ' + esc(o.dir) + ' <i class="warn">' + (o.geo ? 'aproximada' : 'sin ubicar') + '</i></span><button class="btn sm y" data-a="ubicar" data-id="' + o.id + '">Ubicar en mapa</button></div>').join('') + '</div>' : '';
+  const html = aviso + sec('Cocinando', by('cocina'), 'Sin pedidos en cocina.') + sec('Listos para despachar', by('listo'), 'Nada esperando repartidor.') +
     sec('En camino', by('camino'), 'Nadie en la calle.') + sec('Entregados hoy', ent, 'Todavía no entregaste ninguno hoy.', true, promViaje(ent));
   if (html === drawList.last) return;
   const sc = el.scrollTop; el.innerHTML = html; el.scrollTop = sc; drawList.last = html;
@@ -278,7 +285,7 @@ function onList(ev) {
   const o = pedidos.find(x => x.id === b.dataset.id); if (!o) return;
   const a = b.dataset.a;
   if (a === 'listo') cambiar(o, 'listo');
-  if (a === 'despachar') despachar(o);
+  if (a === 'despachar') { if (!o.geo && !confirm('El pedido #' + o.num + ' no está ubicado en el mapa: la moto no va a ver la parada. ¿Despachar igual? (Cancelar para ubicarlo primero)')) return ubicar(o); despachar(o); }
   if (a === 'entregar') cambiar(o, 'entregado');
   if (a === 'despertar') despertar(o);
   if (a === 'editar') formPedido(o);
@@ -468,6 +475,7 @@ function formPedido(ed) {
     }
     const f = { nombre: t(d.nombre), tel: t(d.tel), dir: t(d.dir), depto: t(d.depto), nota: t(d.nota), cobrar: Math.max(0, parseInt(String(d.cobrar).replace(/\D/g, ''), 10) || 0), wa: !!d.wa, geo: sel && sel.exact ? { lat: sel.lat, lng: sel.lng, src: sel.src } : null };
     if (ed) editarPedido(ed, f); else crearPedido(f);
+    if (f.geo && f.geo.src === 'manual') recordar(f.dir, f.geo);
     closeModal();
   };
 }
@@ -616,6 +624,7 @@ function fijarUbicacion(ll) {
   const g = { lat: ll.lat, lng: ll.lng, src: 'manual' };
   updateDoc(ref('pedidos', o.id), { geo: g, upd: Date.now() }).catch(e => toast('No se pudo guardar: ' + e.code));
   if (o.track) updateDoc(ref('track', o.track), { dest: { lat: g.lat, lng: g.lng } }).catch(() => { });
+  recordar(o.dir, g);
   toast('Ubicación guardada');
 }
 </script>

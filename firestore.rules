@@ -94,6 +94,12 @@ service cloud.firestore {
         allow read: if isStaff(l) || (isRider(l) && k == rkey());
         allow create, update, delete: if isRider(l) && k == rkey();
       }
+      // Direcciones que el equipo ubicó a mano en el mapa (clave = calle + altura): el próximo pedido a esa dirección sale ubicado solo.
+      match /dirs/{k} {
+        allow read: if isStaff(l) || isRider(l);
+        allow create, update: if isStaff(l);
+      }
+
       // Avisos de "sin señal" ya enviados (los escribe el servidor; el panel los muestra).
       match /alertas/{k} {
         allow read: if isStaff(l);
