@@ -1,5 +1,5 @@
 /* Reparto · service worker de avisos (Firebase Cloud Messaging).
-   Recibe el aviso "perdimos tu señal" con la app cerrada o en segundo plano y lo muestra con vibración. */
+   Recibe los avisos ("pedido nuevo", "perdimos tu señal") con la app cerrada o en segundo plano y lo muestra con vibración. */
 self.window = self; // config.js escribe en window.*
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js', 'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js', 'config.js');
 firebase.initializeApp(self.FIREBASE_CONFIG);
@@ -10,10 +10,11 @@ messaging.onBackgroundMessage(payload => {
   const d = payload.data || {};
   return self.registration.showNotification(d.title || 'Shivo\'s Reparto', {
     body: d.body || '',
-    tag: 'sin-senal',            // un solo aviso en pantalla: el nuevo reemplaza al anterior
+    tag: d.tag || 'sin-senal',   // un solo aviso por tipo en pantalla: el nuevo reemplaza al anterior
     renotify: true,              // y vuelve a vibrar
     requireInteraction: true,    // queda hasta que lo toque
     vibrate: [400, 150, 400, 150, 400, 150, 400],
+    silent: false,               // con sonido del celu
     icon: 'icon-192.png',
     badge: 'icon-192.png',
     data: { url: d.url || 'repartidor.html' }

@@ -20,14 +20,14 @@ const SALIO_MIN_MS = 60 * 1000;        // no se avisa durante el primer minuto d
 const keyOf = e => String(e || '').trim().toLowerCase().replace(/\./g, ',');
 const col = n => db.collection('reparto').doc(LOCAL).collection(n);
 
-async function mandar(k, titulo, cuerpo) {
+async function mandar(k, titulo, cuerpo, tag) {
   const tdoc = await col('tokens').doc(k).get();
   const token = tdoc.exists && tdoc.data().token;
   if (!token) return 'sin-token';
   try {
     await getMessaging().send({
       token,
-      data: { title: titulo, body: cuerpo, url: 'repartidor.html' },
+      data: { title: titulo, body: cuerpo, url: 'repartidor.html', tag: tag || 'sin-senal' },
       webpush: { headers: { Urgency: 'high', TTL: '120' } },
       android: { priority: 'high' }
     });
@@ -41,6 +41,7 @@ async function mandar(k, titulo, cuerpo) {
 
 const textoPedidos = ps => ps.length === 1 ? (ps[0].nombre || 'cliente') + (ps[0].dir ? ' (' + ps[0].dir + ')' : '') : ps.length + ' pedidos';
 
+/* vigilarSenal también avisa de pedidos nuevos (cada 1 min). */
 exports.vigilarSenal = onSchedule({ schedule: 'every 1 minutes', region: REGION, timeZone: 'America/Argentina/Buenos_Aires', timeoutSeconds: 60 }, async () => {
   const now = Date.now();
   const snap = await col('pedidos').where('estado', '==', 'camino').get();
@@ -51,6 +52,15 @@ exports.vigilarSenal = onSchedule({ schedule: 'every 1 minutes', region: REGION,
     const k = keyOf(o.repartidorEmail);
     (porRider[k] = porRider[k] || { nombre: o.repartidor || '', pedidos: [] }).pedidos.push(o);
   });
+
+  // Pedido nuevo asignado por el local: push al celu (si tiene la app abierta ya le suena el beep de adentro).
+  const NUEVO_MAX_MS = 10 * 60 * 1000; // no se avisa de pedidos viejos (por ej. la primera vez que se activa esto)
+  for (const d of snap.docs) {
+    const o = d.data();
+    if (o.pushNuevo || !o.repartidorEmail || !o.salio || o.llegoT || now - o.salio > NUEVO_MAX_MS) continue;
+    const res = await mandar(keyOf(o.repartidorEmail), 'Pedido nuevo', textoPedidos([o]) + '. Abrí la app y dejá la pantalla prendida.', 'pedido-nuevo');
+    await d.ref.update({ pushNuevo: now, pushNuevoRes: res }).catch(() => { });
+  }
 
   // Alertas de repartidores que ya no tienen pedidos en camino: se limpian.
   const alertas = await col('alertas').get();

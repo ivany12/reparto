@@ -156,7 +156,44 @@ function watchOrders() {
   }, fail));
 }
 let vistos = null, aviso = null, salirT = 0;
+/* Sonido de pedido nuevo.
+   Antes era solo WebAudio, que el celu deja mudo hasta que se toca la pantalla y que el modo silencio de iPhone apaga.
+   Ahora es un <audio> (suena aunque el iPhone esté en silencio) que se habilita con el primer toque en cualquier parte. */
+let sonidoOK = false, tonoEl = null;
+function tonoURL() {
+  const sr = 22050, parte = [], beep = 0.2, gap = 0.1, pausa = 0.7;
+  const n = Math.floor(sr * (3 * (3 * beep + 2 * gap) + 2 * pausa)), buf = new Int16Array(n);
+  let t0 = 0;
+  for (let g = 0; g < 3; g++) {
+    for (let b = 0; b < 3; b++) {
+      const ini = Math.floor(t0 * sr), len = Math.floor(beep * sr);
+      for (let i = 0; i < len; i++) { const env = Math.min(1, i / 200, (len - i) / 400); const sq = Math.sin(2 * Math.PI * 988 * i / sr) + 0.5 * Math.sin(2 * Math.PI * 1976 * i / sr); buf[ini + i] = Math.max(-32767, Math.min(32767, sq * 0.6 * env * 32767)); }
+      t0 += beep + gap;
+    }
+    t0 += pausa - gap;
+  }
+  const hdr = new ArrayBuffer(44), v = new DataView(hdr), w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  return URL.createObjectURL(new Blob([hdr, buf.buffer], { type: 'audio/wav' }));
+}
+function tono() { if (!tonoEl) { tonoEl = new Audio(tonoURL()); tonoEl.preload = 'auto'; } return tonoEl; }
+/* Se llama dentro de un toque: deja el audio listo para que después suene solo cuando llegue un pedido. */
+function desbloquearSonido(probar) {
+  try {
+    const a = tono(); a.muted = !probar; a.currentTime = 0;
+    const p = a.play();
+    const listo = () => { sonidoOK = true; if (!probar) { a.pause(); a.currentTime = 0; } a.muted = false; render(); };
+    if (p && p.then) p.then(listo).catch(() => { });
+    else listo();
+  } catch { }
+  try { const C = window.AudioContext || window.webkitAudioContext; if (C) { const x = beep.a || (beep.a = new C()); x.resume && x.resume(); } } catch { }
+}
+['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (!sonidoOK) desbloquearSonido(false); }, { passive: true }));
 function beep() {
+  try { const a = tono(); a.muted = false; a.currentTime = 0; const p = a.play(); if (p && p.catch) p.catch(beepWA); } catch { beepWA(); }
+}
+function beepWA() {
   try {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     const a = beep.a || (beep.a = new C()); a.resume && a.resume();
@@ -284,7 +321,7 @@ function salir() {
   if (!ids.length) return;
   const t = Date.now(), base = orders.length;
   ids.forEach((o, i) => {
-    updateDoc(ref('pedidos', o.id), { estado: 'camino', repartidor: ME, repartidorEmail: EMAIL, salio: t, orden: base + i, upd: t }).catch(e => toast('No se pudo guardar: ' + e.code));
+    updateDoc(ref('pedidos', o.id), { estado: 'camino', repartidor: ME, repartidorEmail: EMAIL, salio: t, orden: base + i, upd: t, pushNuevo: t }).catch(e => toast('No se pudo guardar: ' + e.code));
     if (o.track) updateDoc(ref('track', o.track), { estado: 'camino', repartidor: ME, salio: t, upd: t }).catch(() => { });
   });
   ordenSal = [];
@@ -500,6 +537,7 @@ function render() {
   const pushMsg = push === 'pedir' ? '<div class="banner">🔔 Activá los avisos: si el local te pierde de vista, te suena el celu para que vuelvas a abrir la app. <button class="btn y" id="pushon" style="margin-top:8px;width:100%">Activar avisos</button></div>'
     : push === 'iphone' ? '<div class="banner">🔔 Para recibir avisos en iPhone: en Safari tocá Compartir → «Agregar a inicio» y abrí Reparto desde ese ícono.</div>'
     : push === 'bloqueado' ? '<div class="banner">🔔 Los avisos están bloqueados. Activá las notificaciones de esta app en los ajustes del celu.</div>' : '';
+  const sndMsg = sonidoOK ? '' : '<div class="banner">🔊 Tocá acá para activar el sonido de los pedidos nuevos. <button class="btn y" id="sndon" style="margin-top:8px;width:100%">Activar sonido (suena de prueba)</button></div>';
   let body, act = '';
   const chosen = listos.filter(o => !quitados.has(o.id));
   const lord = listosOrd(), lch = lord.filter(o => !quitados.has(o.id));
@@ -538,10 +576,11 @@ function render() {
     const got = !!cur.llegoT;
     act = '<div class="act"><button class="go ' + (got ? 'ok' : '') + '" id="go">' + (got ? 'Entregado ✓' : 'Llegué a ' + esc(cur.nombre || 'destino')) + '</button></div>';
   }
-  const html = head + pushMsg + body + act;
+  const html = head + sndMsg + pushMsg + body + act;
   if (html === render.last) { updateNav(); return; } // no tocamos el DOM si no cambió nada visible: así no se pierden toques
   $app.innerHTML = html; render.last = html;
   const w = document.getElementById('who'); if (w) w.onclick = logout;
+  const so = document.getElementById('sndon'); if (so) so.onclick = () => { desbloquearSonido(true); toast('Si sonó, está listo'); };
   const po = document.getElementById('pushon'); if (po) po.onclick = () => { po.disabled = true; activarAvisos(EMAIL, ME, true).then(r => { push = r; render(); toast(r === 'ok' ? 'Avisos activados' : 'No se activaron los avisos'); }).catch(e => { console.error(e); push = estadoAvisos(); render(); toast('No se pudieron activar los avisos'); }); };
   document.querySelectorAll('[data-first]').forEach(b => b.onclick = () => primero(orders.find(x => x.id === b.dataset.first)));
   const bs = document.getElementById('sug'); if (bs) bs.onclick = sugerir;
