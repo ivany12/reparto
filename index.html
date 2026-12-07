@@ -343,7 +343,7 @@ function riderAuto() {
 /* Igual que «Despachar →» del panel, pero sin preguntar: el pedido sale con ese repartidor. */
 function salirCon(o, rd) {
   const t = Date.now(), orden = pedidos.filter(p => p.estado === 'camino' && p.repartidorEmail === rd.email).length;
-  cambiar(o, 'camino', { repartidor: rd.name, repartidorEmail: rd.email, salio: t, orden, ...(o.listoT ? {} : { listoT: t }) });
+  cambiar(o, 'camino', { avisarNuevo: true, repartidor: rd.name, repartidorEmail: rd.email, salio: t, orden, ...(o.listoT ? {} : { listoT: t }) });
   if (o.track) updateDoc(ref('track', o.track), { repartidor: rd.name, salio: t }).catch(() => { });
 }
 function crearPedido(f, x = {}) {
@@ -351,7 +351,7 @@ function crearPedido(f, x = {}) {
   const rd = x.enviado ? riderAuto() : null; // si la caja lo marcó "Enviado" en Fudo, sale ya con el repartidor
   const num0 = pedidos.filter(o => dayKey(o.creado) === hoy).reduce((m, o) => Math.max(m, o.num || 0), 0) + 1;
   const num = Math.max(num0, crearPedido.u && crearPedido.u.d === hoy ? crearPedido.u.n + 1 : 0); crearPedido.u = { d: hoy, n: num }; // varios pedidos casi a la vez no repiten número
-  const o = { id, num, nombre: f.nombre, tel: f.tel, dir: f.dir, depto: f.depto, nota: f.nota, cobrar: f.cobrar, estado: rd ? 'camino' : (x.listo || x.enviado) ? 'listo' : 'cocina', track: tok, creado: t, upd: t, repartidor: '', repartidorEmail: '', linkEnviado: f.wa ? t : null, ...(x.listo || x.enviado ? { listoT: t } : {}), ...(rd ? { repartidor: rd.name, repartidorEmail: rd.email, salio: t, orden: pedidos.filter(p => p.estado === 'camino' && p.repartidorEmail === rd.email).length } : {}), ...(f.geo ? { geo: f.geo } : {}), ...(x.fudo ? { fudo: x.fudo, pagoFudo: x.pago || '' } : {}) };
+  const o = { id, num, nombre: f.nombre, tel: f.tel, dir: f.dir, depto: f.depto, nota: f.nota, cobrar: f.cobrar, estado: rd ? 'camino' : (x.listo || x.enviado) ? 'listo' : 'cocina', track: tok, creado: t, upd: t, repartidor: '', repartidorEmail: '', linkEnviado: f.wa ? t : null, ...(x.listo || x.enviado ? { listoT: t } : {}), ...(rd ? { avisarNuevo: true, repartidor: rd.name, repartidorEmail: rd.email, salio: t, orden: pedidos.filter(p => p.estado === 'camino' && p.repartidorEmail === rd.email).length } : {}), ...(f.geo ? { geo: f.geo } : {}), ...(x.fudo ? { fudo: x.fudo, pagoFudo: x.pago || '' } : {}) };
   setDoc(ref('pedidos', id), o).catch(e => toast('No se pudo guardar: ' + e.code));
   setDoc(ref('track', tok), { tok, pedidoId: id, num, nombre: GEO.firstName(f.nombre), dir: f.dir + (f.depto ? ' · ' + f.depto : ''), estado: TRACK_ESTADO[o.estado], local: LOC.nombre || '', tel: LOC.tel || '', color: LOC.color || '', antes: 0, upd: t, ...(rd ? { repartidor: rd.name, salio: t } : {}), ...(f.geo ? { dest: { lat: f.geo.lat, lng: f.geo.lng } } : {}) }).catch(() => { });
   if (f.wa) window.open(waUrl(o), '_blank'); // síncrono dentro del toque, para que el navegador no lo bloquee
@@ -509,7 +509,7 @@ function despachar(o0) {
     if (!ids.length) return toast('Elegí al menos un pedido');
     const key = b.dataset.r, name = LOC.riders[key], email = key.replace(/,/g, '.'), t = Date.now();
     const baseOrden = pedidos.filter(o => o.estado === 'camino' && o.repartidorEmail === email).length;
-    ids.forEach((id, i) => { const o = pedidos.find(x => x.id === id); if (o) { cambiar(o, 'camino', { repartidor: name, repartidorEmail: email, salio: t, orden: baseOrden + i }); if (o.track) updateDoc(ref('track', o.track), { repartidor: name, salio: t }).catch(() => { }); } });
+    ids.forEach((id, i) => { const o = pedidos.find(x => x.id === id); if (o) { cambiar(o, 'camino', { avisarNuevo: true, repartidor: name, repartidorEmail: email, salio: t, orden: baseOrden + i }); if (o.track) updateDoc(ref('track', o.track), { repartidor: name, salio: t }).catch(() => { }); } });
     closeModal(); toast('Despachado con ' + name);
   });
 }

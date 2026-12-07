@@ -352,7 +352,7 @@ function salirYa() {
   if (!ids.length) return;
   const t = Date.now(), base = orders.length;
   ids.forEach((o, i) => {
-    updateDoc(ref('pedidos', o.id), { estado: 'camino', repartidor: ME, repartidorEmail: EMAIL, salio: t, orden: base + i, upd: t, pushNuevo: t }).catch(e => toast('No se pudo guardar: ' + e.code));
+    updateDoc(ref('pedidos', o.id), { estado: 'camino', repartidor: ME, repartidorEmail: EMAIL, salio: t, orden: base + i, upd: t }).catch(e => toast('No se pudo guardar: ' + e.code));
     if (o.track) updateDoc(ref('track', o.track), { estado: 'camino', repartidor: ME, salio: t, upd: t }).catch(() => { });
   });
   ordenSal = [];

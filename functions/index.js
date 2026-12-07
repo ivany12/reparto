@@ -59,7 +59,7 @@ exports.vigilarSenal = onSchedule({ schedule: 'every 1 minutes', region: REGION,
   const NUEVO_MAX_MS = 10 * 60 * 1000; // no se avisa de pedidos viejos (por ej. la primera vez que se activa esto)
   for (const d of snap.docs) {
     const o = d.data();
-    if (o.pushNuevo || !o.repartidorEmail || !o.salio || o.llegoT || now - o.salio > NUEVO_MAX_MS) continue;
+    if (!o.avisarNuevo || o.pushNuevo || !o.repartidorEmail || !o.salio || o.llegoT || now - o.salio > NUEVO_MAX_MS) continue;
     const res = await mandar(keyOf(o.repartidorEmail), 'Pedido nuevo', textoPedidos([o]) + '. Abrí la app y dejá la pantalla prendida.', 'pedido-nuevo');
     await d.ref.update({ pushNuevo: now, pushNuevoRes: res }).catch(() => { });
   }
