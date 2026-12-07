@@ -3,7 +3,7 @@
      le llega una notificación al celu (vibración + sonido). Se repite cada 3 min, hasta MAX_AVISOS veces, y se corta cuando vuelve la señal.
    - despertar: lo llama el botón "Despertar" del panel para avisarle a mano (solo el equipo del local). */
 const { onSchedule } = require('firebase-functions/v2/scheduler');
-const { onCall, HttpsError } = require('firebase-functions/v2/https');
+const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https');
 const { initializeApp } = require('firebase-admin/app');
 const { getFirestore } = require('firebase-admin/firestore');
 const { getMessaging } = require('firebase-admin/messaging');
@@ -113,4 +113,63 @@ exports.despertar = onCall({ region: REGION }, async req => {
   const prev = await col('alertas').doc(k).get();
   await col('alertas').doc(k).set({ name: loc.data().riders[k], n: prev.exists ? prev.data().n : 0, t: Date.now(), desde: prev.exists ? prev.data().desde : Date.now(), resultado: res, manual: true });
   return { ok: res === 'ok', motivo: res };
+});
+
+/* ───────── Ubicación en segundo plano (iPhone) ─────────
+   Safari/PWA no puede mandar ubicación con la pantalla bloqueada ni con Google Maps adelante. La app gratuita «Traccar Client»
+   sí, y le manda la posición a esta función. Acá se hace lo mismo que hace repartidor.html al publicar: se actualiza la posición del repartidor
+   y el seguimiento (moto, cuántos faltan, minutos) de cada pedido que lleva en camino.
+   Identificación: el «ID del dispositivo» de Traccar es  <nombre del repartidor>-<clave>  (la clave es la misma de «Fudo en la caja»; el panel lo muestra en Ajustes).
+   Privacidad: si el repartidor no tiene pedidos en camino (ni está volviendo al local) la posición se descarta, no se guarda nada. */
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+const distM = (a, b) => {
+  const R = 6371000, rad = Math.PI / 180, dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+};
+function etaMin(from, stops) { // igual que GEO.etaMin del panel: línea recta x 1,35 a ~17 km/h + 2 min por parada intermedia
+  if (!from || !stops || !stops.length) return null;
+  const V = 17000 / 60; let prev = from, mins = 0;
+  for (let i = 0; i < stops.length; i++) {
+    const s = stops[i];
+    if (!s || !isFinite(s.lat) || !isFinite(s.lng)) return null;
+    mins += distM(prev, s) * 1.35 / V + (i > 0 ? 2 : 0); prev = s;
+  }
+  return Math.max(1, Math.round(mins));
+}
+const cacheGps = { t: 0, clave: '', riders: {} };
+exports.ubicacion = onRequest({ region: REGION, maxInstances: 5, timeoutSeconds: 30 }, async (req, res) => {
+  try {
+    const q = req.query || {}, b = req.body && typeof req.body === 'object' ? req.body : {}, lc = b.location || {}, co = lc.coords || {};
+    const id = String(q.id || q.deviceid || b.id || b.deviceid || b.device_id || '').trim();
+    const num = v => { const n = parseFloat(v); return isFinite(n) ? n : null; };
+    const lat = num(q.lat ?? b.lat ?? co.latitude), lng = num(q.lon ?? q.lng ?? b.lon ?? b.lng ?? co.longitude);
+    let hdg = num(q.bearing ?? q.heading ?? b.bearing ?? b.heading ?? co.heading);
+    if (hdg !== null && (hdg < 0 || hdg > 360)) hdg = null;
+    if (lat === null || lng === null || Math.abs(lat) > 90 || Math.abs(lng) > 180) return res.status(400).send('faltan lat y lon');
+    const now = Date.now();
+    let ts = q.timestamp ?? b.timestamp ?? lc.timestamp;
+    ts = ts === undefined || ts === '' ? now : isNaN(+ts) ? Date.parse(ts) : (+ts < 1e12 ? +ts * 1000 : +ts);
+    if (isFinite(ts) && now - ts > 120000) return res.status(200).send('vieja'); // posiciones guardadas sin conexión: no sirven
+    // quién es: <nombre>-<clave>
+    if (now - cacheGps.t > 60000) {
+      const [sec, loc] = await Promise.all([col('secretos').doc('ingest').get(), db.collection('reparto').doc(LOCAL).get()]);
+      cacheGps.clave = sec.exists ? String(sec.data().valor || '') : ''; cacheGps.riders = (loc.exists && loc.data().riders) || {}; cacheGps.t = now;
+    }
+    const cut = id.lastIndexOf('-');
+    const nombre = cut > 0 ? norm(id.slice(0, cut)) : '', clave = cut > 0 ? id.slice(cut + 1) : '';
+    const hit = Object.entries(cacheGps.riders).find(([, n]) => norm(n) === nombre);
+    if (!cacheGps.clave || clave !== cacheGps.clave || !hit) return res.status(403).send('ID no válido');
+    const [k, name] = hit, email = k.replace(/,/g, '.');
+    const [snap, pz] = await Promise.all([col('pedidos').where('estado', '==', 'camino').where('repartidorEmail', '==', email).get(), col('pos').doc(k).get()]);
+    const prev = pz.exists ? pz.data() : {};
+    const stops = snap.docs.map(d => d.data()).sort((a, c) => (a.orden || 0) - (c.orden || 0) || (a.salio || a.creado || 0) - (c.salio || c.creado || 0));
+    if (!stops.length && !(prev.vuelta && prev.activo)) return res.status(200).send('sin pedidos'); // fuera de servicio: no se guarda
+    const rumbo = hdg !== null ? Math.round(hdg) : (prev.hdg || 0), pos = { lat, lng };
+    await col('pos').doc(k).set({ name, lat, lng, hdg: rumbo, t: now, activo: true, via: 'traccar' }, { merge: true });
+    await Promise.all(stops.map((o, i) => !o.track ? null : col('track').doc(o.track).update({
+      moto: { lat, lng, hdg: rumbo, t: now }, antes: i, etaMin: etaMin(pos, stops.slice(0, i + 1).map(x => x.geo)), estado: o.llegoT ? 'llego' : 'camino', repartidor: name, upd: now
+    }).catch(() => { })));
+    return res.status(200).send('ok');
+  } catch (e) { console.error('ubicacion', e.message); return res.status(500).send('error'); }
 });

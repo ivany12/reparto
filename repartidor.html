@@ -301,6 +301,7 @@ document.addEventListener('visibilitychange', () => {
 function publish(force) {
   const now = Date.now();
   if (!pos || !ME) return;
+  if (document.visibilityState === 'hidden') return; // en segundo plano la posición es vieja: no se publica (el local ve «sin señal» y no pisa la de Traccar)
   if (!force && now - lastSent < 4000) return;
   lastSent = now;
   const s = stops();

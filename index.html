@@ -526,6 +526,7 @@ function ajustes() {
     (owner ? '<button type="button" class="btn sm" id="ra">+ Agregar repartidor</button>' : '') +
     '<p class="muted">Cada repartidor entra a <b>repartidor.html</b> con su Gmail.</p>' +
     '<h2 style="font-size:20px">Fudo en la caja</h2><p class="muted">Clave para la extensión de Chrome de la compu de caja. Se pega una sola vez ahí; sin ella nadie puede mandar pedidos.</p><div class="row"><button type="button" class="btn" id="fk">Ver o generar clave</button></div><input id="fkv" readonly hidden style="font-family:monospace">' +
+    (owner ? '<h2 style="font-size:20px">GPS en segundo plano (iPhone)</h2><p class="muted">Con la app gratis «Traccar Client» el iPhone sigue mandando la ubicación con la pantalla bloqueada y con Google Maps adelante. Acá ves qué cargarle a cada repartidor (pasos en GPS-SEGUNDO-PLANO.md).</p><div class="row"><button type="button" class="btn" id="gk">Ver datos para el celu</button></div><div id="gkv" style="display:none;flex-direction:column;gap:10px"></div>' : '') +
     '<h2 style="font-size:20px">Equipo del local</h2><label>Gmails con acceso al panel (uno por línea)<textarea id="s-s" rows="3"' + dis + '>' + esc(staff.join('\n')) + '</textarea></label>' +
     '<div class="acts"><button type="button" class="btn" data-x>Cerrar</button>' + (owner ? '<button type="button" class="btn y" id="sv">Guardar</button>' : '') + '</div>');
   m.querySelector('[data-x]').onclick = closeModal;
@@ -538,6 +539,19 @@ function ajustes() {
       if (!v) { const b = new Uint8Array(18); crypto.getRandomValues(b); v = Array.from(b, x => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]).join(''); await setDoc(ref('secretos', 'ingest'), { valor: v }); }
       box.value = v; box.hidden = false; box.select();
       try { await navigator.clipboard.writeText(v); toast('Clave copiada'); } catch { toast('Seleccionada: copiala (Ctrl+C)'); }
+    } catch (e) { toast('No se pudo: ' + (e.code || e.message)); }
+  };
+  m.querySelector('#gk').onclick = async () => {
+    const box = m.querySelector('#gkv');
+    try {
+      let s = await getDoc(ref('secretos', 'ingest')), v = s.exists() ? s.data().valor : '';
+      if (!v) { const b = new Uint8Array(18); crypto.getRandomValues(b); v = Array.from(b, x => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]).join(''); await setDoc(ref('secretos', 'ingest'), { valor: v }); }
+      const url = 'https://southamerica-east1-' + ((window.FIREBASE_CONFIG || {}).projectId || 'shivos-gestion') + '.cloudfunctions.net/ubicacion';
+      const nm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+      const rs = Object.values(LOC.riders || {});
+      box.innerHTML = '<label>Dirección del servidor (igual para todos)<input readonly value="' + esc(url) + '"></label>' +
+        (rs.length ? rs.map(n => '<label>ID del dispositivo de ' + esc(n) + '<input readonly value="' + esc(nm(n) + '-' + v) + '"></label>').join('') : '<p class="muted">Primero cargá a los repartidores arriba y guardá.</p>');
+      box.style.display = 'flex'; box.querySelectorAll('input').forEach(i => i.onclick = () => i.select());
     } catch (e) { toast('No se pudo: ' + (e.code || e.message)); }
   };
   const rl = m.querySelector('#rl');
