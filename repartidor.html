@@ -335,7 +335,18 @@ function entregado(o) {
   });
   sync();
 }
+/* No sale sin ubicación: antes de salir se pide/chequea el permiso de GPS dentro del toque (así el celu muestra el cartel de permiso).
+   Si está bloqueado no se despacha: se muestran los pasos para activarlo. */
+let salirChk = false;
 function salir() {
+  if (salirChk) return;
+  if (!navigator.geolocation) return salirYa();
+  salirChk = true;
+  navigator.geolocation.getCurrentPosition(() => { salirChk = false; salirYa(); },
+    e => { salirChk = false; if (e.code === 1) { gps = 'denied'; render(); toast('Activá la ubicación para poder salir'); } else salirYa(); }, // sin señal o lento: sale igual, el permiso está
+    { enableHighAccuracy: false, maximumAge: 120000, timeout: 8000 });
+}
+function salirYa() {
   salirT = Date.now();
   const ids = listosOrd().filter(o => !quitados.has(o.id));
   if (!ids.length) return;
@@ -562,7 +573,8 @@ function render() {
   const chosen = listos.filter(o => !quitados.has(o.id));
   const lord = listosOrd(), lch = lord.filter(o => !quitados.has(o.id));
   const avL = avisoL && Date.now() - avisoL.t < 60000 ? '<div class="banner" style="border-color:#F1BB00;background:#2a2100;font-weight:700">🛵 ' + esc(avisoL.txt) + '. Elegí cuáles llevás y tocá «Salir». Dejá la app abierta: sin la app el cliente no ve la moto.</div>' : '';
-  const listosHtml = listos.length ? avL + '<h3>Listos para salir</h3>' + (lch.length > 1 ? '<div class="cm">Elegí el orden en que los llevás con ↑ y ↓. El número es el orden de entrega.</div><button type="button" class="btn" id="sugl">Sugerir orden por cercanía</button>' : '') + lord.map(o => {
+  const gpsMsg = gps === 'denied' && !s.length && !vuelta && !fin ? '<div class="banner" style="border-color:#e5534b;background:#2a1010;font-weight:600">📍 La ubicación está bloqueada: sin ella no podés salir y el cliente no ve la moto.<br><br><b>Android (Chrome):</b> tocá el candado de la barra de arriba → Permisos → Ubicación → Permitir.<br><b>iPhone:</b> Ajustes → Privacidad y seguridad → Localización → Safari → «Al usar la app».<br><b>Si abriste el link desde WhatsApp o Instagram:</b> abrilo en Chrome o Safari.<br><button class="btn y" id="gpsretry" style="margin-top:10px;width:100%">Ya la activé, reintentar</button></div>' : '';
+  const listosHtml = listos.length ? gpsMsg + avL + '<h3>Listos para salir</h3>' + (lch.length > 1 ? '<div class="cm">Elegí el orden en que los llevás con ↑ y ↓. El número es el orden de entrega.</div><button type="button" class="btn" id="sugl">Sugerir orden por cercanía</button>' : '') + lord.map(o => {
     const cobrar = +o.cobrar || 0, ix = lch.findIndex(x => x.id === o.id), mvs = ix >= 0 && lch.length > 1 ? '<span class="row"><button type="button" class="btn sm" data-lup="' + o.id + '"' + (ix === 0 ? ' disabled' : '') + ' aria-label="Llevar antes">↑ Antes</button><button type="button" class="btn sm" data-ldown="' + o.id + '"' + (ix === lch.length - 1 ? ' disabled' : '') + ' aria-label="Llevar después">↓ Después</button></span>' : '';
     return '<label class="card pick"><input type="checkbox" data-pick="' + o.id + '"' + (quitados.has(o.id) ? '' : ' checked') + '><span class="cb"><span class="cn">' + (ix >= 0 && lch.length > 1 ? '<span class="ordn">' + (ix + 1) + '</span>' : '') + '#' + o.num + ' ' + esc(o.nombre) + '</span><span class="cd">' + esc(o.dir) + (o.depto ? ' · ' + esc(o.depto) : '') + '</span>' + (o.nota ? '<span class="cm">' + esc(o.nota) + '</span>' : '') + mvs + '</span>' +
       '<span class="pay ' + (cobrar > 0 ? 'cobrar' : 'ok') + '">' + (cobrar > 0 ? 'Cobrar ' + money(cobrar) : 'Pagado') + '</span></label>';
@@ -612,6 +624,7 @@ function render() {
   document.querySelectorAll('[data-ldown]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); moverListo(b.dataset.ldown, 1); });
   document.querySelectorAll('[data-pick]').forEach(c => c.onchange = () => { c.checked ? quitados.delete(c.dataset.pick) : quitados.add(c.dataset.pick); render(); });
   ['salir', 'salir2'].forEach(id => { const b = document.getElementById(id); if (b) b.onclick = salir; });
+  const gr = document.getElementById('gpsretry'); if (gr) gr.onclick = () => { gps = 'idle'; render(); navigator.geolocation && navigator.geolocation.getCurrentPosition(() => toast('Listo: ya podés tocar Salir'), e => { if (e.code === 1) { gps = 'denied'; render(); toast('Todavía está bloqueada'); } else toast('Ubicación OK: ya podés tocar Salir'); }, { enableHighAccuracy: false, maximumAge: 0, timeout: 8000 }); };
   const g = document.getElementById('go'); if (g) g.onclick = () => { const o = stops()[0]; if (o) o.llegoT ? entregado(o) : llego(o); else if (vuelta) llegueLocal(); };
   const vv = document.getElementById('vuelvo'); if (vv) vv.onclick = volviendo;
   const ff = document.getElementById('fin'); if (ff) ff.onclick = terminar;
