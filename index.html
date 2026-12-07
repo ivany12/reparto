@@ -231,6 +231,9 @@ function card(o) {
   const al = sinSenal ? alertas[keyOf(o.repartidorEmail || '')] : null;
   const alTxt = al ? ' · ' + (al.resultado === 'sin-token' ? 'no tiene los avisos activados en su celu' : 'aviso enviado al celu hace ' + Math.max(0, Math.round((Date.now() - al.t) / 60000)) + ' min' + (al.n > 1 ? ' (' + al.n + ' veces)' : '')) : '';
   const senal = sinSenal ? '<span class="cm"><span class="warn">Sin señal de la moto: pedile a ' + esc(o.repartidor || 'el repartidor') + ' que abra la app con la pantalla prendida' + alTxt + '</span></span>' : '';
+  // Listo hace más de 3 min y nadie tocó «Salir» en la app del repartidor.
+  const espera = o.estado === 'listo' && Date.now() - (o.listoT || o.creado) > 180000;
+  const esp = espera ? '<span class="cm"><span class="warn">Nadie tocó «Salir» en la app hace ' + mins(o.listoT || o.creado) + ' min' + (o.pushListoN ? ' · aviso al celu enviado (' + o.pushListoN + ')' : '') + '</span></span>' : '';
   const link = o.linkEnviado ? '<span class="okc">Link enviado ✓</span>' : '<span class="warn">Link sin enviar</span>';
   const geo = o.geo ? (o.geo.aprox ? '<span class="warn">Ubicación aproximada: revisala en el mapa</span>' : '') : '<span class="warn">Sin ubicar en el mapa</span>';
   let acts = '';
@@ -248,7 +251,7 @@ function card(o) {
     '<span class="cd">' + esc(o.dir) + (o.depto ? ' · ' + esc(o.depto) : '') + '</span>' +
     '<span class="cm"><span>' + esc(o.tel) + '</span><span>hace ' + mins(o.creado) + ' min</span>' + rider + (o.fudo ? '<span>Fudo #' + esc(o.fudo) + '</span>' : '') + '</span>' +
     (o.pagoFudo ? '<span class="cm">Pago en Fudo: ' + esc(o.pagoFudo) + '</span>' : '') +
-    senal +
+    senal + esp +
     (o.nota ? '<span class="cm">» ' + esc(o.nota) + '</span>' : '') + tiempos(o) +
     (o.estado !== 'entregado' && o.estado !== 'cancelado' ? '<span class="cm">' + link + geo + '</span>' : '') + '</div>' +
     '<span class="tag ' + (cobrar > 0 ? 'cobrar' : 'ok') + '">' + (cobrar > 0 ? 'Cobrar ' + money(cobrar) : 'Pagado') + '</span></div>' +
@@ -265,7 +268,9 @@ function drawList() {
   const hoy = dayKey(Date.now()), ent = by('entregado').filter(o => dayKey(o.entregaT || o.creado) === hoy);
   const sinU = activos().filter(o => !o.geo || o.geo.aprox).sort((a, b) => a.creado - b.creado);
   const aviso = sinU.length ? '<div class="geoalert"><b>⚠ ' + (sinU.length === 1 ? 'Un pedido sin ubicación segura' : sinU.length + ' pedidos sin ubicación segura') + '</b><span class="muted">Si no está bien ubicado, el repartidor no ve la parada en su mapa. Ubicalo antes de que salga.</span>' + sinU.map(o => '<div class="row"><span><b>#' + o.num + '</b> ' + esc(o.dir) + ' <i class="warn">' + (o.geo ? 'aproximada' : 'sin ubicar') + '</i></span><button class="btn sm y" data-a="ubicar" data-id="' + o.id + '">Ubicar en mapa</button></div>').join('') + '</div>' : '';
-  const html = aviso + sec('Cocinando', by('cocina'), 'Sin pedidos en cocina.') + sec('Listos para despachar', by('listo'), 'Nada esperando repartidor.') +
+  const espL = by('listo').filter(o => Date.now() - (o.listoT || o.creado) > 180000);
+  const avisoL = espL.length ? '<div class="geoalert"><b>⏱ ' + (espL.length === 1 ? 'Un pedido espera' : espL.length + ' pedidos esperan') + ' que el repartidor salga en la app</b><span class="muted">Si ya se fue, no lo ves en el mapa y el cliente no ve la moto. Se le avisa al celu cada 3 min; también podés avisarle ahora o despacharlo vos.</span>' + espL.map(o => '<div class="row"><span><b>#' + o.num + '</b> ' + esc(o.nombre) + ' <i class="warn">hace ' + mins(o.listoT || o.creado) + ' min</i></span><button class="btn sm y" data-a="despachar" data-id="' + o.id + '">Despachar →</button></div>').join('') + '<div class="row"><button class="btn sm" data-a="avisarlistos">🔔 Avisar a los repartidores</button></div></div>' : '';
+  const html = aviso + avisoL + sec('Cocinando', by('cocina'), 'Sin pedidos en cocina.') + sec('Listos para despachar', by('listo'), 'Nada esperando repartidor.') +
     sec('En camino', by('camino'), 'Nadie en la calle.') + sec('Entregados hoy', ent, 'Todavía no entregaste ninguno hoy.', true, promViaje(ent));
   if (html === drawList.last) return;
   const sc = el.scrollTop; el.innerHTML = html; el.scrollTop = sc; drawList.last = html;
@@ -279,9 +284,19 @@ async function despertar(o) {
     toast(r.data && r.data.ok ? 'Aviso enviado a ' + (o.repartidor || 'el repartidor') : r.data && r.data.motivo === 'sin-token' ? (o.repartidor || 'El repartidor') + ' no activó los avisos en su celu: llamalo' : 'No se pudo mandar el aviso: llamalo');
   } catch (e) { console.error(e); toast('No se pudo mandar el aviso (' + (e.code || e.message) + '): llamalo'); }
 }
+async function avisarListos() {
+  const l = pedidos.filter(o => o.estado === 'listo');
+  try {
+    toast('Mandando aviso…');
+    const { getFunctions, httpsCallable } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js');
+    const r = await httpsCallable(getFunctions(app, 'southamerica-east1'), 'despertar')({ todos: true, texto: l.length === 1 ? (l[0].nombre || 'Un pedido') + (l[0].dir ? ' (' + l[0].dir + ')' : '') : l.length + ' pedidos esperando' });
+    toast(r.data && r.data.ok ? 'Aviso enviado a los repartidores' : 'Ningún repartidor tiene los avisos activados: llamalo');
+  } catch (e) { console.error(e); toast('No se pudo mandar el aviso (' + (e.code || e.message) + '): llamalo'); }
+}
 function onList(ev) {
   const b = ev.target.closest('[data-a]');
   if (!b) { const c = ev.target.closest('[data-card]'); if (c) verEnMapa(c.dataset.card, false); return; }
+  if (b.dataset.a === 'avisarlistos') return avisarListos();
   const o = pedidos.find(x => x.id === b.dataset.id); if (!o) return;
   const a = b.dataset.a;
   if (a === 'listo') cambiar(o, 'listo');

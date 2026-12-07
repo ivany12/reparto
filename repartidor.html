@@ -151,11 +151,15 @@ function watchOrders() {
   unsub.push(onSnapshot(query(col('pedidos'), where('estado', '==', 'listo')), snap => {
     listos = []; snap.forEach(d => listos.push(d.data()));
     listos.sort((a, b) => a.creado - b.creado);
+    // pedido que recién pasó a Listos (la caja lo marcó en Fudo): suena y vibra, no hace falta que el local lo asigne
+    if (vistosL === null) vistosL = new Set(listos.map(o => o.id));
+    else { const nl = listos.filter(o => !vistosL.has(o.id)); listos.forEach(o => vistosL.add(o.id)); if (nl.length) avisarListo(nl, false); }
     [...quitados].forEach(id => { if (!listos.some(o => o.id === id)) quitados.delete(id); });
     render();
   }, fail));
 }
 let vistos = null, aviso = null, salirT = 0;
+let vistosL = null, avisoL = null, recorT = 0; // pedidos que pasan a «Listos para salir»: suena, vibra y se insiste hasta que toque Salir
 /* Sonido de pedido nuevo.
    Antes era solo WebAudio, que el celu deja mudo hasta que se toca la pantalla y que el modo silencio de iPhone apaga.
    Ahora es un <audio> (suena aunque el iPhone esté en silencio) que se habilita con el primer toque en cualquier parte. */
@@ -206,6 +210,22 @@ function avisar(nuevos) {
   aviso = { t: Date.now(), txt: nuevos.length === 1 ? 'Pedido nuevo para ' + (nuevos[0].nombre || 'un cliente') + (nuevos[0].dir ? ' · ' + nuevos[0].dir : '') : nuevos.length + ' pedidos nuevos' };
   setTimeout(() => { render(); }, 45500);
   wake();
+}
+function avisarListo(nl, rec) {
+  try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 300]); } catch { }
+  beep();
+  recorT = Date.now();
+  avisoL = { t: recorT, txt: nl.length === 1 ? (rec ? 'Sigue esperando: ' : 'Pedido listo para salir: ') + (nl[0].nombre || 'un cliente') + (nl[0].dir ? ' · ' + nl[0].dir : '') : (rec ? 'Siguen esperando ' : '') + nl.length + ' pedidos listos para salir' };
+  setTimeout(() => { render(); }, 60500);
+  wake();
+}
+/* Si hay pedidos listos y no está en la calle, insiste (sonido + vibración) cada 2 min hasta que toque «Salir».
+   Con la app cerrada o en segundo plano insiste el servidor con una notificación al celu. */
+function recordarListos() {
+  if (!listos.length || orders.length) return;
+  const viejo = Math.min(...listos.map(o => o.listoT || o.creado || Date.now()));
+  if (Date.now() - viejo < 120000 || Date.now() - recorT < 120000) return;
+  avisarListo(listos, true);
 }
 function stops() {
   const rank = id => { const i = order.indexOf(id); return i < 0 ? 1e9 : i; };
@@ -541,7 +561,8 @@ function render() {
   let body, act = '';
   const chosen = listos.filter(o => !quitados.has(o.id));
   const lord = listosOrd(), lch = lord.filter(o => !quitados.has(o.id));
-  const listosHtml = listos.length ? '<h3>Listos para salir</h3>' + (lch.length > 1 ? '<div class="cm">Elegí el orden en que los llevás con ↑ y ↓. El número es el orden de entrega.</div><button type="button" class="btn" id="sugl">Sugerir orden por cercanía</button>' : '') + lord.map(o => {
+  const avL = avisoL && Date.now() - avisoL.t < 60000 ? '<div class="banner" style="border-color:#F1BB00;background:#2a2100;font-weight:700">🛵 ' + esc(avisoL.txt) + '. Elegí cuáles llevás y tocá «Salir». Dejá la app abierta: sin la app el cliente no ve la moto.</div>' : '';
+  const listosHtml = listos.length ? avL + '<h3>Listos para salir</h3>' + (lch.length > 1 ? '<div class="cm">Elegí el orden en que los llevás con ↑ y ↓. El número es el orden de entrega.</div><button type="button" class="btn" id="sugl">Sugerir orden por cercanía</button>' : '') + lord.map(o => {
     const cobrar = +o.cobrar || 0, ix = lch.findIndex(x => x.id === o.id), mvs = ix >= 0 && lch.length > 1 ? '<span class="row"><button type="button" class="btn sm" data-lup="' + o.id + '"' + (ix === 0 ? ' disabled' : '') + ' aria-label="Llevar antes">↑ Antes</button><button type="button" class="btn sm" data-ldown="' + o.id + '"' + (ix === lch.length - 1 ? ' disabled' : '') + ' aria-label="Llevar después">↓ Después</button></span>' : '';
     return '<label class="card pick"><input type="checkbox" data-pick="' + o.id + '"' + (quitados.has(o.id) ? '' : ' checked') + '><span class="cb"><span class="cn">' + (ix >= 0 && lch.length > 1 ? '<span class="ordn">' + (ix + 1) + '</span>' : '') + '#' + o.num + ' ' + esc(o.nombre) + '</span><span class="cd">' + esc(o.dir) + (o.depto ? ' · ' + esc(o.depto) : '') + '</span>' + (o.nota ? '<span class="cm">' + esc(o.nota) + '</span>' : '') + mvs + '</span>' +
       '<span class="pay ' + (cobrar > 0 ? 'cobrar' : 'ok') + '">' + (cobrar > 0 ? 'Cobrar ' + money(cobrar) : 'Pagado') + '</span></label>';
@@ -596,7 +617,7 @@ function render() {
   const ff = document.getElementById('fin'); if (ff) ff.onclick = terminar;
   attachNav();
 }
-setInterval(() => { if (ME) { if (fin && Date.now() - finT > 180000) { fin = false; if (!vuelta) stopGps(); } render(); } }, 15000);
+setInterval(() => { if (ME) { if (fin && Date.now() - finT > 180000) { fin = false; if (!vuelta) stopGps(); } recordarListos(); render(); } }, 15000);
 </script>
 </body>
 </html>

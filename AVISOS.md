@@ -22,3 +22,9 @@ Activarlo (una sola vez, ~15 min). Hasta que se haga, nada cambia en producción
 Ajustes (en `functions/index.js`): `SIN_SENAL_MS`, `ENTRE_AVISOS_MS`, `MAX_AVISOS`.
 
 Datos nuevos en Firestore: `reparto/shivos/tokens/{mail}` (celu de cada repartidor) y `reparto/shivos/alertas/{mail}` (avisos enviados, los escribe el servidor).
+
+## Pedido listo que nadie salió a llevar (push + alarma)
+- Cuando un pedido pasa a **Listos para salir**, a los repartidores les suena y vibra la app (si está abierta) y les llega una notificación al celu (si está cerrada o en segundo plano).
+- Si nadie toca **Salir**, se insiste: en la app cada 2 min (sonido + vibración) y desde el servidor cada 3 min, hasta 4 avisos. Los recordatorios no van a quien ya está en la calle. Se corta solo al tocar Salir.
+- En el panel, a los 3 min aparece un cartel "Un pedido espera que el repartidor salga en la app" con **Despachar →** y **🔔 Avisar a los repartidores**; la tarjeta dice hace cuánto.
+- Para que el aviso con la app cerrada funcione hay que volver a subir las funciones (`npx firebase-tools deploy --only functions`); lo de la app abierta y el panel se activa solo al publicar la web.

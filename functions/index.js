@@ -17,6 +17,8 @@ const SIN_SENAL_MS = 2 * 60 * 1000;   // sin ubicación hace más de esto = se l
 const ENTRE_AVISOS_MS = 3 * 60 * 1000; // cada cuánto se repite el aviso
 const MAX_AVISOS = 3;                  // cuántas veces se insiste por cada corte de señal
 const SALIO_MIN_MS = 60 * 1000;        // no se avisa durante el primer minuto del viaje
+const LISTO_MAX = 4;                   // cuántas veces se avisa de un pedido listo que nadie salió a llevar
+const LISTO_VIEJO_MS = 30 * 60 * 1000; // pedidos listos hace más que esto ya no se avisan (quedaron colgados)
 const keyOf = e => String(e || '').trim().toLowerCase().replace(/\./g, ',');
 const col = n => db.collection('reparto').doc(LOCAL).collection(n);
 
@@ -62,6 +64,23 @@ exports.vigilarSenal = onSchedule({ schedule: 'every 1 minutes', region: REGION,
     await d.ref.update({ pushNuevo: now, pushNuevoRes: res }).catch(() => { });
   }
 
+  // Pedidos Listos que nadie salió a llevar (la caja los pasó a Listo/Enviado en Fudo y el repartidor no tocó «Salir»):
+  // push a los repartidores al pasar a Listo y recordatorio cada 3 min, hasta LISTO_MAX veces. Los recordatorios no van a quien ya está en la calle.
+  try {
+  const lsnap = await col('pedidos').where('estado', '==', 'listo').get();
+  if (!lsnap.empty) {
+    const loc = await db.collection('reparto').doc(LOCAL).get();
+    const riders = Object.keys((loc.exists && loc.data().riders) || {});
+    for (const d of lsnap.docs) {
+      const o = d.data(), desde = o.listoT || o.creado || now, n = o.pushListoN || 0;
+      if (now - desde > LISTO_VIEJO_MS || n >= LISTO_MAX || (n > 0 && now - (o.pushListo || 0) < ENTRE_AVISOS_MS - 20000)) continue;
+      const dest = n === 0 ? riders : riders.filter(k => !porRider[k]);
+      const res = await Promise.all(dest.map(k => mandar(k, n ? 'Pedido esperando' : 'Pedido listo para salir', (n ? 'Sigue sin salir: ' : '') + textoPedidos([o]) + '. Abrí la app y tocá «Salir».', 'pedido-listo')));
+      await d.ref.update({ pushListo: now, pushListoN: n + 1, pushListoOk: res.filter(x => x === 'ok').length }).catch(() => { });
+    }
+  }
+  } catch (e) { console.error('listos', e.message); } // que un fallo acá no frene los avisos de señal
+
   // Alertas de repartidores que ya no tienen pedidos en camino: se limpian.
   const alertas = await col('alertas').get();
   await Promise.all(alertas.docs.filter(d => !porRider[d.id]).map(d => d.ref.delete()));
@@ -83,6 +102,11 @@ exports.despertar = onCall({ region: REGION }, async req => {
   if (!email) throw new HttpsError('unauthenticated', 'Entrá con tu cuenta.');
   const loc = await db.collection('reparto').doc(LOCAL).get();
   if (!loc.exists || !(loc.data().staff || []).includes(email)) throw new HttpsError('permission-denied', 'Solo el equipo del local.');
+  if (req.data && req.data.todos) { // aviso a mano a todos los repartidores (pedido listo que no sale)
+    const ks = Object.keys(loc.data().riders || {});
+    const rs = await Promise.all(ks.map(r => mandar(r, 'Pedido listo para salir', String(req.data.texto || 'Hay pedidos esperando').slice(0, 140) + '. Abrí la app y tocá «Salir».', 'pedido-listo')));
+    return { ok: rs.includes('ok'), motivo: rs.includes('ok') ? 'ok' : (rs[0] || 'sin-token'), n: rs.filter(x => x === 'ok').length };
+  }
   const k = keyOf(req.data && req.data.email);
   if (!k || !(k in (loc.data().riders || {}))) throw new HttpsError('invalid-argument', 'Repartidor desconocido.');
   const res = await mandar(k, 'Te están buscando', 'Abrí la app de Reparto: el local no te ve en el mapa.');
