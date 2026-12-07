@@ -334,10 +334,10 @@ function geocodificar(id, tok, dir) {
     updateDoc(ref('track', tok), { dest: { lat: g.lat, lng: g.lng } }).catch(() => { });
   });
 }
-/* Repartidor al que se asignan solos los pedidos que la caja marca "Enviado" en Fudo: el elegido en Ajustes (autoRider), si no uno que se llame Valen, si no el único cargado. */
+/* Repartidor al que se asignan solos los pedidos que la caja marca "Enviado" en Fudo: solo el elegido a propósito (autoRider); si no hay, queda en Listos y sale cuando el repartidor toca «Salir». */
 function riderAuto() {
   const r = Object.entries(LOC.riders || {});
-  const pick = (LOC.autoRider && r.find(([k]) => k === LOC.autoRider)) || r.find(([, n]) => /valen/i.test(n)) || (r.length === 1 ? r[0] : null);
+  const pick = LOC.autoRider && r.find(([k]) => k === LOC.autoRider); // solo si está elegido a propósito (autoRider). Por defecto el pedido queda en «Listos» y el repartidor toca «Salir»
   return pick ? { name: pick[1], email: pick[0].replace(/,/g, '.') } : null;
 }
 /* Igual que «Despachar →» del panel, pero sin preguntar: el pedido sale con ese repartidor. */
