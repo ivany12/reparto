@@ -47,9 +47,10 @@ const textoPedidos = ps => ps.length === 1 ? (ps[0].nombre || 'cliente') + (ps[0
 exports.vigilarSenal = onSchedule({ schedule: 'every 1 minutes', region: REGION, timeZone: 'America/Argentina/Buenos_Aires', timeoutSeconds: 60 }, async () => {
   const now = Date.now();
   const snap = await col('pedidos').where('estado', '==', 'camino').get();
-  const porRider = {};
+  const porRider = {}, enCalle = new Set(); // enCalle: todo el que tiene un pedido En camino (aunque recién salga)
   snap.forEach(d => {
     const o = d.data();
+    if (o.repartidorEmail) enCalle.add(keyOf(o.repartidorEmail));
     if (!o.repartidorEmail || !o.salio || o.llegoT || now - o.salio < SALIO_MIN_MS) return;
     const k = keyOf(o.repartidorEmail);
     (porRider[k] = porRider[k] || { nombre: o.repartidor || '', pedidos: [] }).pedidos.push(o);
@@ -65,7 +66,7 @@ exports.vigilarSenal = onSchedule({ schedule: 'every 1 minutes', region: REGION,
   }
 
   // Pedidos Listos que nadie salió a llevar (la caja los pasó a Listo/Enviado en Fudo y el repartidor no tocó «Salir»):
-  // push a los repartidores al pasar a Listo y recordatorio cada 3 min, hasta LISTO_MAX veces. Los recordatorios no van a quien ya está en la calle.
+  // push a los repartidores al pasar a Listo y recordatorio cada 3 min, hasta LISTO_MAX veces. Ni el aviso ni los recordatorios van a quien ya está en la calle.
   try {
   const lsnap = await col('pedidos').where('estado', '==', 'listo').get();
   if (!lsnap.empty) {
@@ -74,7 +75,8 @@ exports.vigilarSenal = onSchedule({ schedule: 'every 1 minutes', region: REGION,
     for (const d of lsnap.docs) {
       const o = d.data(), desde = o.listoT || o.creado || now, n = o.pushListoN || 0;
       if (now - desde > LISTO_VIEJO_MS || n >= LISTO_MAX || (n > 0 && now - (o.pushListo || 0) < ENTRE_AVISOS_MS - 20000)) continue;
-      const dest = n === 0 ? riders : riders.filter(k => !porRider[k]);
+      const dest = riders.filter(k => !enCalle.has(k)); // nunca suena a quien está repartiendo
+      if (!dest.length) continue; // todos en la calle: no se gasta el aviso, sale cuando alguno quede libre
       const res = await Promise.all(dest.map(k => mandar(k, n ? 'Pedido esperando' : 'Pedido listo para salir', (n ? 'Sigue sin salir: ' : '') + textoPedidos([o]) + '. Abrí la app y tocá «Salir».', 'pedido-listo')));
       await d.ref.update({ pushListo: now, pushListoN: n + 1, pushListoOk: res.filter(x => x === 'ok').length }).catch(() => { });
     }

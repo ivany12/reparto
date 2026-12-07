@@ -153,7 +153,7 @@ function watchOrders() {
     listos.sort((a, b) => a.creado - b.creado);
     // pedido que recién pasó a Listos (la caja lo marcó en Fudo): suena y vibra, no hace falta que el local lo asigne
     if (vistosL === null) vistosL = new Set(listos.map(o => o.id));
-    else { const nl = listos.filter(o => !vistosL.has(o.id)); listos.forEach(o => vistosL.add(o.id)); if (nl.length) avisarListo(nl, false); }
+    else { const nl = listos.filter(o => !vistosL.has(o.id)); listos.forEach(o => vistosL.add(o.id)); if (nl.length && !orders.length) avisarListo(nl, false); } // si está repartiendo, no suena ni vibra (solo suena si está libre)
     [...quitados].forEach(id => { if (!listos.some(o => o.id === id)) quitados.delete(id); });
     render();
   }, fail));
