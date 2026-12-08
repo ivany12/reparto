@@ -110,6 +110,11 @@ service cloud.firestore {
         allow read, write: if isStaff(l);
       }
 
+      // Fichaje de entradas y salidas del equipo (app SHIVO'S Fichaje): turnos y selfies. Solo el equipo lee y escribe.
+      match /fichaje/{d} {
+        allow read, write: if isStaff(l);
+      }
+
       // Posición en vivo de cada repartidor.
       match /pos/{k} {
         allow read: if isStaff(l);

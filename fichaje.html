@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>SHIVOS Fichaje</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon.svg">
+<link rel="manifest" href="fichaje.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+@font-face{font-family:'HV';src:url(hv.woff2) format('woff2');font-display:swap}
+:root{color-scheme:dark;--bg:#000;--s1:#121212;--s2:#1b1b1b;--s3:#272727;--line:#303030;--ink:#FFF6D6;--mut:#a29a82;--y:#F1BB00;--y2:#FFD54A;--ok:#4ADE80;--warn:#FF9F1C;--bad:#FF5A4D;--r:20px;--hv:'HV','Impact','Arial Narrow',sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.35 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0;min-height:100vh;touch-action:manipulation;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+input,select{font:inherit;color:var(--ink);background:var(--s2);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0;-webkit-user-select:text;user-select:text;color-scheme:dark}
+input:focus,select:focus{outline:none;border-color:var(--y)}
+h1,h2,h3,p{margin:0}
+.hv{font-family:var(--hv);letter-spacing:.02em;font-weight:400}
+.tape{height:8px;background:repeating-linear-gradient(-45deg,var(--y) 0 14px,#000 14px 28px);border-radius:4px}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:12px}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand b{font-family:var(--hv);font-size:34px;color:var(--y);line-height:1;font-weight:400}
+.brand small{font-family:var(--hv);font-size:14px;background:var(--y);color:#000;padding:3px 8px;border-radius:6px}
+.clk{text-align:center;line-height:1}
+.clk b{display:block;font-family:var(--hv);font-size:54px;font-weight:400;letter-spacing:.03em}
+.clk small{display:block;margin-top:6px;font-size:14px;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
+.right{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.sync{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut)}
+.sync i{width:10px;height:10px;border-radius:50%;background:var(--mut);display:inline-block}
+.sync.ok i{background:var(--ok)}.sync.warn i{background:var(--warn)}.sync.bad i{background:var(--bad)}
+.navb{height:46px;padding:0 18px;border-radius:14px;background:var(--s2);border:2px solid var(--line);font-family:var(--hv);font-size:17px;letter-spacing:.04em}
+.navb.on{background:var(--y);color:#000;border-color:var(--y)}
+.hint{text-align:center;color:var(--mut);font-size:17px;margin:20px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding-bottom:max(30px,env(safe-area-inset-bottom,0px))}
+.p{background:var(--s1);border:2px solid var(--line);border-radius:var(--r);min-height:176px;padding:18px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative}
+.p:active{transform:scale(.97);border-color:var(--y)}
+.p.in{border-color:#1f6b3c;background:#0b1a11}
+.av{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;font-family:var(--hv);font-size:38px;color:#000;line-height:1}
+.p b{font-family:var(--hv);font-size:26px;font-weight:400;letter-spacing:.03em;line-height:1.05;text-align:center}
+.st{font-size:13px;padding:3px 12px;border-radius:99px;background:var(--s3);color:var(--mut);min-height:24px}
+.p.in .st{background:var(--ok);color:#000;font-weight:700}
+.banner{background:#2a1300;border:2px solid var(--warn);border-radius:14px;padding:12px 16px;margin:6px 0 10px;color:var(--y2);text-align:center}
+.fs{position:fixed;inset:0;z-index:100;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
+.fs.on{display:flex}
+#cam video{width:min(86vw,64vh*1.3333,760px);aspect-ratio:4/3;object-fit:cover;border-radius:26px;border:4px solid var(--y);background:#111;transform:scaleX(-1)}
+#cam .t{font-family:var(--hv);font-size:44px;text-align:center;line-height:1.05}
+#cam .t small{display:block;font-family:'Segoe UI',system-ui,sans-serif;font-size:18px;color:var(--mut);margin-top:8px}
+#cam .n{font-family:var(--hv);font-size:96px;color:var(--y);line-height:1;min-height:96px}
+#cam.flash::after{content:"";position:absolute;inset:0;background:#fff;opacity:.9;animation:fl .35s ease-out forwards}
+@keyframes fl{to{opacity:0}}
+#done img{width:min(70vw,52vh*1.3333,560px);aspect-ratio:4/3;object-fit:cover;border-radius:24px;border:4px solid var(--ok)}
+#done.out img{border-color:var(--y)}
+#done .k{font-family:var(--hv);font-size:72px;line-height:1;color:var(--ok)}
+#done.out .k{color:var(--y)}
+#done .nm{font-family:var(--hv);font-size:40px;text-align:center}
+#done .sub{font-size:22px;color:var(--mut);text-align:center}
+#done .bar{width:min(420px,70vw);height:6px;border-radius:3px;background:var(--s3);overflow:hidden}
+#done .bar i{display:block;height:100%;background:var(--y);width:100%;transition:width 9s linear}
+#done .bar i.go{width:0}
+.btn{min-height:56px;padding:0 24px;border-radius:16px;font-family:var(--hv);font-size:21px;letter-spacing:.04em;background:var(--y);color:#000;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--s3);color:var(--ink)}
+.btn.bad{background:var(--bad);color:#000}
+.btn.sm{min-height:42px;font-size:15px;border-radius:12px;padding:0 16px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.modal{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:18px}
+.sheet{background:var(--s1);border:2px solid var(--line);border-radius:22px;padding:22px;width:min(520px,100%);max-height:94vh;overflow:auto;display:flex;flex-direction:column;gap:16px}
+.sheet h2{font-family:var(--hv);font-size:28px;font-weight:400}
+.sheet label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.sheet label input,.sheet label select{font-size:17px;text-transform:none;letter-spacing:0}
+.dots{display:flex;gap:14px;justify-content:center;margin:4px 0}
+.dots i{width:20px;height:20px;border-radius:50%;border:2px solid var(--mut)}
+.dots i.f{background:var(--y);border-color:var(--y)}
+.dots.bad{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pad button{height:68px;border-radius:16px;background:var(--s3);font-family:var(--hv);font-size:30px}
+.pad button:active{background:var(--y);color:#000}
+.q{color:var(--mut);text-align:center}
+.adm{padding-bottom:max(30px,env(safe-area-inset-bottom,0px))}
+.bar2{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
+.bar2 .m{font-family:var(--hv);font-size:30px;min-width:220px;text-align:center}
+.tbl{background:var(--s1);border:2px solid var(--line);border-radius:var(--r);overflow:hidden}
+.tr{display:grid;grid-template-columns:minmax(0,2fr) 90px 130px 110px;gap:10px;align-items:center;padding:14px 18px;border-top:1px solid var(--line);font-size:18px}
+.tr:first-child{border-top:0}
+.tr.h{font-size:13px;color:var(--mut);letter-spacing:.1em;background:var(--s2)}
+.tr.b{cursor:pointer}.tr.b:active{background:var(--s2)}
+.tr.tot{background:#1d1700;font-family:var(--hv);font-size:22px}
+.tr .n{display:flex;align-items:center;gap:12px;min-width:0}
+.tr .av{width:38px;height:38px;font-size:19px;flex:none}
+.tr .num{text-align:right;font-variant-numeric:tabular-nums}
+.chip{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--s3);color:var(--mut);white-space:nowrap}
+.chip.bad{background:#3a0f0b;color:var(--bad)}.chip.y{background:#2a2100;color:var(--y2)}.chip.ok{background:#0d2a17;color:var(--ok)}
+.sr{display:grid;grid-template-columns:130px 90px 110px 110px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 18px;border-top:1px solid var(--line);font-size:18px;font-variant-numeric:tabular-nums}
+.sr.h{font-size:13px;color:var(--mut);letter-spacing:.1em;background:var(--s2);border-top:0}
+.sr .c{display:flex;gap:6px;flex-wrap:wrap}
+.ph{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.ph figure{margin:0;text-align:center;color:var(--mut);font-size:13px}
+.ph img{width:min(240px,42vw);aspect-ratio:4/3;object-fit:cover;border-radius:14px;border:2px solid var(--line);background:#111;display:block;margin-bottom:6px}
+.empty{padding:26px;text-align:center;color:var(--mut)}
+@media(max-width:760px){.tr{grid-template-columns:minmax(0,1.6fr) 56px 96px 0}.tr>:nth-child(4){display:none}.sr{grid-template-columns:90px 70px 70px 80px 1fr}.sr>:last-child{grid-column:1/-1}.clk b{font-size:40px}.top{grid-template-columns:1fr}.clk,.right{justify-content:flex-start;text-align:left}}
+</style></head>
+<body>
+<div id="app"></div>
+<div id="cam" class="fs"><div class="t" id="camT"></div><div id="camV"></div><div class="n" id="camN"></div></div>
+<div id="done" class="fs"></div>
+<div id="mod"></div>
+<script src="config.js"></script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, query, where } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const LOCAL = window.REPARTO_LOCAL || 'shivos';
+const app = initializeApp(window.FIREBASE_CONFIG);
+const auth = getAuth(app);
+let db;
+try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+catch (e) { db = initializeFirestore(app, {}); }
+const colRef = () => collection(db, 'reparto', LOCAL, 'fichaje');
+const dRef = id => doc(db, 'reparto', LOCAL, 'fichaje', id);
+const cfgRef = () => doc(db, 'reparto', LOCAL, 'tareas', 'config');
+
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const TZ = 'America/Argentina/Buenos_Aires';
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const fT = (ms, sec) => new Date(ms).toLocaleTimeString('es-AR', Object.assign({ timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, sec ? { second: '2-digit' } : {}));
+const fD = ms => cap(new Date(ms).toLocaleDateString('es-AR', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, ''));
+const fDL = ms => cap(new Date(ms).toLocaleDateString('es-AR', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' }));
+const dayKey = ms => new Date(ms - 3 * 3600e3).toISOString().slice(0, 10);
+const dtLocal = ms => new Date(ms - 3 * 3600e3).toISOString().slice(0, 16);
+const dtParse = v => v ? Date.parse(v + ':00-03:00') : null;
+const fDur = ms => { const m = Math.round(ms / 60000); return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min'; };
+const fDec = ms => (ms / 3600e3).toFixed(2).replace('.', ',');
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+const initial = n => (String(n || '?').trim()[0] || '?').toUpperCase();
+const MAXOPEN = 18 * 3600e3; /* un turno abierto de más de 18 h se da por olvidado */
+const bnow = () => { const d = new Date(Date.now() - 3 * 3600e3); return { y: d.getUTCFullYear(), m: d.getUTCMonth() }; };
+
+const S = { cfg: null, open: {}, view: 'home', err: '', pend: false, online: navigator.onLine, cam: 'idle', busy: false,
+  adm: { pin: '', bad: false, ok: false, month: bnow(), shifts: [], sel: null, loading: false }, modal: null };
+const w = p => { Promise.resolve(p).catch(e => { S.err = e && e.code === 'permission-denied' ? 'perm' : 'wr'; render(); }); };
+const staffList = () => (S.cfg && S.cfg.staff || []).filter(s => s.active !== false);
+
+/* ---------- acceso (login de Google del equipo) ---------- */
+const ov = document.createElement('div');
+ov.style.cssText = 'position:fixed;inset:0;z-index:300;background:#000;color:#FFF6D6;display:flex;align-items:center;justify-content:center;padding:24px;font-family:"Segoe UI",system-ui,sans-serif';
+document.body.appendChild(ov);
+const gbtn = (id, t, ghost) => `<button id="${id}" style="min-height:60px;border-radius:16px;font-family:HV,Impact,sans-serif;font-size:22px;letter-spacing:.04em;border:0;cursor:pointer;background:${ghost ? '#272727' : '#F1BB00'};color:${ghost ? '#FFF6D6' : '#000'}">${esc(t)}</button>`;
+const gate = (h, p, extra) => { ov.style.display = 'flex'; ov.innerHTML = `<div style="max-width:460px;width:100%;text-align:center;display:flex;flex-direction:column;gap:16px"><div style="font-family:HV,Impact,sans-serif;font-size:44px;color:#F1BB00;line-height:1">SHIVO'S FICHAJE</div><div style="font-family:HV,Impact,sans-serif;font-size:24px">${esc(h)}</div><div style="color:#a29a82;font-size:15px;line-height:1.4">${p || ''}</div>${extra || ''}</div>`; };
+const login = () => { const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return signInWithPopup(auth, p).catch(e => { if (/popup-blocked|cancelled-popup|operation-not-supported/.test(e.code)) return signInWithRedirect(auth, p); }); };
+const swap = () => { const b = ov.querySelector('#out'); if (b) b.onclick = () => signOut(auth).then(() => location.reload()); };
+
+let started = false;
+async function start(user) {
+  if (started) return; started = true;
+  const email = (user.email || '').toLowerCase();
+  gate('Conectando…', esc(email));
+  try { await getDoc(doc(db, 'reparto', LOCAL)); }
+  catch (e) { if (e.code === 'permission-denied') { started = false; gate('Esta cuenta no tiene acceso', 'Entraste con <b>' + esc(email) + '</b>. Entrá con una cuenta del equipo de Shivos.', gbtn('out', 'CAMBIAR DE CUENTA')); swap(); return; } }
+  let first = true;
+  onSnapshot(cfgRef(), snap => {
+    if (!snap.exists()) { if (first) { gate('Falta la configuración', 'Todavía no están cargadas las personas. Abrí primero la app de <b>Tareas</b> con la cuenta de Ivan.', gbtn('out', 'CAMBIAR DE CUENTA', true)); swap(); } return; }
+    S.cfg = snap.data(); if (first) { first = false; ov.style.display = 'none'; ov.innerHTML = ''; boot(); } else render();
+  }, e => {
+    if (e.code === 'permission-denied') { gate('Faltan permisos', 'Hay que publicar las reglas de Firestore (lo hace Ivan una sola vez).', gbtn('out', 'CAMBIAR DE CUENTA', true)); swap(); }
+  });
+}
+gate('Entrá con tu cuenta', 'Se pide una sola vez en cada tablet.', gbtn('lg', 'ENTRAR CON GOOGLE'));
+ov.addEventListener('click', e => { if (e.target && e.target.id === 'lg') login(); });
+getRedirectResult(auth).catch(() => { });
+onAuthStateChanged(auth, u => { if (u) start(u); else { started = false; gate('Entrá con tu cuenta', 'Se pide una sola vez en cada tablet.', gbtn('lg', 'ENTRAR CON GOOGLE')); } });
+
+let booted = false;
+function boot() {
+  if (booted) return; booted = true;
+  /* quién está adentro: turnos sin egreso */
+  onSnapshot(query(colRef(), where('o', '==', null)), { includeMetadataChanges: true }, snap => {
+    const o = {}; snap.docs.forEach(d => { const x = d.data(); o[x.sid] = Object.assign({ id: d.id }, x); });
+    S.open = o; S.pend = snap.metadata.hasPendingWrites; render();
+  }, e => { S.err = e.code === 'permission-denied' ? 'perm' : 'wr'; render(); });
+  addEventListener('online', () => { S.online = true; render(); }); addEventListener('offline', () => { S.online = false; render(); });
+  camStart(); wake();
+  setInterval(tick, 1000); render();
+}
+async function wake() { try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) { } }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { wake(); camStart(); } });
+function tick() { const c = $('#clk'); if (c) { c.textContent = fT(Date.now(), true); const d = $('#cld'); if (d) d.textContent = fDL(Date.now()); } if (S.view === 'admin' && S.adm.ok && Date.now() - S.adm.last > 300000) { S.view = 'home'; S.adm.ok = false; S.modal = null; render(); } }
+
+/* ---------- cámara y selfie ---------- */
+const vid = document.createElement('video'); vid.playsInline = true; vid.muted = true; vid.autoplay = true; vid.setAttribute('playsinline', '');
+let stream = null;
+async function camStart() {
+  if (stream && stream.active) return true;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+    vid.srcObject = stream; await vid.play().catch(() => { }); S.cam = 'ok'; if (booted) render(); return true;
+  } catch (e) { S.cam = 'err'; if (booted) render(); return false; }
+}
+function snap() {
+  if (!vid.videoWidth) return null;
+  const W = 480, H = 360, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const vw = vid.videoWidth, vh = vid.videoHeight, sr = W / H, vr = vw / vh; let sw = vw, sh = vh, sx = 0, sy = 0;
+  if (vr > sr) { sw = vh * sr; sx = (vw - sw) / 2; } else { sh = vw / sr; sy = (vh - sh) / 2; }
+  c.getContext('2d').drawImage(vid, sx, sy, sw, sh, 0, 0, W, H);
+  return c.toDataURL('image/jpeg', .62);
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function selfie(st) {
+  const el = $('#cam'); $('#camV').appendChild(vid); el.classList.add('on'); el.classList.remove('flash');
+  $('#camT').innerHTML = esc(st.name.toUpperCase()) + '<small>Mirá a la cámara</small>'; $('#camN').textContent = '';
+  const ok = await camStart();
+  let img = null;
+  if (ok) {
+    for (let i = 0; i < 40 && !vid.videoWidth; i++) await sleep(50);
+    $('#camN').textContent = '2'; await sleep(600); $('#camN').textContent = '1'; await sleep(600);
+    img = snap(); el.classList.add('flash'); await sleep(280);
+  } else { $('#camT').innerHTML = 'SIN CÁMARA<small>Se registra sin foto</small>'; await sleep(1500); }
+  el.classList.remove('on'); el.classList.remove('flash'); return img;
+}
+
+/* ---------- fichar ---------- */
+async function fichar(id) {
+  if (S.busy) return; const st = staffList().find(s => s.id === id); if (!st) return;
+  S.busy = true;
+  const img = await selfie(st); const now = Date.now();
+  const pid = img ? newId() : null;
+  if (img) w(setDoc(dRef('p_' + pid), { img, t: now, sid: st.id }));
+  const o = S.open[st.id]; let d;
+  if (o && now - o.i < MAXOPEN) {
+    w(updateDoc(dRef(o.id), { o: now, po: pid }));
+    delete S.open[st.id];
+    d = { kind: 'out', st, t: now, dur: now - o.i, img, undo: { type: 'out', id: o.id, pid } };
+  } else {
+    if (o) w(updateDoc(dRef(o.id), { o: o.i, x: true })); /* turno anterior sin egreso: se cierra marcado */
+    const sid = 's_' + newId();
+    w(setDoc(dRef(sid), { sid: st.id, name: st.name, i: now, o: null, pi: pid, po: null, np: !img }));
+    S.open[st.id] = { id: sid, sid: st.id, name: st.name, i: now, o: null, pi: pid };
+    d = { kind: 'in', st, t: now, img, undo: { type: 'in', id: sid, pid, forgot: o && o.id, fi: o && o.i } };
+  }
+  S.busy = false; showDone(d); render();
+}
+let doneT = null;
+function showDone(d) {
+  const el = $('#done'); el.className = 'fs on ' + d.kind; S.dn = d;
+  el.innerHTML = `<div class="k">${d.kind === 'in' ? 'INGRESO' : 'EGRESO'} ✔</div>${d.img ? `<img alt="" src="${d.img}">` : '<div class="sub">Sin foto</div>'}<div class="nm">${esc(d.st.name.toUpperCase())}</div><div class="sub">${fT(d.t)} hs${d.kind === 'out' ? ' · trabajaste ' + fDur(d.dur) : ''}</div><div class="bar"><i id="dbar"></i></div><div class="row"><button class="btn ghost" data-act="undo">DESHACER</button><button class="btn" data-act="ok">LISTO</button></div>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => { const b = $('#dbar'); if (b) b.classList.add('go'); }));
+  clearTimeout(doneT); doneT = setTimeout(closeDone, 9000);
+}
+function closeDone() { clearTimeout(doneT); $('#done').className = 'fs'; S.dn = null; }
+function undo() {
+  const d = S.dn; if (!d) return; const u = d.undo; closeDone();
+  if (u.type === 'out') { w(updateDoc(dRef(u.id), { o: null, po: null })); if (u.pid) w(deleteDoc(dRef('p_' + u.pid))); }
+  else { w(deleteDoc(dRef(u.id))); if (u.pid) w(deleteDoc(dRef('p_' + u.pid))); if (u.forgot) { w(updateDoc(dRef(u.forgot), { o: null, x: false })); } delete S.open[d.st.id]; if (u.forgot) S.open[d.st.id] = { id: u.forgot, sid: d.st.id, name: d.st.name, i: u.fi, o: null }; }
+  render();
+}
+
+/* ---------- pantallas ---------- */
+const syncHtml = () => { const c = !S.online ? ['bad', 'Sin conexión'] : S.pend ? ['warn', 'Sincronizando…'] : ['ok', 'En línea']; return `<span class="sync ${c[0]}"><i></i>${c[1]}</span>`; };
+function viewHome() {
+  const ps = staffList();
+  const banner = S.err ? `<div class="banner">${S.err === 'perm' ? 'Faltan publicar las reglas de la base. Avisale a Ivan.' : 'No se pudo guardar el último fichaje. Revisá la conexión y avisale a Ivan.'}</div>` : S.cam === 'err' ? `<div class="banner">La cámara no está disponible: los fichajes se guardan sin foto. Permití la cámara para este sitio.</div>` : '';
+  return `<div class="top"><div class="brand"><b>SHIVO'S</b><small>FICHAJE</small></div><div class="clk"><b id="clk">${fT(Date.now(), true)}</b><small id="cld">${esc(fDL(Date.now()))}</small></div><div class="right">${syncHtml()}<button class="navb" data-act="admin">ADMIN</button></div></div><div class="tape"></div>${banner}<p class="hint">Tocá tu nombre para fichar</p><div class="grid">${ps.map(s => { const o = S.open[s.id]; return `<button class="p ${o ? 'in' : ''}" data-act="tap" data-id="${esc(s.id)}"><span class="av" style="background:${esc(s.color || '#F1BB00')}">${esc(initial(s.name))}</span><b>${esc(s.name)}</b><span class="st">${o ? 'ADENTRO desde ' + fT(o.i) : 'afuera'}</span></button>`; }).join('')}</div>`;
+}
+const dotsHtml = (p, bad) => `<div class="dots ${bad ? 'bad' : ''}">${[0, 1, 2, 3].map(i => `<i class="${i < p.length ? 'f' : ''}"></i>`).join('')}</div>`;
+const padHtml = () => `<div class="pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map(k => k === '' ? '<span></span>' : `<button data-act="pad" data-k="${k}">${k}</button>`).join('')}</div>`;
+function viewPin() {
+  return `<div class="modal"><div class="sheet" style="width:min(400px,100%)"><h2 style="text-align:center">PIN DE IVAN</h2><p class="q">Para entrar al modo admin</p>${dotsHtml(S.adm.pin, S.adm.bad)}${padHtml()}<button class="btn ghost" data-act="home">CANCELAR</button></div></div>`;
+}
+const monthRange = () => { const { y, m } = S.adm.month; return [Date.UTC(y, m, 1, 3), Date.UTC(y, m + 1, 1, 3)]; };
+const shiftHours = x => (x.o != null && !x.x) ? Math.max(0, x.o - x.i) : 0;
+function viewAdmin() {
+  const { y, m } = S.adm.month, A = S.adm;
+  const by = {}; A.shifts.forEach(x => { (by[x.sid] = by[x.sid] || []).push(x); });
+  const people = []; const seen = new Set();
+  (S.cfg.staff || []).forEach(s => { if (s.active !== false || by[s.id]) { people.push({ id: s.id, name: s.name, color: s.color }); seen.add(s.id); } });
+  Object.keys(by).forEach(id => { if (!seen.has(id)) people.push({ id, name: by[id][0].name || id, color: '#a29a82' }); });
+  const head = `<div class="top"><div class="brand"><b>SHIVO'S</b><small>ADMIN</small></div><div class="clk"><b style="font-size:30px">HORAS Y FICHAJES</b></div><div class="right">${syncHtml()}<button class="navb on" data-act="home">SALIR</button></div></div><div class="tape" style="margin-bottom:14px"></div>`;
+  const nav = add => `<div class="bar2"><button class="navb" data-act="mprev">‹</button><div class="m">${MESES[m].toUpperCase()} ${y}</div><button class="navb" data-act="mnext">›</button><span style="flex:1"></span>${add ? '<button class="btn sm" data-act="madd">+ AGREGAR FICHAJE</button>' : ''}</div>`;
+  if (A.sel) {
+    const p = people.find(q => q.id === A.sel) || { id: A.sel, name: A.sel };
+    const xs = (by[A.sel] || []).slice().sort((a, b) => a.i - b.i); const tot = xs.reduce((n, x) => n + shiftHours(x), 0);
+    return `<div class="adm">${head}<div class="bar2"><button class="btn ghost sm" data-act="back">‹ VOLVER</button><div class="m" style="text-align:left">${esc(p.name.toUpperCase())}</div><span style="flex:1"></span><button class="btn sm" data-act="madd" data-sid="${esc(p.id)}">+ AGREGAR FICHAJE</button></div>${nav(false)}
+<div class="tbl"><div class="sr h"><span>DÍA</span><span>ENTRADA</span><span>SALIDA</span><span>HORAS</span><span></span><span></span></div>${xs.length ? xs.map(x => { const open = x.o == null; const flags = [x.x ? '<span class="chip bad">SIN EGRESO</span>' : '', open ? '<span class="chip ok">ADENTRO</span>' : '', x.np ? '<span class="chip y">sin foto</span>' : '', x.ed ? '<span class="chip">editado</span>' : ''].join(''); const nx = x.o != null && !x.x && dayKey(x.o) !== dayKey(x.i) ? ' <small style="color:var(--mut)">(+1)</small>' : '';
+      return `<div class="sr"><span>${esc(fD(x.i))}</span><span>${fT(x.i)}</span><span>${open || x.x ? '—' : fT(x.o) + nx}</span><span>${open || x.x ? '—' : esc(fDur(x.o - x.i))}</span><span class="c">${flags}</span><span class="row"><button class="btn ghost sm" data-act="fotos" data-id="${esc(x.id)}">FOTOS</button><button class="btn sm" data-act="edit" data-id="${esc(x.id)}">EDITAR</button></span></div>`; }).join('') : '<div class="empty">Sin fichajes este mes.</div>'}</div>
+<div class="tbl" style="margin-top:12px"><div class="tr tot"><span>TOTAL DEL MES</span><span></span><span class="num">${esc(fDur(tot))}</span><span class="num">${fDec(tot)} h</span></div></div></div>`;
+  }
+  let gt = 0;
+  const rows = people.map(p => { const xs = by[p.id] || []; const tot = xs.reduce((n, x) => n + shiftHours(x), 0); gt += tot; const bad = xs.filter(x => x.x).length, op = xs.filter(x => x.o == null).length;
+    return `<div class="tr b" data-act="sel" data-id="${esc(p.id)}"><span class="n"><span class="av" style="background:${esc(p.color || '#F1BB00')}">${esc(initial(p.name))}</span><span style="min-width:0">${esc(p.name)} ${bad ? `<span class="chip bad">${bad} sin egreso</span>` : ''} ${op ? '<span class="chip ok">adentro</span>' : ''}</span></span><span class="num">${xs.length}</span><span class="num">${esc(fDur(tot))}</span><span class="num"><b>${fDec(tot)} h</b></span></div>`; }).join('');
+  return `<div class="adm">${head}${nav(true)}<div class="tbl"><div class="tr h"><span>PERSONA</span><span class="num">TURNOS</span><span class="num">HORAS</span><span class="num">DECIMAL</span></div>${rows || '<div class="empty">No hay personas cargadas.</div>'}<div class="tr tot"><span>TOTAL</span><span></span><span class="num">${esc(fDur(gt))}</span><span class="num">${fDec(gt)} h</span></div></div>${A.loading ? '<p class="q" style="margin-top:10px">Cargando…</p>' : '<p class="q" style="margin-top:10px">Tocá una persona para ver el detalle, las fotos y corregir fichajes.</p>'}</div>`;
+}
+function modalHtml() {
+  const M = S.modal; if (!M) return '';
+  if (M.t === 'fotos') return `<div class="modal" data-act="mclose"><div class="sheet"><h2>${esc(M.x.name || '')} · ${esc(fD(M.x.i))}</h2><div class="ph"><figure><img id="fi" alt="">ENTRADA ${fT(M.x.i)}</figure>${M.x.o != null && !M.x.x ? `<figure><img id="fo" alt="">SALIDA ${fT(M.x.o)}</figure>` : ''}</div><button class="btn ghost" data-act="mclose">CERRAR</button></div></div>`;
+  if (M.t === 'edit') {
+    const x = M.x, isNew = M.isNew, ps = staffList();
+    return `<div class="modal"><div class="sheet"><h2>${isNew ? 'AGREGAR FICHAJE' : 'EDITAR FICHAJE'}</h2>${isNew ? `<label>Persona<select id="f_who">${ps.map(s => `<option value="${esc(s.id)}" ${s.id === x.sid ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>` : `<p class="q" style="text-align:left">${esc(x.name || '')}</p>`}<label>Entrada<input type="datetime-local" id="f_in" value="${x.i ? dtLocal(x.i) : ''}"></label><label>Salida (vacío = sigue adentro)<input type="datetime-local" id="f_out" value="${x.o != null && !x.x ? dtLocal(x.o) : ''}"></label><div id="f_msg" style="color:var(--bad);min-height:20px"></div><div class="row"><button class="btn ghost" data-act="mclose">CANCELAR</button><button class="btn" data-act="msave" style="flex:1">GUARDAR</button></div>${isNew ? '' : `<button class="btn ${M.arm ? 'bad' : 'ghost'} sm" data-act="mdel">${M.arm ? '¿SEGURO? TOCÁ OTRA VEZ PARA BORRAR' : 'BORRAR ESTE FICHAJE'}</button>`}</div></div>`;
+  }
+  return '';
+}
+function render() {
+  const a = $('#app'); if (!a) return;
+  if (S.view === 'home') a.innerHTML = viewHome();
+  else if (S.view === 'pin') a.innerHTML = viewHome() + viewPin();
+  else a.innerHTML = viewAdmin();
+  $('#mod').innerHTML = modalHtml();
+  if (S.modal && S.modal.t === 'fotos') loadPhotos(S.modal.x);
+}
+const PH = new Map();
+async function photo(id) { if (!id) return null; if (PH.has(id)) return PH.get(id); try { const s = await getDoc(dRef('p_' + id)); const v = s.exists() ? s.data().img : null; if (v) PH.set(id, v); return v; } catch (e) { return null; } }
+async function loadPhotos(x) {
+  const fi = await photo(x.pi), fo = await photo(x.po);
+  const a = $('#fi'), b = $('#fo'); if (a) { if (fi) a.src = fi; else a.alt = 'sin foto'; } if (b) { if (fo) b.src = fo; else b.alt = 'sin foto'; }
+}
+async function loadMonth() {
+  const [a, b] = monthRange(); S.adm.loading = true; render();
+  try { const s = await getDocs(query(colRef(), where('i', '>=', a), where('i', '<', b))); S.adm.shifts = s.docs.map(d => Object.assign({ id: d.id }, d.data())); }
+  catch (e) { S.err = e.code === 'permission-denied' ? 'perm' : 'wr'; }
+  S.adm.loading = false; render();
+}
+
+/* ---------- acciones ---------- */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  if (t.classList.contains('modal') && e.target !== t) return; /* clic dentro de la ventana no la cierra */
+  const act = t.dataset.act, A = S.adm; if (S.view === 'admin') A.last = Date.now();
+  switch (act) {
+    case 'tap': fichar(t.dataset.id); break;
+    case 'ok': closeDone(); break;
+    case 'undo': undo(); break;
+    case 'admin': A.pin = ''; A.bad = false; S.view = 'pin'; render(); break;
+    case 'home': S.view = 'home'; A.ok = false; A.sel = null; S.modal = null; render(); break;
+    case 'pad': {
+      const k = t.dataset.k; if (k === '⌫') A.pin = A.pin.slice(0, -1); else if (A.pin.length < 4) A.pin += k; A.bad = false; render();
+      if (A.pin.length === 4) {
+        const h = S.cfg && S.cfg.pinHash; const ok = h && (await sha('shivos:' + A.pin)) === h;
+        if (ok) { A.ok = true; A.last = Date.now(); A.sel = null; A.month = bnow(); S.view = 'admin'; A.pin = ''; render(); loadMonth(); }
+        else { A.bad = true; A.pin = ''; render(); }
+      }
+      break;
+    }
+    case 'mprev': case 'mnext': { const d = act === 'mprev' ? -1 : 1; let y = A.month.y, m = A.month.m + d; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } A.month = { y, m }; loadMonth(); break; }
+    case 'sel': A.sel = t.dataset.id; render(); break;
+    case 'back': A.sel = null; render(); break;
+    case 'fotos': S.modal = { t: 'fotos', x: A.shifts.find(x => x.id === t.dataset.id) }; render(); break;
+    case 'edit': S.modal = { t: 'edit', x: Object.assign({}, A.shifts.find(x => x.id === t.dataset.id)), arm: false }; render(); break;
+    case 'madd': S.modal = { t: 'edit', isNew: true, x: { sid: t.dataset.sid || (staffList()[0] || {}).id, i: null, o: null }, arm: false }; render(); break;
+    case 'mclose': S.modal = null; render(); break;
+    case 'mdel': {
+      const M = S.modal; if (!M.arm) { M.arm = true; render(); break; }
+      const x = M.x; w(deleteDoc(dRef(x.id))); if (x.pi) w(deleteDoc(dRef('p_' + x.pi))); if (x.po) w(deleteDoc(dRef('p_' + x.po)));
+      A.shifts = A.shifts.filter(s => s.id !== x.id); S.modal = null; render(); break;
+    }
+    case 'msave': {
+      const M = S.modal, i = dtParse($('#f_in').value), o = dtParse($('#f_out').value), msg = $('#f_msg');
+      if (!i) { msg.textContent = 'Falta la fecha y hora de entrada.'; break; }
+      if (o != null && o <= i) { msg.textContent = 'La salida tiene que ser después de la entrada.'; break; }
+      if (o != null && o - i > 24 * 3600e3) { msg.textContent = 'Un turno de más de 24 horas: revisá las fechas.'; break; }
+      if (M.isNew) {
+        const sid = $('#f_who').value, st = staffList().find(s => s.id === sid), id = 's_' + newId();
+        const d = { sid, name: st ? st.name : sid, i, o, pi: null, po: null, np: true, ed: true, man: true };
+        w(setDoc(dRef(id), d)); A.shifts.push(Object.assign({ id }, d));
+      } else {
+        const x = M.x, patch = { i, o, x: false, ed: true }; w(updateDoc(dRef(x.id), patch));
+        const k = A.shifts.findIndex(s => s.id === x.id); if (k >= 0) Object.assign(A.shifts[k], patch);
+      }
+      S.modal = null; render(); break;
+    }
+  }
+});
+document.addEventListener('contextmenu', e => e.preventDefault());
+</script>
+</body></html>
