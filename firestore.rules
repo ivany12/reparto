@@ -105,6 +105,11 @@ service cloud.firestore {
         allow read: if isStaff(l);
       }
 
+      // Tareas del equipo (app SHIVO'S Tareas): configuración, días trabajados y fotos. Solo el equipo lee y escribe.
+      match /tareas/{d} {
+        allow read, write: if isStaff(l);
+      }
+
       // Posición en vivo de cada repartidor.
       match /pos/{k} {
         allow read: if isStaff(l);
