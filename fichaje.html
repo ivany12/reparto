@@ -36,13 +36,28 @@ h1,h2,h3,p{margin:0}
 .navb.on{background:var(--y);color:#000;border-color:var(--y)}
 .hint{text-align:center;color:var(--mut);font-size:17px;margin:20px 0 14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding-bottom:max(30px,env(safe-area-inset-bottom,0px))}
-.p{background:var(--s1);border:2px solid var(--line);border-radius:var(--r);min-height:176px;padding:18px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative}
+.p{background:var(--s1);border:2px solid var(--line);border-radius:var(--r);min-height:230px;padding:18px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative}
 .p:active{transform:scale(.97);border-color:var(--y)}
-.p.in{border-color:#1f6b3c;background:#0b1a11}
+.p.in{border:3px solid var(--ok);background:#0d2616;padding:16px 10px}
+.go{width:100%;margin-top:auto;padding:12px 8px;border-radius:14px;font-family:var(--hv);font-size:20px;letter-spacing:.05em;text-align:center;background:var(--s3);color:var(--mut)}
+.p.in .go{background:var(--warn);color:#000;font-size:24px}
+.tabs{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:16px 0 6px}
+.tab{height:56px;padding:0 30px;border-radius:16px;background:var(--s1);border:2px solid var(--line);font-family:var(--hv);font-size:24px;letter-spacing:.05em;color:var(--mut)}
+.tab.on{background:var(--y);color:#000;border-color:var(--y)}
+.cnt{font-size:15px;color:var(--ok);margin-left:8px}
+.sech{font-family:var(--hv);font-size:15px;color:var(--mut);letter-spacing:.12em;margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+.sech::after{content:"";flex:1;height:2px;background:var(--line)}
+.more{display:block;margin:6px auto 26px}
+.tg{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--s2);border:2px solid var(--line);font-size:18px;width:100%;text-align:left}
+.tg i{width:24px;height:24px;border-radius:7px;border:2px solid var(--mut);display:grid;place-items:center;font-style:normal;color:#000;font-size:16px;flex:none}
+.tg.on{border-color:var(--y)}.tg.on i{background:var(--y);border-color:var(--y)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cols h3{font-family:var(--hv);font-size:20px;font-weight:400;letter-spacing:.06em;margin-bottom:8px;color:var(--y)}
+.cols .l{display:flex;flex-direction:column;gap:8px}
 .av{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;font-family:var(--hv);font-size:38px;color:#000;line-height:1}
 .p b{font-family:var(--hv);font-size:26px;font-weight:400;letter-spacing:.03em;line-height:1.05;text-align:center}
-.st{font-size:13px;padding:3px 12px;border-radius:99px;background:var(--s3);color:var(--mut);min-height:24px}
-.p.in .st{background:var(--ok);color:#000;font-weight:700}
+.st{font-size:14px;padding:3px 12px;border-radius:99px;background:var(--s3);color:var(--mut);min-height:24px}
+.p.in .st{background:var(--ok);color:#000;font-weight:700;font-size:14px;white-space:nowrap}
 .banner{background:#2a1300;border:2px solid var(--warn);border-radius:14px;padding:12px 16px;margin:6px 0 10px;color:var(--y2);text-align:center}
 .fs{position:fixed;inset:0;z-index:100;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
 .fs.on{display:flex}
@@ -100,7 +115,7 @@ h1,h2,h3,p{margin:0}
 .sr .c{display:flex;gap:6px;flex-wrap:wrap}
 .ph{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .ph figure{margin:0;text-align:center;color:var(--mut);font-size:13px}
-.ph img{width:min(240px,42vw);aspect-ratio:4/3;object-fit:cover;border-radius:14px;border:2px solid var(--line);background:#111;display:block;margin-bottom:6px}
+.ph img{font-size:13px;color:var(--mut);width:min(240px,42vw);aspect-ratio:4/3;object-fit:cover;border-radius:14px;border:2px solid var(--line);background:#111;display:block;margin-bottom:6px}
 .empty{padding:26px;text-align:center;color:var(--mut)}
 @media(max-width:760px){.tr{grid-template-columns:minmax(0,1.6fr) 56px 96px 0}.tr>:nth-child(4){display:none}.sr{grid-template-columns:90px 70px 70px 80px 1fr}.sr>:last-child{grid-column:1/-1}.clk b{font-size:40px}.top{grid-template-columns:1fr}.clk,.right{justify-content:flex-start;text-align:left}}
 </style></head>
@@ -143,9 +158,10 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
 const initial = n => (String(n || '?').trim()[0] || '?').toUpperCase();
 const MAXOPEN = 18 * 3600e3; /* un turno abierto de más de 18 h se da por olvidado */
+function bnowH() { return new Date(Date.now() - 3 * 3600e3).getUTCHours(); }
 const bnow = () => { const d = new Date(Date.now() - 3 * 3600e3); return { y: d.getUTCFullYear(), m: d.getUTCMonth() }; };
 
-const S = { cfg: null, open: {}, view: 'home', err: '', pend: false, online: navigator.onLine, cam: 'idle', busy: false,
+const S = { cfg: null, team: { m: [], n: [] }, tab: bnowH() < 17 ? 'm' : 'n', all: false, open: {}, view: 'home', err: '', pend: false, online: navigator.onLine, cam: 'idle', busy: false,
   adm: { pin: '', bad: false, ok: false, month: bnow(), shifts: [], sel: null, loading: false }, modal: null };
 const w = p => { Promise.resolve(p).catch(e => { S.err = e && e.code === 'permission-denied' ? 'perm' : 'wr'; render(); }); };
 const staffList = () => (S.cfg && S.cfg.staff || []).filter(s => s.active !== false);
@@ -188,12 +204,26 @@ function boot() {
     S.open = o; S.pend = snap.metadata.hasPendingWrites; render();
   }, e => { S.err = e.code === 'permission-denied' ? 'perm' : 'wr'; render(); });
   addEventListener('online', () => { S.online = true; render(); }); addEventListener('offline', () => { S.online = false; render(); });
+  onSnapshot(dRef('config'), snap => { const d = snap.exists() ? snap.data() : {}; S.team = { m: d.m || [], n: d.n || [] }; render(); }, () => { });
+  setTimeout(purge, 8000); setInterval(purge, 6 * 3600e3);
   camStart(); wake();
   setInterval(tick, 1000); render();
 }
 async function wake() { try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) { } }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { wake(); camStart(); } });
 function tick() { const c = $('#clk'); if (c) { c.textContent = fT(Date.now(), true); const d = $('#cld'); if (d) d.textContent = fDL(Date.now()); } if (S.view === 'admin' && S.adm.ok && Date.now() - S.adm.last > 300000) { S.view = 'home'; S.adm.ok = false; S.modal = null; render(); } }
+
+/* ---------- limpieza: las selfies se borran a los 14 días (los horarios quedan) ---------- */
+const KEEP = 14 * 24 * 3600e3;
+let purging = false;
+async function purge() {
+  if (purging) return; purging = true;
+  try {
+    const s = await getDocs(query(colRef(), where('t', '<', Date.now() - KEEP)));
+    for (const d of s.docs) { try { await deleteDoc(d.ref || dRef(d.id)); PH.delete(String(d.id).replace(/^p_/, '')); } catch (e) { } }
+  } catch (e) { }
+  purging = false;
+}
 
 /* ---------- cámara y selfie ---------- */
 const vid = document.createElement('video'); vid.playsInline = true; vid.muted = true; vid.autoplay = true; vid.setAttribute('playsinline', '');
@@ -265,10 +295,18 @@ function undo() {
 
 /* ---------- pantallas ---------- */
 const syncHtml = () => { const c = !S.online ? ['bad', 'Sin conexión'] : S.pend ? ['warn', 'Sincronizando…'] : ['ok', 'En línea']; return `<span class="sync ${c[0]}"><i></i>${c[1]}</span>`; };
+function card(s) {
+  const o = S.open[s.id];
+  return `<button class="p ${o ? 'in' : ''}" data-act="tap" data-id="${esc(s.id)}"><span class="av" style="background:${esc(s.color || '#F1BB00')}">${esc(initial(s.name))}</span><b>${esc(s.name)}</b>${o ? `<span class="st">ADENTRO desde ${fT(o.i)}</span><span class="go">TOCÁ PARA SALIR</span>` : `<span class="st">afuera</span><span class="go">TOCÁ PARA ENTRAR</span>`}</button>`;
+}
 function viewHome() {
-  const ps = staffList();
+  const ps = staffList(), T = S.team, cfgd = T.m.length || T.n.length, ids = T[S.tab] || [];
+  const main = cfgd ? ps.filter(s => ids.includes(s.id) || S.open[s.id]) : ps;
+  const rest = cfgd ? ps.filter(s => !main.includes(s)) : [];
+  const inside = Object.keys(S.open).length;
   const banner = S.err ? `<div class="banner">${S.err === 'perm' ? 'Faltan publicar las reglas de la base. Avisale a Ivan.' : 'No se pudo guardar el último fichaje. Revisá la conexión y avisale a Ivan.'}</div>` : S.cam === 'err' ? `<div class="banner">La cámara no está disponible: los fichajes se guardan sin foto. Permití la cámara para este sitio.</div>` : '';
-  return `<div class="top"><div class="brand"><b>SHIVO'S</b><small>FICHAJE</small></div><div class="clk"><b id="clk">${fT(Date.now(), true)}</b><small id="cld">${esc(fDL(Date.now()))}</small></div><div class="right">${syncHtml()}<button class="navb" data-act="admin">ADMIN</button></div></div><div class="tape"></div>${banner}<p class="hint">Tocá tu nombre para fichar</p><div class="grid">${ps.map(s => { const o = S.open[s.id]; return `<button class="p ${o ? 'in' : ''}" data-act="tap" data-id="${esc(s.id)}"><span class="av" style="background:${esc(s.color || '#F1BB00')}">${esc(initial(s.name))}</span><b>${esc(s.name)}</b><span class="st">${o ? 'ADENTRO desde ' + fT(o.i) : 'afuera'}</span></button>`; }).join('')}</div>`;
+  const tabs = cfgd ? `<div class="tabs"><button class="tab ${S.tab === 'm' ? 'on' : ''}" data-act="tab" data-k="m">MAÑANA</button><button class="tab ${S.tab === 'n' ? 'on' : ''}" data-act="tab" data-k="n">NOCHE</button><span class="cnt">${inside ? 'Adentro ahora: ' + inside : ''}</span></div>` : `<div class="banner" style="margin-top:14px">Todavía no se armaron los equipos de Mañana y Noche. Se arman en ADMIN → EQUIPOS.</div>`;
+  return `<div class="top"><div class="brand"><b>SHIVO'S</b><small>FICHAJE</small></div><div class="clk"><b id="clk">${fT(Date.now(), true)}</b><small id="cld">${esc(fDL(Date.now()))}</small></div><div class="right">${syncHtml()}<button class="navb" data-act="admin">ADMIN</button></div></div><div class="tape"></div>${banner}${tabs}<p class="hint">Tocá tu nombre para fichar</p><div class="grid" style="padding-bottom:0">${main.map(card).join('')}</div>${rest.length ? `<button class="btn ghost sm more" data-act="more">${S.all ? 'OCULTAR OTRAS PERSONAS' : '+ OTRAS PERSONAS (si alguien viene a cubrir)'}</button>` : ''}${S.all && rest.length ? `<div class="sech">OTRAS PERSONAS</div><div class="grid">${rest.map(card).join('')}</div>` : '<div style="height:30px"></div>'}`;
 }
 const dotsHtml = (p, bad) => `<div class="dots ${bad ? 'bad' : ''}">${[0, 1, 2, 3].map(i => `<i class="${i < p.length ? 'f' : ''}"></i>`).join('')}</div>`;
 const padHtml = () => `<div class="pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map(k => k === '' ? '<span></span>' : `<button data-act="pad" data-k="${k}">${k}</button>`).join('')}</div>`;
@@ -283,7 +321,7 @@ function viewAdmin() {
   const people = []; const seen = new Set();
   (S.cfg.staff || []).forEach(s => { if (s.active !== false || by[s.id]) { people.push({ id: s.id, name: s.name, color: s.color }); seen.add(s.id); } });
   Object.keys(by).forEach(id => { if (!seen.has(id)) people.push({ id, name: by[id][0].name || id, color: '#a29a82' }); });
-  const head = `<div class="top"><div class="brand"><b>SHIVO'S</b><small>ADMIN</small></div><div class="clk"><b style="font-size:30px">HORAS Y FICHAJES</b></div><div class="right">${syncHtml()}<button class="navb on" data-act="home">SALIR</button></div></div><div class="tape" style="margin-bottom:14px"></div>`;
+  const head = `<div class="top"><div class="brand"><b>SHIVO'S</b><small>ADMIN</small></div><div class="clk"><b style="font-size:30px">HORAS Y FICHAJES</b></div><div class="right">${syncHtml()}<button class="navb" data-act="team">EQUIPOS</button><button class="navb on" data-act="home">SALIR</button></div></div><div class="tape" style="margin-bottom:14px"></div>`;
   const nav = add => `<div class="bar2"><button class="navb" data-act="mprev">‹</button><div class="m">${MESES[m].toUpperCase()} ${y}</div><button class="navb" data-act="mnext">›</button><span style="flex:1"></span>${add ? '<button class="btn sm" data-act="madd">+ AGREGAR FICHAJE</button>' : ''}</div>`;
   if (A.sel) {
     const p = people.find(q => q.id === A.sel) || { id: A.sel, name: A.sel };
@@ -301,6 +339,10 @@ function viewAdmin() {
 function modalHtml() {
   const M = S.modal; if (!M) return '';
   if (M.t === 'fotos') return `<div class="modal" data-act="mclose"><div class="sheet"><h2>${esc(M.x.name || '')} · ${esc(fD(M.x.i))}</h2><div class="ph"><figure><img id="fi" alt="">ENTRADA ${fT(M.x.i)}</figure>${M.x.o != null && !M.x.x ? `<figure><img id="fo" alt="">SALIDA ${fT(M.x.o)}</figure>` : ''}</div><button class="btn ghost" data-act="mclose">CERRAR</button></div></div>`;
+  if (M.t === 'team') {
+    const ps = staffList(), col = (k, t) => `<div><h3>${t}</h3><div class="l">${ps.map(p => `<button class="tg ${M[k].includes(p.id) ? 'on' : ''}" data-act="tm" data-k="${k}" data-id="${esc(p.id)}"><i>${M[k].includes(p.id) ? '✓' : ''}</i>${esc(p.name)}</button>`).join('')}</div></div>`;
+    return `<div class="modal"><div class="sheet" style="width:min(640px,100%)"><h2>EQUIPOS POR TURNO</h2><p class="q" style="text-align:left">Marcá quiénes aparecen siempre en cada turno. Una persona puede estar en los dos. Los demás se ven con «Otras personas».</p><div class="cols">${col('m', 'MAÑANA')}${col('n', 'NOCHE')}</div><div class="row"><button class="btn ghost" data-act="mclose">CANCELAR</button><button class="btn" data-act="tsave" style="flex:1">GUARDAR</button></div></div></div>`;
+  }
   if (M.t === 'edit') {
     const x = M.x, isNew = M.isNew, ps = staffList();
     return `<div class="modal"><div class="sheet"><h2>${isNew ? 'AGREGAR FICHAJE' : 'EDITAR FICHAJE'}</h2>${isNew ? `<label>Persona<select id="f_who">${ps.map(s => `<option value="${esc(s.id)}" ${s.id === x.sid ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>` : `<p class="q" style="text-align:left">${esc(x.name || '')}</p>`}<label>Entrada<input type="datetime-local" id="f_in" value="${x.i ? dtLocal(x.i) : ''}"></label><label>Salida (vacío = sigue adentro)<input type="datetime-local" id="f_out" value="${x.o != null && !x.x ? dtLocal(x.o) : ''}"></label><div id="f_msg" style="color:var(--bad);min-height:20px"></div><div class="row"><button class="btn ghost" data-act="mclose">CANCELAR</button><button class="btn" data-act="msave" style="flex:1">GUARDAR</button></div>${isNew ? '' : `<button class="btn ${M.arm ? 'bad' : 'ghost'} sm" data-act="mdel">${M.arm ? '¿SEGURO? TOCÁ OTRA VEZ PARA BORRAR' : 'BORRAR ESTE FICHAJE'}</button>`}</div></div>`;
@@ -319,7 +361,7 @@ const PH = new Map();
 async function photo(id) { if (!id) return null; if (PH.has(id)) return PH.get(id); try { const s = await getDoc(dRef('p_' + id)); const v = s.exists() ? s.data().img : null; if (v) PH.set(id, v); return v; } catch (e) { return null; } }
 async function loadPhotos(x) {
   const fi = await photo(x.pi), fo = await photo(x.po);
-  const a = $('#fi'), b = $('#fo'); if (a) { if (fi) a.src = fi; else a.alt = 'sin foto'; } if (b) { if (fo) b.src = fo; else b.alt = 'sin foto'; }
+  const a = $('#fi'), b = $('#fo'); if (a) { if (fi) a.src = fi; else { a.removeAttribute('src'); a.alt = Date.now() - x.i > KEEP ? 'foto borrada (más de 14 días)' : 'sin foto'; } } if (b) { if (fo) b.src = fo; else { b.removeAttribute('src'); b.alt = Date.now() - x.i > KEEP ? 'foto borrada (más de 14 días)' : 'sin foto'; } }
 }
 async function loadMonth() {
   const [a, b] = monthRange(); S.adm.loading = true; render();
@@ -335,6 +377,11 @@ document.addEventListener('click', async e => {
   const act = t.dataset.act, A = S.adm; if (S.view === 'admin') A.last = Date.now();
   switch (act) {
     case 'tap': fichar(t.dataset.id); break;
+    case 'tab': S.tab = t.dataset.k; render(); break;
+    case 'more': S.all = !S.all; render(); break;
+    case 'team': S.modal = { t: 'team', m: S.team.m.slice(), n: S.team.n.slice() }; render(); break;
+    case 'tm': { const M = S.modal, l = M[t.dataset.k], i = l.indexOf(t.dataset.id); if (i >= 0) l.splice(i, 1); else l.push(t.dataset.id); render(); break; }
+    case 'tsave': { const M = S.modal; S.team = { m: M.m, n: M.n }; w(setDoc(dRef('config'), { m: M.m, n: M.n })); S.modal = null; render(); break; }
     case 'ok': closeDone(); break;
     case 'undo': undo(); break;
     case 'admin': A.pin = ''; A.bad = false; S.view = 'pin'; render(); break;
@@ -343,7 +390,7 @@ document.addEventListener('click', async e => {
       const k = t.dataset.k; if (k === '⌫') A.pin = A.pin.slice(0, -1); else if (A.pin.length < 4) A.pin += k; A.bad = false; render();
       if (A.pin.length === 4) {
         const h = S.cfg && S.cfg.pinHash; const ok = h && (await sha('shivos:' + A.pin)) === h;
-        if (ok) { A.ok = true; A.last = Date.now(); A.sel = null; A.month = bnow(); S.view = 'admin'; A.pin = ''; render(); loadMonth(); }
+        if (ok) { A.ok = true; A.last = Date.now(); A.sel = null; A.month = bnow(); S.view = 'admin'; A.pin = ''; render(); loadMonth(); purge(); }
         else { A.bad = true; A.pin = ''; render(); }
       }
       break;
