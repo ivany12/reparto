@@ -394,7 +394,10 @@ function pendNames() {
 function viewHome() {
   const ps = staffList(), team = (S.fc.team || {})[S.tab] || {}, ids = Object.keys(team);
   const cfgd = Object.values(S.fc.team || {}).some(t => Object.keys(t || {}).length);
-  const main = cfgd ? ps.filter(s => ids.includes(s.id) || S.open[s.id]) : ps;
+  /* si la persona tiene días marcados y hoy no le toca, pasa a "Otras personas" (salvo que esté adentro). Pasada la medianoche, un turno que arrancó ayer cuenta como de ayer. */
+  const sh0 = shiftList().find(x => x.id === S.tab), dd = new Date(NOW() - 3 * 3600e3 - (sh0 && hm(sh0.from) > nowMin() ? 864e5 : 0)), wd = dd.getUTCDay();
+  const off = s => { const m = team[s.id]; return !!(m && m.d && m.d.length && !m.d.includes(wd)); };
+  const main = cfgd ? ps.filter(s => (ids.includes(s.id) && !off(s)) || S.open[s.id]) : ps;
   const rest = cfgd ? ps.filter(s => !main.includes(s)) : [];
   const inside = Object.keys(S.open).length; const pn = pendNames(); S.pg = pn.join(',');
   const clkB = CLK.ok && Math.abs(CLK.off) >= 120000 ? `<div class="banner">La hora de esta tablet está ${CLK.off > 0 ? 'atrasada' : 'adelantada'} ${Math.round(Math.abs(CLK.off) / 60000)} min. Se usa la hora real del servidor.</div>` : '';
