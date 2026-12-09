@@ -94,7 +94,8 @@ exports.vigilarSenal = onSchedule({ schedule: 'every 1 minutes', region: REGION,
     if (!sinSenal) { if (al.exists) await al.ref.delete(); continue; } // volvió la señal
     const a = al.exists ? al.data() : null;
     if (a && (a.n >= MAX_AVISOS || now - a.t < ENTRE_AVISOS_MS - 20000)) continue;
-    const res = await mandar(k, 'Perdimos tu señal', 'Abrí la app para que el cliente te siga. En camino: ' + textoPedidos(r.pedidos));
+    const lt = await col('latido').doc(k).get();
+    const res = await mandar(k, 'Perdimos tu señal', (lt.exists ? 'Abrí Traccar y fijate que diga «Started». ' : 'Abrí la app para que el cliente te siga. ') + 'En camino: ' + textoPedidos(r.pedidos));
     await col('alertas').doc(k).set({ name: r.nombre, n: (a ? a.n : 0) + 1, t: now, desde: a ? a.desde : now, resultado: res, manual: false });
   }
 });
@@ -143,13 +144,23 @@ function etaMin(from, stops) { // igual que GEO.etaMin del panel: línea recta x
 const cacheGps = { t: 0, clave: '', riders: {} };
 exports.ubicacion = onRequest({ region: REGION, maxInstances: 5, timeoutSeconds: 30 }, async (req, res) => {
   try {
-    const q = req.query || {}, b = req.body && typeof req.body === 'object' ? req.body : {}, lc = b.location || {}, co = lc.coords || {};
-    const id = String(q.id || q.deviceid || b.id || b.deviceid || b.device_id || '').trim();
+    const q = req.query || {};
+    // El cuerpo puede venir como JSON, como form o como texto suelto según la versión de Traccar Client.
+    let b = req.body;
+    if (Buffer.isBuffer(b)) b = b.toString('utf8');
+    if (typeof b === 'string') { const t = b.trim(); try { b = JSON.parse(t); } catch { b = Object.fromEntries(new URLSearchParams(t)); } }
+    if (!b || typeof b !== 'object') b = {};
+    let lc = b.location ?? q.location ?? {};
+    if (Array.isArray(lc)) lc = lc[lc.length - 1] || {}; // varias posiciones juntas: la última
+    if (typeof lc === 'string') { const [la, lo] = lc.split(','); lc = { coords: { latitude: la, longitude: lo } }; } // formato «lat,lon»
+    const co = lc.coords || lc;
+    const fallo = (code, msg) => { console.warn('ubicacion', code, msg, 'ua=' + (req.get('user-agent') || ''), 'query=' + JSON.stringify(q).replace(/-[A-Za-z0-9]{6,}/g, '-***').slice(0, 300), 'body=' + JSON.stringify(b).replace(/-[A-Za-z0-9]{6,}/g, '-***').slice(0, 600)); return res.status(code).send(msg); };
+    const id = String(q.id || q.deviceid || q.device_id || b.id || b.deviceid || b.device_id || b.deviceId || '').trim();
     const num = v => { const n = parseFloat(v); return isFinite(n) ? n : null; };
-    const lat = num(q.lat ?? b.lat ?? co.latitude), lng = num(q.lon ?? q.lng ?? b.lon ?? b.lng ?? co.longitude);
+    const lat = num(q.lat ?? b.lat ?? co.latitude ?? co.lat), lng = num(q.lon ?? q.lng ?? b.lon ?? b.lng ?? co.longitude ?? co.lon ?? co.lng);
     let hdg = num(q.bearing ?? q.heading ?? b.bearing ?? b.heading ?? co.heading);
     if (hdg !== null && (hdg < 0 || hdg > 360)) hdg = null;
-    if (lat === null || lng === null || Math.abs(lat) > 90 || Math.abs(lng) > 180) return res.status(400).send('faltan lat y lon');
+    if (lat === null || lng === null || Math.abs(lat) > 90 || Math.abs(lng) > 180) return fallo(400, 'faltan lat y lon');
     const now = Date.now();
     let ts = q.timestamp ?? b.timestamp ?? lc.timestamp;
     ts = ts === undefined || ts === '' ? now : isNaN(+ts) ? Date.parse(ts) : (+ts < 1e12 ? +ts * 1000 : +ts);
@@ -162,7 +173,7 @@ exports.ubicacion = onRequest({ region: REGION, maxInstances: 5, timeoutSeconds:
     const cut = id.lastIndexOf('-');
     const nombre = cut > 0 ? norm(id.slice(0, cut)) : '', clave = cut > 0 ? id.slice(cut + 1) : '';
     const hit = Object.entries(cacheGps.riders).find(([, n]) => norm(n) === nombre);
-    if (!cacheGps.clave || clave !== cacheGps.clave || !hit) return res.status(403).send('ID no válido');
+    if (!cacheGps.clave || clave !== cacheGps.clave || !hit) return fallo(403, 'ID no válido' + (hit ? ' (clave)' : ' (nombre «' + nombre + '»)'));
     const [k, name] = hit, email = k.replace(/,/g, '.');
     // Latido: solo la hora (sin ubicación), siempre. La app del repartidor no lo deja salir si Traccar no mandó nada en los últimos 2 min.
     await col('latido').doc(k).set({ name, t: now });

@@ -106,8 +106,11 @@ const quitados = new Set(); // listos que Nacho destildó
 let ordenSal = []; // orden en que elige llevar los listos (ids)
 let push = estadoAvisos(); // avisos al celu: off | iphone | pedir | bloqueado | ok
 let pos = null, gps = 'idle', watchId = null, lastSent = 0, lock = null;
-let latido = null; // Traccar (iPhone): última vez que mandó ubicación · null = este repartidor no usa Traccar
-const traccarOff = () => latido !== null && Date.now() - latido > 120000;
+let latido = null; // Traccar: última vez que mandó ubicación · null = nunca mandó
+// En iPhone el GPS de la web se corta con la pantalla bloqueada: ahí Traccar es obligatorio, aunque nunca haya mandado nada.
+// 15 min y no 2: Traccar deja de mandar cuando la moto está quieta (esperando en el local) y no queremos trabarlo por eso.
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const traccarOff = () => latido === null ? IOS : Date.now() - latido > 15 * 60000;
 let fin = false, finT = 0, vuelta = false, hadStops = false; // fin: acaba de entregar el último · vuelta: volviendo al local
 const screen = html => { render.last = null; $app.innerHTML = html; };
 const center = html => screen('<div class="center">' + html + '</div>');
@@ -142,7 +145,7 @@ function watchOrders() {
   const fail = err => { console.error(err); center('<h2>Sin conexión con el local</h2><p class="muted">' + esc(err.code) + '</p><button class="btn" onclick="location.reload()">Reintentar</button>'); };
   // En camino con este repartidor.
   // Traccar: si este repartidor lo usa, no puede salir si no mandó ubicación en los últimos 2 min (la app cerrada = el cliente no ve la moto).
-  unsub.push(onSnapshot(ref('latido', keyOf(EMAIL)), d => { latido = d.exists() ? (+d.data().t || 0) : null; render(); }, () => { latido = null; }));
+  unsub.push(onSnapshot(ref('latido', keyOf(EMAIL)), d => { latido = d.exists() ? (+d.data().t || 0) : null; render(); }, () => { latido = null; render(); }));
   unsub.push(onSnapshot(col('dirs'), snap => { SAVED = {}; snap.forEach(d => SAVED[d.id] = d.data()); }, () => { }));
   unsub.push(onSnapshot(query(col('pedidos'), where('repartidorEmail', '==', EMAIL), where('estado', '==', 'camino')), snap => {
     orders = []; snap.forEach(d => orders.push(d.data()));
@@ -319,7 +322,7 @@ function publish(force) {
   });
 }
 setInterval(() => publish(true), 20000);
-setInterval(() => { if (latido !== null && listos.length) render(); }, 15000); // para que el cartel de Traccar aparezca o se vaya solo
+setInterval(() => { if ((latido !== null || IOS) && listos.length) render(); }, 15000); // para que el cartel de Traccar aparezca o se vaya solo
 
 /* ── acciones ── */
 function llego(o) {
@@ -581,7 +584,7 @@ function render() {
   const lord = listosOrd(), lch = lord.filter(o => !quitados.has(o.id));
   const avL = avisoL && Date.now() - avisoL.t < 60000 ? '<div class="banner" style="border-color:#F1BB00;background:#2a2100;font-weight:700">🛵 ' + esc(avisoL.txt) + '. Elegí cuáles llevás y tocá «Salir». Dejá la app abierta: sin la app el cliente no ve la moto.</div>' : '';
   const gpsMsg = gps === 'denied' && !s.length && !vuelta && !fin ? '<div class="banner" style="border-color:#e5534b;background:#2a1010;font-weight:600">📍 La ubicación está bloqueada: sin ella no podés salir y el cliente no ve la moto.<br><br><b>Android (Chrome):</b> tocá el candado de la barra de arriba → Permisos → Ubicación → Permitir.<br><b>iPhone:</b> Ajustes → Privacidad y seguridad → Localización → Safari → «Al usar la app».<br><b>Si abriste el link desde WhatsApp o Instagram:</b> abrilo en Chrome o Safari.<br><button class="btn y" id="gpsretry" style="margin-top:10px;width:100%">Ya la activé, reintentar</button></div>' : '';
-  const trMsg = traccarOff() ? '<div class="banner" style="border-color:#e5534b;background:#2a1010;font-weight:600">📍 Traccar está apagado: así no podés salir y el cliente no ve la moto.<br><br>1. Abrí la app <b>Traccar Client</b>.<br>2. Prendé <b>Service status</b> (tiene que decir «Started»).<br>3. Volvé acá: en unos segundos se destraba «Salir».<br><br>No la cierres deslizándola para arriba. Si apagaste el celu, abrila de nuevo.</div>' : '';
+  const trMsg = traccarOff() ? '<div class="banner" style="border-color:#e5534b;background:#2a1010;font-weight:600">📍 Traccar está apagado: así no podés salir y el cliente no ve la moto.<br><br>1. Abrí la app <b>Traccar Client</b>.<br>2. Prendé <b>Service status</b> (tiene que decir «Started»).<br>3. Volvé acá: en unos segundos se destraba «Salir».<br><br>No la cierres deslizándola para arriba. Si apagaste el celu, abrila de nuevo.<br>Si sigue trabado, revisá que el «Device identifier» sea el del panel.</div>' : '';
   const listosHtml = listos.length ? trMsg + gpsMsg + avL + '<h3>Listos para salir</h3>' + (lch.length > 1 ? '<div class="cm">Elegí el orden en que los llevás con ↑ y ↓. El número es el orden de entrega.</div><button type="button" class="btn" id="sugl">Sugerir orden por cercanía</button>' : '') + lord.map(o => {
     const cobrar = +o.cobrar || 0, ix = lch.findIndex(x => x.id === o.id), mvs = ix >= 0 && lch.length > 1 ? '<span class="row"><button type="button" class="btn sm" data-lup="' + o.id + '"' + (ix === 0 ? ' disabled' : '') + ' aria-label="Llevar antes">↑ Antes</button><button type="button" class="btn sm" data-ldown="' + o.id + '"' + (ix === lch.length - 1 ? ' disabled' : '') + ' aria-label="Llevar después">↓ Después</button></span>' : '';
     return '<label class="card pick"><input type="checkbox" data-pick="' + o.id + '"' + (quitados.has(o.id) ? '' : ' checked') + '><span class="cb"><span class="cn">' + (ix >= 0 && lch.length > 1 ? '<span class="ordn">' + (ix + 1) + '</span>' : '') + '#' + o.num + ' ' + esc(o.nombre) + '</span><span class="cd">' + esc(o.dir) + (o.depto ? ' · ' + esc(o.depto) : '') + '</span>' + (o.nota ? '<span class="cm">' + esc(o.nota) + '</span>' : '') + mvs + '</span>' +

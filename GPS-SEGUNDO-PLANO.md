@@ -18,7 +18,8 @@ Por qué: Safari o la app web de Reparto no pueden mandar la ubicación con la p
 5. Dejarla activa mientras reparte. No cerrarla deslizándola para arriba. Seguir usando Reparto igual (Salir, Llegué, Entregado) y Google Maps para el recorrido.
 
 ## Cómo funciona y límites
-- **No sale sin Traccar:** si el repartidor usa Traccar y no mandó ubicación en los últimos 2 minutos, la app de Reparto no lo deja tocar «Salir» y le muestra cómo prenderlo. Se destraba solo apenas Traccar vuelve a mandar. (Los repartidores que nunca usaron Traccar, como uno con Android, no tienen este control.)
+- **No sale sin Traccar:** en iPhone, si Traccar no mandó ninguna ubicación en los últimos 15 minutos (o nunca mandó), la app de Reparto no lo deja tocar «Salir» y le muestra cómo prenderlo. Se destraba solo apenas Traccar manda. Son 15 min y no menos porque Traccar deja de mandar cuando la moto está quieta. En Android no aplica (el GPS de la web alcanza).
+- Si Traccar manda algo que el servidor rechaza, queda anotado en los registros de la función «ubicacion» (con la clave tapada) para ver por qué.
 - Solo se usa mientras Enzo tiene pedidos **En camino** (o volviendo al local). Fuera de eso la posición se descarta y no se guarda.
 - Reparto sigue usando su propio GPS cuando la app está abierta y la pantalla prendida; Traccar cubre cuando no.
 - Si el panel dice «Sin señal de la moto»: abrir Traccar y revisar que esté «Started» y con ubicación en «Siempre».
