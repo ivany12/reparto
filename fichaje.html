@@ -38,6 +38,7 @@ h1,h2,h3,p{margin:0}
 .seg button{height:46px;padding:0 26px;border-radius:10px;font-size:17px;font-weight:600;color:var(--mut)}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .tabs{display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap;margin:18px 0 8px}
+.turno{font-size:15px;color:var(--mut);background:var(--soft);border-radius:12px;padding:10px 18px;letter-spacing:.02em}.turno b{font-size:20px;color:var(--ink);font-weight:700;margin-left:4px}
 .cnt{font-size:14px;color:var(--ok);font-weight:600}
 .hint{text-align:center;color:var(--mut);font-size:15px;margin:12px 0 18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding-bottom:max(30px,env(safe-area-inset-bottom,0px))}
@@ -403,7 +404,7 @@ function viewHome() {
   const clkB = CLK.ok && Math.abs(CLK.off) >= 120000 ? `<div class="banner">La hora de esta tablet está ${CLK.off > 0 ? 'atrasada' : 'adelantada'} ${Math.round(Math.abs(CLK.off) / 60000)} min. Se usa la hora real del servidor.</div>` : '';
   const pendB = pn.length ? `<div class="banner"><b>Falta fichar la salida de: ${esc(pn.join(', '))}.</b> Si ya se fue, avisale a Ivan para corregirlo.</div>` : '';
   const banner = clkB + pendB + (S.err ? `<div class="banner">${S.err === 'perm' ? 'Faltan publicar las reglas de la base. Avisale a Ivan.' : 'No se pudo guardar el último fichaje. Revisá la conexión y avisale a Ivan.'}</div>` : S.cam === 'err' ? `<div class="banner">La cámara no está disponible: los fichajes se guardan sin foto. Permití la cámara para este sitio.</div>` : '');
-  const tabs = `<div class="tabs"><div class="seg">${shiftList().map(t => `<button class="${S.tab === t.id ? 'on' : ''}" data-act="tab" data-k="${esc(t.id)}">${esc(t.name)}</button>`).join('')}</div>${inside ? `<span class="cnt">Adentro ahora: ${inside}</span>` : ''}</div>${cfgd ? '' : '<div class="banner">Todavía no se armaron los turnos. Se configuran en Admin → Horarios.</div>'}`;
+  const tabs = `<div class="tabs"><div class="turno">Turno <b>${esc(shiftName(S.tab))}</b></div>${inside ? `<span class="cnt">Adentro ahora: ${inside}</span>` : ''}</div>${cfgd ? '' : '<div class="banner">Todavía no se armaron los turnos. Se configuran en Admin → Horarios.</div>'}`;
   return `<div class="top"><div class="brand" data-act="brand"><b>SHIVO'S</b><small>Fichaje</small></div><div class="clk"><b id="clk">${fT(NOW())}</b><small id="cld">${esc(fDL(NOW()))}</small></div><div class="right">${syncHtml()}${KIOSK() ? '' : '<button class="navb" data-act="admin">Admin</button>'}</div></div><div class="tape"></div>${banner}${tabs}<div class="grid" style="margin-top:14px;padding-bottom:0">${main.map(card).join('')}</div>${rest.length ? `<button class="btn ghost sm more" data-act="more">${S.all ? 'Ocultar otras personas' : '+ Otras personas'}</button>` : ''}${S.all && rest.length ? `<div class="sech">Otras personas</div><div class="grid">${rest.map(card).join('')}</div>` : '<div style="height:30px"></div>'}`;
 }
 const dotsHtml = (p, bad) => `<div class="dots ${bad ? 'bad' : ''}">${[0, 1, 2, 3].map(i => `<i class="${i < p.length ? 'f' : ''}"></i>`).join('')}</div>`;
