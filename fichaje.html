@@ -333,7 +333,7 @@ async function selfie(st) {
 
 /* ---------- fichar ---------- */
 async function fichar(id) {
-  if (S.busy) return; const st = staffList().find(s => s.id === id); if (!st) return;
+  if (S.busy) return; const st = staffList().find(s => s.id === id) || ((S.cfg && S.cfg.staff || []).find(s => s.id === id) && S.open[id] ? (S.cfg.staff || []).find(s => s.id === id) : null) || (S.open[id] ? { id, name: S.open[id].name || id, color: '#E5E5E0' } : null); if (!st) return;
   S.busy = true;
   const sp = syncClock(); const img = await selfie(st); await Promise.race([sp, sleep(1500)]); const now = NOW(), ck = clkNote();
   const pid = img ? newId() : null;
@@ -393,7 +393,10 @@ function pendNames() {
   return Object.values(S.open).filter(o => { const p = plan(o); return (p && n > p.b + 45 * 60000) || n - o.i > 12 * 3600e3; }).map(o => o.name).filter(Boolean);
 }
 function viewHome() {
-  const ps = staffList(), team = (S.fc.team || {})[S.tab] || {}, ids = Object.keys(team);
+  /* quien está adentro se ve siempre, aunque esté dado de baja o ya no figure en la lista */
+  const all0 = (S.cfg && S.cfg.staff || []), act0 = all0.filter(x => x.active !== false), known = new Set(all0.map(x => x.id));
+  const extra0 = all0.filter(x => x.active === false && S.open[x.id]).concat(Object.values(S.open).filter(o => !known.has(o.sid)).map(o => ({ id: o.sid, name: o.name || o.sid, color: '#E5E5E0' })));
+  const ps = act0.concat(extra0), team = (S.fc.team || {})[S.tab] || {}, ids = Object.keys(team);
   const cfgd = Object.values(S.fc.team || {}).some(t => Object.keys(t || {}).length);
   /* si la persona tiene días marcados y hoy no le toca, pasa a "Otras personas" (salvo que esté adentro). Pasada la medianoche, un turno que arrancó ayer cuenta como de ayer. */
   const sh0 = shiftList().find(x => x.id === S.tab), dd = new Date(NOW() - 3 * 3600e3 - (sh0 && hm(sh0.from) > nowMin() ? 864e5 : 0)), wd = dd.getUTCDay();
