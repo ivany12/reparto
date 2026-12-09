@@ -71,6 +71,7 @@ h1,h2,h3,p{margin:0}
 .tm.over{color:var(--warn)}.tm.late{color:var(--bad)}
 .card.pause .tm{color:var(--warn)}
 .est{font-size:13px;color:var(--mut)}
+.card.tap{text-align:left;cursor:pointer;color:inherit;font:inherit;width:100%}.card.tap:active{transform:scale(.98)}.card.tap h3{font-size:24px}.card .ver{font-size:13px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
 .card.done{background:var(--s1);padding:12px 16px;gap:6px;opacity:.9}
 .card.done h3{font-size:18px;color:var(--mut);text-decoration:line-through;text-decoration-color:#555}
 .ck{width:26px;height:26px;border-radius:50%;background:var(--ok);color:#000;display:grid;place-items:center;font-weight:900;flex:none}
@@ -203,7 +204,7 @@ window.claude={use:function(n){return (window.__tsP||(window.__tsP=new Promise(f
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DIAS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
-const DL=['D','L','M','M','J','V','S'];
+const DL=['D','L','M','X','J','V','S'];
 const MESES=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
 const DORDER=[1,2,3,4,5,6,0];
 const COLORS=['#F1BB00','#FF8A3D','#4ADE80','#4FC3F7','#B388FF','#FF6F91','#FFFFFF','#A7E22E'];
@@ -251,6 +252,9 @@ const baseId=id=>String(id).split('~')[0];
 const turnoIdx=id=>Math.max(0,(S.cfg.turnos||[]).findIndex(t=>t.id===id));
 const staffBy=id=>(S.cfg.staff||[]).find(s=>s.id===id);
 const cfgTask=id=>(S.cfg.tasks||[]).find(t=>t.id===baseId(id));
+/* título corto de cada tarea (2 palabras): el que se edita en AJUSTES; si no hay, uno de fábrica o un recorte del nombre */
+const SHORT_DEF={p_tomate:'Tomate',p_cebbrun:'Cebolla brunoise',p_cebcar:'Cebolla caramelizar',p_alioli:'Alioli',p_salshivos:"Salsa Shivo's",p_lechuga:'Lechuga',p_rucula:'Rúcula',p_crispy:'Cebolla crispy',p_panceta:'Panceta',p_provoleta:'Provoleta',p_med120:'Medallón 120',p_med90:'Medallón 90',t_conteo:'Conteo físico',t_recibir:'Recibir mercadería',t_apertura:'Apertura',t_mise:'Mise en place',t_salon:'Armar salón',t_pan:'Control pan',t_cconteo:'Conteo rápido',t_mermas:'Cargar mermas',t_plancha:'Limpiar plancha',t_freidoras:'Limpiar freidoras',t_campana:'Limpiar campana',t_csalon:'Cerrar salón',t_basura:'Basura'};
+const shortOf=t=>{if(!t)return '';if(t.short&&t.short.trim())return t.short.trim();if(SHORT_DEF[t.id])return SHORT_DEF[t.id];const w=String(t.name||'').split(/\s*[+:(,·–—]\s*/)[0].trim().split(/\s+/);return w.slice(0,3).join(' ')};
 const initials=n=>String(n||'?').trim().slice(0,1).toUpperCase();
 function avatar(id,name){const s=staffBy(id);return `<span class="av" style="background:${esc(s?s.color:'#888')}">${esc(initials(name||(s&&s.name)))}</span>`}
 function toast(t){const b=$('#toastbox');b.innerHTML=`<div class="toast">${esc(t)}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>{b.innerHTML=''},3600)}
@@ -309,8 +313,8 @@ function dayItems(){
   const wd=dObj(S.date).getDay(),cfg=S.cfg;
   const sched=(cfg.tasks||[]).filter(t=>t.active!==false&&(t.days||[]).includes(wd));
   const ids=new Set(sched.map(t=>t.id));
-  const arr=sched.map(t=>({id:t.id,name:t.name,turno:t.turno,est:t.est,unit:t.unit,station:t.station,order:t.order||0,run:S.runs[t.id]||null}));
-  for(const id of Object.keys(S.runs)){if(!ids.has(id)){const r=S.runs[id];const b=cfgTask(id);arr.push({id,name:r.name,turno:r.turno,est:r.est,unit:r.unit,station:r.station,order:(b?b.order||0:9999)+(id.includes('~')?0.5:0),extra:!ids.has(baseId(id)),tanda:id.includes('~'),run:r})}}
+  const arr=sched.map(t=>({id:t.id,name:t.name,short:shortOf(t),turno:t.turno,est:t.est,unit:t.unit,station:t.station,order:t.order||0,run:S.runs[t.id]||null}));
+  for(const id of Object.keys(S.runs)){if(!ids.has(id)){const r=S.runs[id];const b=cfgTask(id);arr.push({id,name:r.name,short:shortOf(b)||r.name,turno:r.turno,est:r.est,unit:r.unit,station:r.station,order:(b?b.order||0:9999)+(id.includes('~')?0.5:0),extra:!ids.has(baseId(id)),tanda:id.includes('~'),run:r})}}
   arr.sort((a,b)=>turnoIdx(a.turno)-turnoIdx(b.turno)||a.order-b.order);
   return arr;
 }
@@ -363,10 +367,14 @@ function attOpen(id){const a=S.att[id];if(!a||!a.segs||!a.segs.length)return nul
 
 /* ---------- pantalla: ¿quién sos? ---------- */
 function viewWho(){
-  const staff=(S.cfg.staff||[]).filter(s=>s.active!==false);
+  const all=(S.cfg.staff||[]).filter(s=>s.active!==false),wd=dObj(S.date).getDay();
+  /* quienes trabajan hoy (según los días de cada persona); el resto, con VER MÁS PERSONAS. Quien ya está adentro siempre se ve. */
+  const todayOk=s=>!(s.days&&s.days.length)||s.days.includes(wd)||attOpen(s.id);
+  const hasDays=all.some(s=>s.days&&s.days.length),rest=all.filter(s=>!todayOk(s));
+  const staff=S.whoAll?all:all.filter(todayOk);
   const busyBy={};for(const r of Object.values(S.runs)){if(isAct(r)&&r.empId)busyBy[r.empId]=r.name}
   return `<div class="who-h"><h1>¿QUIÉN SOS?</h1><p class="note" style="margin-top:8px">Tocá tu nombre y poné tu PIN. Tu ingreso queda marcado con la hora.</p></div>
-  <div class="tiles" style="max-width:1000px;margin:0 auto">${staff.map(s=>{const o=attOpen(s.id);return `<button class="tile big" data-act="who" data-e="${esc(s.id)}"><span class="av" style="background:${esc(s.color)}">${esc(initials(s.name))}</span>${esc(s.name)}${busyBy[s.id]?`<small>haciendo: ${esc(busyBy[s.id])}</small>`:o?`<small>en el local desde ${hhmm(o.i)}</small>`:''}</button>`}).join('')}</div>`;
+  <div class="tiles" style="max-width:1000px;margin:0 auto">${staff.map(s=>{const o=attOpen(s.id);return `<button class="tile big" data-act="who" data-e="${esc(s.id)}"><span class="av" style="background:${esc(s.color)}">${esc(initials(s.name))}</span>${esc(s.name)}${busyBy[s.id]?`<small>haciendo: ${esc(busyBy[s.id])}</small>`:o?`<small>en el local desde ${hhmm(o.i)}</small>`:''}</button>`}).join('')}</div>${rest.length?`<div style="text-align:center;margin-top:18px"><button class="mini" data-act="whoall">${S.whoAll?'OCULTAR OTRAS PERSONAS':'+ VER MÁS PERSONAS'}</button></div>`:''}`;
 }
 
 /* ---------- pantalla: HOY (con sesión) ---------- */
@@ -379,9 +387,9 @@ function viewHoy(){
   const cnt=id=>{const a=id==='all'?all:all.filter(i=>i.turno===id);return a.filter(i=>stOf(i)==='pendiente'||isAct(i.run)).length};
   const tabs=`<div class="turnos"><button class="tb ${S.turno==='all'?'on':''}" data-act="turno" data-v="all">TODO EL DÍA <em>${cnt('all')}</em></button>`+turnos.map(t=>`<button class="tb ${S.turno===t.id?'on':''}" data-act="turno" data-v="${esc(t.id)}">${esc(t.nombre.toUpperCase())} ${t.hora?`<small>${esc(t.hora)}</small>`:''}<em>${cnt(t.id)}</em></button>`).join('')+`</div>`;
   const bar=`<div class="mebar"><div><b class="nm">${esc(S.me.name)}</b><small>${att0(S.me.id)?'Ingresaste a las '+hhmm(att0(S.me.id).i):''}</small></div><span class="sp"></span><button class="mini" data-act="swap">CAMBIAR PERSONA</button><button class="mini" data-act="out">TERMINÉ MI TURNO</button></div>`;
-  const quick=`<div class="row" style="margin-bottom:6px"><button class="btn big" data-act="rec">RECIBÍ MERCADERÍA</button><button class="btn big ghost" data-act="extra">OTRA TAREA</button></div>`;
+  const quick=`<div class="row" style="margin-bottom:6px"><button class="btn big" data-act="rec">RECIBÍ MERCADERÍA</button><button class="btn big ghost" data-act="extra">VER MÁS TAREAS</button></div>`;
   let main='';
-  if(!all.length)main=`<div class="empty">No hay tareas programadas para hoy.<br>Si hay algo para hacer, usá <b>OTRA TAREA</b>.</div>`;
+  if(!all.length)main=`<div class="empty">No hay tareas programadas para hoy.<br>Si hay algo para hacer, usá <b>VER MÁS TAREAS</b>.</div>`;
   else{
     if(active.length)main+=`<div class="sec">EN CURSO</div><div class="grid">${active.map(card).join('')}</div>`;
     if(pend.length)main+=`<div class="sec">POR HACER</div><div class="grid">${pend.map(card).join('')}</div>`;
@@ -396,17 +404,17 @@ function card(it){
   const who=r&&r.empName?`<div class="who">${avatar(r.empId,r.empName)}<span>${esc(r.empName)}</span></div>`:'';
   if(st==='en_curso'||st==='pausada'){
     const mine=S.me&&r.empId===S.me.id;
-    return `<div class="card ${st==='en_curso'?'run':'pause'}"><h3>${esc(it.name)}</h3>${who}<div class="tm" data-tm="${esc(it.id)}">0:00</div><div class="est">${st==='pausada'?'EN PAUSA · ':''}${it.est?'estimado '+esc(it.est)+' min':''}</div>${mine?`<button class="btn" data-act="open" data-id="${esc(it.id)}">SEGUIR CON ESTA</button>`:`<div class="est">La está haciendo ${esc(r.empName||'otra persona')}.</div>`}</div>`;
+    return `<div class="card ${st==='en_curso'?'run':'pause'}"><h3>${esc(it.short||it.name)}</h3>${who}<div class="tm" data-tm="${esc(it.id)}">0:00</div><div class="est">${st==='pausada'?'EN PAUSA · ':''}${it.est?'estimado '+esc(it.est)+' min':''}</div>${mine?`<button class="btn" data-act="open" data-id="${esc(it.id)}">SEGUIR CON ESTA</button>`:`<div class="est">La está haciendo ${esc(r.empName||'otra persona')}.</div>`}</div>`;
   }
   if(st==='hecha'){
     const ms=elapsed(r);
-    return `<div class="card done"><div class="who"><span class="ck">✓</span><h3>${esc(it.name)}</h3></div><div class="est">${esc(r.empName||'')} · ${fmtDur(ms/60000)}${r.qty?' · '+num(r.qty)+' '+esc(UNITS[it.unit]||''):''}</div><button class="linkb" data-act="tanda" data-id="${esc(baseId(it.id))}">Hacer otra tanda</button></div>`;
+    return `<div class="card done"><div class="who"><span class="ck">✓</span><h3>${esc(it.short||it.name)}</h3></div><div class="est">${esc(r.empName||'')} · ${fmtDur(ms/60000)}${r.qty?' · '+num(r.qty)+' '+esc(UNITS[it.unit]||''):''}</div><button class="linkb" data-act="tanda" data-id="${esc(baseId(it.id))}">Hacer otra tanda</button></div>`;
   }
-  if(st==='anulada')return `<div class="card skip"><h3>${esc(it.name)}</h3><div class="est">Anulada por Ivan</div></div>`;
+  if(st==='anulada')return `<div class="card skip"><h3>${esc(it.short||it.name)}</h3><div class="est">Anulada por Ivan</div></div>`;
   if(st==='omitida'){
-    return `<div class="card skip"><h3>${esc(it.name)}</h3><div class="est">Omitida · ${esc(r.skipReason||'')} · ${esc(r.empName||'')}</div></div>`;
+     return `<div class="card skip"><h3>${esc(it.short||it.name)}</h3><div class="est">Omitida · ${esc(r.skipReason||'')} · ${esc(r.empName||'')}</div></div>`;
   }
-  return `<div class="card"><h3>${esc(it.name)}</h3>${meta}<button class="btn" data-act="start" data-id="${esc(it.id)}">ARRANCAR</button><button class="linkb" data-act="skip" data-id="${esc(it.id)}">No puedo hacerla</button></div>`;
+  return `<button class="card tap" data-act="tinfo" data-id="${esc(it.id)}"><h3>${esc(it.short||it.name)}</h3>${it.est||it.extra?`<div class="chips">${it.est?`<span class="chip y">~${esc(it.est)} min</span>`:''}${it.extra?'<span class="chip x">EXTRA</span>':''}</div>`:''}</button>`;
 }
 function sidePanel(all){
   const tot=all.length,dn=all.filter(i=>stOf(i)==='hecha').length,om=all.filter(i=>stOf(i)==='omitida'||stOf(i)==='anulada').length;
@@ -459,7 +467,7 @@ function renderModal(){
   const el=$('#modal');const m=S.modal;
   if(!m){el.className='';el.innerHTML='';return}
   el.className='on';
-  const f={epin:mEpin,start:mStart,pausa:mPausa,finish:mFinish,result:mResult,skip:mSkip,extra:mExtra,rec:mRec,out:mOut,photo:mPhoto,pin:mPin,tdet:mTdet,tedit:mTedit,sedit:mSedit,pinset:mPinset,iedit:mIedit}[m.type];
+  const f={epin:mEpin,start:mStart,pausa:mPausa,finish:mFinish,result:mResult,skip:mSkip,extra:mExtra,tinfo:mTinfo,rec:mRec,out:mOut,photo:mPhoto,pin:mPin,tdet:mTdet,tedit:mTedit,sedit:mSedit,pinset:mPinset,iedit:mIedit}[m.type];
   el.innerHTML=f(m);
   const a=el.querySelector('[autofocus]');if(a&&m.focus)a.focus();
 }
@@ -508,11 +516,19 @@ function mSkip(m){
   const r=S.runs[m.id],t=cfgTask(m.id);
   return `<div class="sheet"><h2>NO PUEDO HACERLA</h2><p class="q">${esc(t?t.name:'')}</p><p class="note">Queda registrado a tu nombre y Ivan lo revisa.</p><div class="chipsb">${SKIP_R.map(x=>`<button class="chipb t" data-act="skipok" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div><button class="btn ghost sm" data-act="mclose">CANCELAR</button></div>`;
 }
+function mTinfo(m){
+  const t=cfgTask(m.id)||{},steps=t.steps||[];
+  return `<div class="sheet"><h2>${esc(shortOf(t))}</h2><p class="q" style="text-align:left;color:var(--fg)">${esc(t.name||'')}</p>
+  <div class="chips">${t.station?`<span class="chip">${esc(t.station)}</span>`:''}${t.est?`<span class="chip y">~${esc(t.est)} min</span>`:''}${t.unit?`<span class="chip">${esc(UNITS[t.unit]||t.unit)}</span>`:''}</div>
+  ${steps.length?`<div><div class="lbl" style="margin-bottom:6px">PASOS</div><ol style="margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px">${steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}
+  <div class="row"><button class="btn ghost" data-act="mclose">VOLVER</button><button class="btn" data-act="tgo" data-id="${esc(m.id)}">ARRANCAR</button></div>
+  <button class="linkb" data-act="tskip" data-id="${esc(m.id)}" style="align-self:center">No puedo hacerla</button></div>`;
+}
 function mExtra(m){
   const wd=dObj(S.date).getDay();
   const others=(S.cfg.tasks||[]).filter(t=>t.active!==false&&!(t.days||[]).includes(wd)&&!S.runs[t.id]);
-  return `<div class="sheet"><h2>OTRA TAREA</h2><p class="q">Una tarea de la lista que hoy no estaba programada.</p>
-  ${others.length?`<div class="chipsb">${others.map(t=>`<button class="chipb t" data-act="extrapick" data-id="${esc(t.id)}">${esc(t.name)}</button>`).join('')}</div>`:'<p class="note">No hay otras tareas en la lista.</p>'}
+  return `<div class="sheet"><h2>MÁS TAREAS</h2><p class="q">Tareas de la lista que hoy no estaban programadas.</p>
+  ${others.length?`<div class="chipsb">${others.map(t=>`<button class="chipb t" data-act="extrapick" data-id="${esc(t.id)}">${esc(shortOf(t))}</button>`).join('')}</div>`:'<p class="note">No hay otras tareas en la lista.</p>'}
   <button class="btn ghost sm" data-act="mclose">CANCELAR</button></div>`;
 }
 function mOut(m){
@@ -586,7 +602,7 @@ function afterLogin(s){
   if(!last||last.o){segs.push({i:T(),o:null});putAtt(s.id,segs);toast('Ingreso registrado a las '+hhmm(T()))}
   logEv('login');
   const mine=Object.values(S.runs).find(r=>r.empId===s.id&&isAct(r));S.cur=mine?mine.taskId:null;
-  S.turno='all';armSess();render();
+  S.turno='all';S.whoAll=false;armSess();render();
 }
 function doLogout(){
   const a=S.att[S.me.id],segs=(a&&a.segs)?a.segs.map(x=>Object.assign({},x)):[];
@@ -644,6 +660,7 @@ document.addEventListener('click',async ev=>{
       if(S.unlocked){S.view=d.v;if(d.v==='stats')loadStats();else if(d.v==='rev')loadRev();else render();break}
       openModal({type:'pin',pin:'',then:d.v});break}
     case 'turno':S.turno=d.v;render();break;
+    case 'whoall':S.whoAll=!S.whoAll;render();break;
     case 'who':{
       const s=staffBy(d.e);if(!s)break;
       if(!s.pinHash){toast('Todavía no tenés PIN. Pedíselo a Ivan.');break}
@@ -666,6 +683,9 @@ document.addEventListener('click',async ev=>{
     case 'home':S.cur=null;render();break;
     case 'open':S.cur=d.id;render();break;
     case 'start':startFlow(d.id);break;
+    case 'tinfo':openModal({type:'tinfo',id:d.id});break;
+    case 'tgo':closeModal();startFlow(d.id);break;
+    case 'tskip':openModal({type:'skip',id:d.id});break;
     case 'startok':{
       const q=parseFloat(String(m.qty).replace(',','.'));if(!(q>0)){toast('Poné cuánto vas a procesar');break}
       const id=m.id;closeModal();startRun(id,q);break}
@@ -954,9 +974,9 @@ function viewAjustes(){
   let b='';
   if(S.adminTab==='tareas'){
     const ts=[...(S.cfg.tasks||[])].sort((a,z)=>turnoIdx(a.turno)-turnoIdx(z.turno)||(a.order||0)-(z.order||0));
-    b=`<div class="toolbar"><button class="mini on" data-act="tnew">+ NUEVA TAREA</button></div><div class="tblw">${ts.map(t=>`<div class="listrow"><div class="g"><b style="${t.active===false?'opacity:.4':''}">${esc(t.name)}</b><small>${esc(((S.cfg.turnos||[]).find(x=>x.id===t.turno)||{}).nombre||'')} · ${t.est||0} min${t.unit?' · sale en '+esc(UNITS[t.unit]||t.unit):''}${t.inLabel?' · pide cantidad al arrancar':''}${(t.steps||[]).length?' · '+t.steps.length+' pasos':''}${t.photo==='out'?' · foto':''} · ${DORDER.filter(d=>(t.days||[]).includes(d)).map(d=>DL[d]).join(' ')||'sin días'}</small></div><button class="tog ${t.active===false?'':'on'}" data-act="tact" data-id="${esc(t.id)}" aria-label="Activa"></button><button class="mini" data-act="tedit" data-id="${esc(t.id)}">EDITAR</button></div>`).join('')}</div>`;
+    b=`<div class="toolbar"><button class="mini on" data-act="tnew">+ NUEVA TAREA</button></div><div class="tblw">${ts.map(t=>`<div class="listrow"><div class="g"><b style="${t.active===false?'opacity:.4':''}">${esc(shortOf(t))}</b><small>${esc(t.name)} · ${esc(((S.cfg.turnos||[]).find(x=>x.id===t.turno)||{}).nombre||'')} · ${t.est||0} min${t.unit?' · sale en '+esc(UNITS[t.unit]||t.unit):''}${t.inLabel?' · pide cantidad al arrancar':''}${(t.steps||[]).length?' · '+t.steps.length+' pasos':''}${t.photo==='out'?' · foto':''} · ${DORDER.filter(d=>(t.days||[]).includes(d)).map(d=>DL[d]).join(' ')||'sin días'}</small></div><button class="tog ${t.active===false?'':'on'}" data-act="tact" data-id="${esc(t.id)}" aria-label="Activa"></button><button class="mini" data-act="tedit" data-id="${esc(t.id)}">EDITAR</button></div>`).join('')}</div>`;
   }else if(S.adminTab==='equipo'){
-    b=`<div class="toolbar"><button class="mini on" data-act="snew">+ SUMAR PERSONA</button></div><div class="tblw">${(S.cfg.staff||[]).map(s=>`<div class="listrow"><span class="av" style="background:${esc(s.color)}">${esc(initials(s.name))}</span><div class="g"><b style="${s.active===false?'opacity:.4':''}">${esc(s.name)}</b><small>${s.pinHash?'PIN personal cargado':'<span class="neg">sin PIN: no puede entrar</span>'}</small></div><button class="mini" data-act="spin" data-id="${esc(s.id)}">${s.pinHash?'CAMBIAR PIN':'PONER PIN'}</button><button class="tog ${s.active===false?'':'on'}" data-act="sact" data-id="${esc(s.id)}" aria-label="Activo"></button><button class="mini" data-act="sedit" data-id="${esc(s.id)}">EDITAR</button></div>`).join('')}</div>`;
+    b=`<div class="toolbar"><button class="mini on" data-act="snew">+ SUMAR PERSONA</button></div><div class="tblw">${(S.cfg.staff||[]).map(s=>`<div class="listrow"><span class="av" style="background:${esc(s.color)}">${esc(initials(s.name))}</span><div class="g"><b style="${s.active===false?'opacity:.4':''}">${esc(s.name)}</b><small>${s.pinHash?'PIN personal cargado':'<span class="neg">sin PIN: no puede entrar</span>'} · ${(s.days&&s.days.length)?DORDER.filter(d=>s.days.includes(d)).map(d=>DL[d]).join(' '):'todos los días'}</small></div><button class="mini" data-act="spin" data-id="${esc(s.id)}">${s.pinHash?'CAMBIAR PIN':'PONER PIN'}</button><button class="tog ${s.active===false?'':'on'}" data-act="sact" data-id="${esc(s.id)}" aria-label="Activo"></button><button class="mini" data-act="sedit" data-id="${esc(s.id)}">EDITAR</button></div>`).join('')}</div>`;
   }else if(S.adminTab==='recepcion'){
     b=`<div class="panel"><h4>MERCADERÍA QUE SE PUEDE RECIBIR</h4><div class="toolbar"><button class="mini on" data-act="inew">+ NUEVO ÍTEM</button></div><div class="tblw">${(S.cfg.items||[]).map(i=>`<div class="listrow"><div class="g"><b>${esc(i.name)}</b><small>${esc(UNITS[i.unit]||i.unit)}${i.max?' · alerta si pasa de '+num(i.max):''}</small></div><button class="mini" data-act="iedit" data-id="${esc(i.id)}">EDITAR</button></div>`).join('')}</div></div>
     <div class="panel"><h4>PROVEEDORES (UNO POR LÍNEA)</h4><textarea id="f_provs" rows="6" style="width:100%">${esc((S.cfg.proveedores||[]).join('\n'))}</textarea><div style="margin-top:12px;max-width:260px"><button class="btn sm" data-act="saveprovs">GUARDAR PROVEEDORES</button></div></div>`;
@@ -971,7 +991,7 @@ function mTedit(m){
   const t=m.t;
   const pc=v=>v?Math.round(v*100):'';
   return `<div class="sheet wide"><h2>${m.isNew?'NUEVA TAREA':'EDITAR TAREA'}</h2>
-  <div class="frm"><label style="grid-column:1/-1">Nombre<input id="f_name" value="${esc(t.name)}"></label>
+  <div class="frm"><label style="grid-column:1/-1">Título corto (1 o 2 palabras: es lo que se ve en la tarjeta)<input id="f_short" value="${esc(t.short||'')}" maxlength="24" placeholder="${esc(shortOf(Object.assign({},t,{short:''})))}"></label><label style="grid-column:1/-1">Descripción (se ve al tocar la tarjeta)<input id="f_name" value="${esc(t.name)}"></label>
   <label>Turno<select id="f_turno">${(S.cfg.turnos||[]).map(x=>`<option value="${esc(x.id)}" ${x.id===t.turno?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select></label>
   <label>Estación<input id="f_station" value="${esc(t.station||'')}" placeholder="Cocina, Línea, Salón…"></label>
   <label>Estimado (minutos)<input id="f_est" inputmode="numeric" value="${esc(t.est||'')}"></label>
@@ -990,7 +1010,7 @@ function mTedit(m){
 }
 function mSedit(m){
   const s=m.s;
-  return `<div class="sheet"><h2>${m.isNew?'SUMAR PERSONA':'EDITAR PERSONA'}</h2><label class="lbl">NOMBRE<input id="f_sname" value="${esc(s.name)}" style="width:100%;margin-top:8px"></label><div><div class="lbl" style="margin-bottom:8px">COLOR</div><div class="sw">${COLORS.map(c=>`<button data-act="scol" data-c="${c}" class="${s.color===c?'on':''}" style="background:${c}"></button>`).join('')}</div></div>${m.isNew?'<p class="note">Después de guardar, asignale un PIN desde la lista.</p>':''}<div class="row"><button class="btn ghost" data-act="mclose">CANCELAR</button><button class="btn" data-act="ssave">GUARDAR</button></div></div>`;
+  return `<div class="sheet"><h2>${m.isNew?'SUMAR PERSONA':'EDITAR PERSONA'}</h2><label class="lbl">NOMBRE<input id="f_sname" value="${esc(s.name)}" style="width:100%;margin-top:8px"></label><div><div class="lbl" style="margin-bottom:8px">COLOR</div><div class="sw">${COLORS.map(c=>`<button data-act="scol" data-c="${c}" class="${s.color===c?'on':''}" style="background:${c}"></button>`).join('')}</div></div><div><div class="lbl" style="margin-bottom:8px">DÍAS QUE TRABAJA (sin marcar = todos los días)</div><div class="days">${DORDER.map(d=>`<button data-act="sday" data-d="${d}" class="${(s.days||[]).includes(d)?'on':''}">${DL[d]}</button>`).join('')}</div></div>${m.isNew?'<p class="note">Después de guardar, asignale un PIN desde la lista.</p>':''}<div class="row"><button class="btn ghost" data-act="mclose">CANCELAR</button><button class="btn" data-act="ssave">GUARDAR</button></div></div>`;
 }
 function mIedit(m){
   const i=m.i;
@@ -998,7 +1018,7 @@ function mIedit(m){
 }
 const pnum=v=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?0:x};
 function readTedit(){
-  const t=S.modal.t;t.name=$('#f_name').value.trim();t.turno=$('#f_turno').value;t.station=$('#f_station').value.trim();t.est=parseInt($('#f_est').value)||0;t.unit=$('#f_unit').value;t.order=parseInt($('#f_order').value)||0;
+  const t=S.modal.t;t.name=$('#f_name').value.trim();t.short=$('#f_short').value.trim();t.turno=$('#f_turno').value;t.station=$('#f_station').value.trim();t.est=parseInt($('#f_est').value)||0;t.unit=$('#f_unit').value;t.order=parseInt($('#f_order').value)||0;
   t.photo='';t.steps=$('#f_steps').value.split('\n').map(x=>x.trim()).filter(Boolean);t.inLabel=$('#f_inl').value.trim();t.inUnit=$('#f_inu').value;
   t.yMin=pnum($('#f_ymin').value)/100;t.yMax=pnum($('#f_ymax').value)/100;t.outKg=pnum($('#f_outkg').value);t.max=pnum($('#f_max').value);
 }
@@ -1032,6 +1052,7 @@ function adminAct(a,d,b){
       const list=m.isNew?[...S.cfg.tasks,t]:S.cfg.tasks.map(x=>x.id===t.id?t:x);closeModal();saveCfg({tasks:list},'Guardado');break}
     case 'snew':openModal({type:'sedit',isNew:true,s:{id:'s'+Date.now().toString(36),name:'',color:COLORS[(S.cfg.staff||[]).length%COLORS.length],active:true}});break;
     case 'sedit':{const s=S.cfg.staff.find(x=>x.id===d.id);openModal({type:'sedit',s:JSON.parse(JSON.stringify(s))});break}
+    case 'sday':{m.s.name=$('#f_sname').value;const dd=+d.d;m.s.days=m.s.days||[];const i=m.s.days.indexOf(dd);i>=0?m.s.days.splice(i,1):m.s.days.push(dd);renderModal();break}
     case 'scol':{m.s.name=$('#f_sname').value;m.s.color=d.c;renderModal();break}
     case 'ssave':{m.s.name=$('#f_sname').value.trim();if(!m.s.name){toast('Falta el nombre');break}
       const s=m.s,list=m.isNew?[...S.cfg.staff,s]:S.cfg.staff.map(x=>x.id===s.id?s:x);closeModal();saveCfg({staff:list},'Guardado');break}
