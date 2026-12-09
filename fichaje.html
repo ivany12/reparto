@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>SHIVOS Fichaje</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#F3E9CC">
+<meta name="theme-color" content="#F6F6F4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon.svg">
@@ -11,123 +11,130 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 @font-face{font-family:'HV';src:url(hv.woff2) format('woff2');font-display:swap}
-:root{color-scheme:light;--bg:#F3E9CC;--s1:#FFFBEA;--s2:#F3E9CC;--s3:#E6D9AE;--line:#141210;--ink:#141210;--mut:#6B6445;--y:#F1BB00;--y2:#8A6A00;--ok:#18A957;--okbg:#B9F0CB;--warn:#FF5A1F;--bad:#D92D20;--r:22px;--hv:'HV','Impact','Arial Narrow',sans-serif;--mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,'Courier New',monospace;--sh:5px 5px 0 var(--ink)}
+:root{color-scheme:light;--bg:#F6F6F4;--card:#fff;--soft:#EFEFEB;--line:#E1E1DB;--line2:#CFCFC7;--ink:#1C1C1A;--mut:#74746C;--ok:#1E8E4E;--okbg:#EDF8F1;--okln:#9AD3B1;--out:#C2410C;--bad:#B42318;--badbg:#FDEDEB;--warnbg:#FFF4D6;--warn:#7A5B00;--hv:'HV','Impact','Arial Narrow',sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
-body{background:var(--bg) radial-gradient(rgba(20,18,16,.13) 1.2px,transparent 1.4px) 0 0/22px 22px;color:var(--ink);font:16px/1.35 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));padding-block:0;min-height:100vh;touch-action:manipulation;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 'Segoe UI',system-ui,-apple-system,'Inter',Roboto,sans-serif;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:0;min-height:100vh;touch-action:manipulation;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
-input,select{font:inherit;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:12px;padding:11px 14px;min-width:0;-webkit-user-select:text;user-select:text}
-input:focus,select:focus{outline:none;box-shadow:0 0 0 4px var(--y)}
+input,select{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;min-width:0;-webkit-user-select:text;user-select:text}
+input:focus,select:focus{outline:none;border-color:var(--ink)}
 h1,h2,h3,p{margin:0}
-.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding-top:max(16px,env(safe-area-inset-top,0px));padding-bottom:14px}
-.brand{display:flex;align-items:center;gap:10px}
-.brand b{font-family:var(--hv);font-size:38px;color:var(--ink);line-height:1;font-weight:400;letter-spacing:.02em}
-.brand small{font-family:var(--hv);font-size:15px;background:var(--ink);color:var(--y);padding:5px 10px;border-radius:8px;letter-spacing:.08em;transform:rotate(-3deg)}
-.clk{text-align:center;background:var(--ink);color:var(--y);border-radius:20px;padding:10px 34px 12px;box-shadow:var(--sh);border:3px solid var(--ink)}
-.clk b{display:block;font-family:var(--mono);font-size:50px;font-weight:700;letter-spacing:.06em;line-height:1.05}
-.clk small{display:block;margin-top:2px;font-size:13px;color:#d9c98a;letter-spacing:.14em;text-transform:uppercase}
-.right{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
-.sync{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:99px;padding:5px 12px}
-.sync i{width:11px;height:11px;border-radius:50%;background:var(--mut);display:inline-block;border:2px solid var(--ink)}
-.sync.ok i{background:var(--ok)}.sync.warn i{background:var(--y)}.sync.bad i{background:var(--bad)}
-.navb{height:48px;padding:0 18px;border-radius:14px;background:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-family:var(--hv);font-size:18px;letter-spacing:.05em}
-.navb:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
-.navb.on{background:var(--y)}
-.tape{height:0;border-top:4px dashed var(--ink);opacity:.9;margin:2px 0 4px}
-.hint{text-align:center;color:var(--mut);font-size:18px;font-weight:600;margin:14px 0 18px;letter-spacing:.02em}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;padding-bottom:max(30px,env(safe-area-inset-bottom,0px))}
-.p{background:var(--s1);border:3px solid var(--ink);box-shadow:var(--sh);border-radius:var(--r);min-height:250px;padding:20px 12px 14px;display:flex;flex-direction:column;align-items:center;gap:12px;position:relative;overflow:hidden}
-.p::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:var(--pc,var(--y));border-bottom:3px solid var(--ink)}
-.p:active{transform:translate(5px,5px);box-shadow:0 0 0 var(--ink)}
-.p.in{background:var(--okbg);}
-.av{width:82px;height:82px;border-radius:50%;display:grid;place-items:center;font-family:var(--hv);font-size:40px;color:var(--ink);line-height:1;border:3px solid var(--ink);margin-top:10px}
-.p b{font-family:var(--hv);font-size:30px;font-weight:400;letter-spacing:.03em;line-height:1.05;text-align:center}
-.st{font-size:14px;font-weight:600;padding:3px 12px;border-radius:99px;background:#fff;color:var(--mut);border:2px solid var(--ink);min-height:26px;white-space:nowrap}
-.p.in .st{background:var(--ok);color:#fff;font-weight:800;font-size:15px}
-.go{width:100%;margin-top:auto;padding:13px 8px;border-radius:14px;font-family:var(--hv);font-size:22px;letter-spacing:.05em;text-align:center;background:var(--ink);color:var(--y);border:3px solid var(--ink)}
-.p.in .go{background:var(--warn);color:var(--ink);font-size:25px}
-.tabs{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;margin:18px 0 4px}
-.tab{height:58px;padding:0 34px;border-radius:16px;background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-family:var(--hv);font-size:26px;letter-spacing:.06em;color:var(--mut)}
-.tab.on{background:var(--y);color:var(--ink)}
-.tab:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
-.cnt{font-size:16px;font-weight:800;color:#0b6b33;background:var(--okbg);border:2px solid var(--ink);border-radius:99px;padding:5px 14px}
-.cnt:empty{display:none}
-.sech{font-family:var(--hv);font-size:17px;color:var(--ink);letter-spacing:.12em;margin:26px 0 14px;display:flex;align-items:center;gap:12px}
-.sech::after{content:"";flex:1;border-top:3px dashed var(--ink)}
-.more{display:block;margin:8px auto 28px}
-.banner{background:var(--y);border:3px solid var(--ink);border-radius:14px;padding:12px 16px;margin:8px 0 10px;color:var(--ink);text-align:center;font-weight:700}
-.fs{position:fixed;inset:0;z-index:100;background:var(--y);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;color:var(--ink)}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding-top:max(18px,env(safe-area-inset-top,0px));padding-bottom:14px}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand b{font-family:var(--hv);font-size:28px;font-weight:400;letter-spacing:.02em;line-height:1}
+.brand small{font-size:14px;color:var(--mut);letter-spacing:.04em}
+.clk{text-align:center;line-height:1.1}
+.clk b{display:block;font-size:44px;font-weight:600;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.clk small{display:block;margin-top:2px;font-size:14px;color:var(--mut)}
+.right{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.sync{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut);padding:0 8px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block}
+.sync.ok i{background:var(--ok)}.sync.warn i{background:#E0A100}.sync.bad i{background:var(--bad)}
+.navb{height:40px;padding:0 16px;border-radius:10px;background:#fff;border:1px solid var(--line2);font-size:14px;font-weight:600;letter-spacing:.02em}
+.navb:active{background:var(--soft)}
+.navb.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.tape{height:1px;background:var(--line);margin:0 0 6px}
+.seg{display:inline-flex;gap:4px;background:var(--soft);border-radius:14px;padding:4px;flex-wrap:wrap}
+.seg button{height:46px;padding:0 26px;border-radius:10px;font-size:17px;font-weight:600;color:var(--mut)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.tabs{display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap;margin:18px 0 8px}
+.cnt{font-size:14px;color:var(--ok);font-weight:600}
+.hint{text-align:center;color:var(--mut);font-size:15px;margin:12px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding-bottom:max(30px,env(safe-area-inset-bottom,0px))}
+.p{background:var(--card);border:1px solid var(--line);border-radius:18px;min-height:210px;padding:22px 14px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.p:active{transform:scale(.98)}
+.p.in{background:var(--okbg);border:1.5px solid var(--okln)}
+.av{box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:700;color:var(--ink);line-height:1}
+.p b{font-size:22px;font-weight:600;line-height:1.1;text-align:center}
+.st{font-size:14px;font-weight:600;color:var(--ok);display:flex;align-items:center;gap:6px;min-height:20px}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.go{width:100%;margin-top:auto;height:50px;border-radius:12px;font-size:16px;font-weight:600;display:grid;place-items:center;background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.p.in .go{background:var(--out);color:#fff;border-color:var(--out)}
+.sech{font-size:13px;font-weight:600;color:var(--mut);letter-spacing:.08em;text-transform:uppercase;margin:22px 0 12px}
+.more{display:block;margin:10px auto 28px}
+.banner{background:var(--warnbg);border:1px solid #EBD38A;border-radius:12px;padding:10px 16px;margin:8px 0 10px;color:var(--warn);text-align:center;font-size:15px}
+.fs{position:fixed;inset:0;z-index:100;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;color:var(--ink)}
 .fs.on{display:flex}
-#cam video{width:min(86vw,64vh*1.3333,760px);aspect-ratio:4/3;object-fit:cover;border-radius:26px;border:6px solid var(--ink);box-shadow:8px 8px 0 var(--ink);background:#111;transform:scaleX(-1)}
-#cam .t{font-family:var(--hv);font-size:48px;text-align:center;line-height:1.05}
-#cam .t small{display:block;font-family:'Segoe UI',system-ui,sans-serif;font-size:22px;font-weight:700;margin-top:8px}
-#cam .n{font-family:var(--hv);font-size:110px;color:var(--ink);line-height:1;min-height:110px}
+#cam{background:#101010;color:#fff}
+#cam video{width:min(86vw,62vh*1.3333,760px);aspect-ratio:4/3;object-fit:cover;border-radius:22px;background:#222;transform:scaleX(-1)}
+#cam .t{font-size:34px;font-weight:600;text-align:center;line-height:1.1}
+#cam .t small{display:block;font-size:19px;font-weight:400;color:#bbb;margin-top:6px}
+#cam .n{font-size:90px;font-weight:600;line-height:1;min-height:90px}
 #cam.flash::after{content:"";position:absolute;inset:0;background:#fff;opacity:.95;animation:fl .35s ease-out forwards}
 @keyframes fl{to{opacity:0}}
-#done{background:var(--ok)}
-#done.out{background:var(--warn)}
-#done img{width:min(70vw,50vh*1.3333,560px);aspect-ratio:4/3;object-fit:cover;border-radius:24px;border:6px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}
-#done .k{font-family:var(--hv);font-size:84px;line-height:1;color:var(--ink)}
-#done .nm{font-family:var(--hv);font-size:44px;text-align:center}
-#done .sub{font-size:24px;font-weight:700;text-align:center}
-#done .bar{width:min(420px,70vw);height:10px;border-radius:5px;background:rgba(20,18,16,.25);overflow:hidden;border:2px solid var(--ink)}
+#done .ic{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:44px;color:#fff;background:var(--ok)}
+#done.out .ic{background:var(--out)}
+#done .k{font-size:34px;font-weight:700}
+#done img{width:min(60vw,40vh*1.3333,420px);aspect-ratio:4/3;object-fit:cover;border-radius:18px;border:1px solid var(--line)}
+#done .nm{font-size:26px;font-weight:600;text-align:center}
+#done .sub{font-size:19px;color:var(--mut);text-align:center}
+#done .bar{width:min(360px,70vw);height:4px;border-radius:2px;background:var(--soft);overflow:hidden}
 #done .bar i{display:block;height:100%;background:var(--ink);width:100%;transition:width 9s linear}
-#done .bar i.go{width:0}
-.btn{min-height:56px;padding:0 24px;border-radius:16px;font-family:var(--hv);font-size:22px;letter-spacing:.05em;background:var(--y);color:var(--ink);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
-.btn.ghost{background:#fff}
-.btn.bad{background:var(--bad);color:#fff}
-.btn.sm{min-height:42px;font-size:16px;border-radius:12px;padding:0 16px;box-shadow:3px 3px 0 var(--ink)}
-.row{display:flex;gap:12px;flex-wrap:wrap}
-.modal{position:fixed;inset:0;z-index:150;background:rgba(20,18,16,.62);display:flex;align-items:center;justify-content:center;padding:18px}
-.sheet{background:var(--s1);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);border-radius:24px;padding:22px;width:min(520px,100%);max-height:94vh;overflow:auto;display:flex;flex-direction:column;gap:16px}
-.sheet h2{font-family:var(--hv);font-size:30px;font-weight:400;letter-spacing:.03em}
-.sheet label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--mut);letter-spacing:.07em;text-transform:uppercase}
-.sheet label input,.sheet label select{font-size:18px;text-transform:none;letter-spacing:0;font-weight:400}
+#done .bar i.run{width:0}
+.btn{height:48px;padding:0 24px;border-radius:12px;font-size:16px;font-weight:600;background:var(--ink);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--ink)}
+.btn:active{opacity:.85}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line2)}
+.btn.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.sm{height:38px;font-size:14px;border-radius:10px;padding:0 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.modal{position:fixed;inset:0;z-index:150;background:rgba(20,20,18,.45);display:flex;align-items:center;justify-content:center;padding:18px}
+.sheet{background:#fff;border-radius:20px;padding:22px;width:min(520px,100%);max-height:94vh;overflow:auto;display:flex;flex-direction:column;gap:16px;box-shadow:0 24px 60px rgba(0,0,0,.2)}
+.sheet h2{font-size:22px;font-weight:700}
+.sheet label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.sheet label input,.sheet label select{font-size:17px;text-transform:none;letter-spacing:0;font-weight:400}
 .dots{display:flex;gap:14px;justify-content:center;margin:4px 0}
-.dots i{width:22px;height:22px;border-radius:50%;border:3px solid var(--ink);background:#fff}
+.dots i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ink)}
 .dots i.f{background:var(--ink)}
 .dots.bad{animation:sh .35s}
+.dots.bad i{border-color:var(--bad)}
 @keyframes sh{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.pad button{height:68px;border-radius:16px;background:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-family:var(--hv);font-size:32px}
-.pad button:active{background:var(--y);transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
-.q{color:var(--mut);text-align:center;font-weight:600}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pad button{height:64px;border-radius:14px;background:var(--soft);font-size:26px;font-weight:500}
+.pad button:active{background:var(--line)}
+.q{color:var(--mut);text-align:center;font-size:15px}
 .adm{padding-bottom:max(30px,env(safe-area-inset-bottom,0px))}
-.bar2{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 16px}
-.bar2 .m{font-family:var(--hv);font-size:32px;min-width:230px;text-align:center}
-.tbl{background:#fff;border:3px solid var(--ink);box-shadow:var(--sh);border-radius:var(--r);overflow:hidden}
-.tr{display:grid;grid-template-columns:minmax(0,2fr) 90px 130px 110px;gap:10px;align-items:center;padding:14px 18px;border-top:2px solid var(--ink);font-size:18px}
+.bar2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 16px}
+.bar2 .m{font-size:22px;font-weight:700;min-width:200px;text-align:center}
+.bar2 .sp{flex:1}
+.tbl{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tr{display:grid;grid-template-columns:minmax(0,2fr) 70px 120px 90px 150px;gap:10px;align-items:center;padding:13px 18px;border-top:1px solid var(--line);font-size:17px}
 .tr:first-child{border-top:0}
-.tr.h{font-size:13px;font-weight:800;color:var(--ink);letter-spacing:.1em;background:var(--y)}
-.tr.b{cursor:pointer}.tr.b:active{background:var(--s2)}
-.tr.tot{background:var(--ink);color:var(--y);font-family:var(--hv);font-size:23px}
+.tr.h{font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.08em;background:#FAFAF8}
+.tr.b{cursor:pointer}.tr.b:active{background:var(--soft)}
+.tr.tot{background:var(--soft);font-weight:700}
 .tr .n{display:flex;align-items:center;gap:12px;min-width:0}
-.tr .av{width:40px;height:40px;font-size:20px;flex:none;margin-top:0;border-width:2px}
+.tr .av{width:36px;height:36px;font-size:16px;flex:none}
 .tr .num{text-align:right;font-variant-numeric:tabular-nums}
-.chip{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:#fff;color:var(--mut);border:2px solid var(--ink);white-space:nowrap}
-.chip.bad{background:var(--bad);color:#fff}.chip.y{background:var(--y);color:var(--ink)}.chip.ok{background:var(--ok);color:#fff}
-.sr{display:grid;grid-template-columns:130px 90px 110px 110px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 18px;border-top:2px solid var(--ink);font-size:18px;font-variant-numeric:tabular-nums}
-.sr.h{font-size:13px;font-weight:800;letter-spacing:.1em;background:var(--y);border-top:0}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--mut);white-space:nowrap}
+.chip.bad{background:var(--badbg);color:var(--bad)}.chip.y{background:var(--warnbg);color:var(--warn)}.chip.ok{background:var(--okbg);color:var(--ok)}
+.sr{display:grid;grid-template-columns:110px 100px 120px 120px 90px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 18px;border-top:1px solid var(--line);font-size:17px;font-variant-numeric:tabular-nums}
+.sr.h{font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.08em;background:#FAFAF8;border-top:0}
 .sr .c{display:flex;gap:6px;flex-wrap:wrap}
+.sr small{display:block;font-size:12px;font-weight:600;line-height:1.2;margin-top:1px}
+.late{color:var(--bad)}.early{color:var(--ok)}.neu{color:var(--mut)}
 .ph{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-.ph figure{margin:0;text-align:center;color:var(--ink);font-weight:700;font-size:14px}
-.ph img{font-size:13px;color:var(--mut);width:min(240px,42vw);aspect-ratio:4/3;object-fit:cover;border-radius:14px;border:3px solid var(--ink);background:#ddd;display:block;margin-bottom:6px}
-.empty{padding:26px;text-align:center;color:var(--mut);font-weight:600}
-.tg{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;border:3px solid var(--ink);font-size:18px;font-weight:600;width:100%;text-align:left}
-.tg i{width:26px;height:26px;border-radius:7px;border:3px solid var(--ink);display:grid;place-items:center;font-style:normal;color:var(--ink);font-size:16px;flex:none;background:#fff}
-.tg.on{background:var(--y)}.tg.on i{background:var(--ink);color:var(--y)}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.cols h3{font-family:var(--hv);font-size:22px;font-weight:400;letter-spacing:.06em;margin-bottom:8px}
-.cols .l{display:flex;flex-direction:column;gap:8px}
-.pr{display:flex;align-items:center;gap:12px;padding:8px 10px;border:3px solid var(--ink);border-radius:14px;background:#fff}
-.pr .av{width:40px;height:40px;font-size:20px;margin-top:0;border-width:2px}
-.pr b{flex:1;font-size:19px;min-width:0}
+.ph figure{margin:0;text-align:center;color:var(--mut);font-size:13px}
+.ph img{font-size:13px;color:var(--mut);width:min(240px,42vw);aspect-ratio:4/3;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:var(--soft);display:block;margin-bottom:6px}
+.empty{padding:26px;text-align:center;color:var(--mut)}
+.tg{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid var(--line2);font-size:17px;text-align:left;flex:1;min-width:0}
+.tg i{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--line2);display:grid;place-items:center;font-style:normal;color:#fff;font-size:14px;flex:none}
+.tg.on{border-color:var(--ink)}.tg.on i{background:var(--ink);border-color:var(--ink)}
+.eq{display:grid;grid-template-columns:minmax(0,1fr) 132px 132px;gap:8px;align-items:center}
+.eq.h{font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.08em}
+.eq input{padding:8px 8px;font-size:16px}
+.eq input:disabled{opacity:.35}
+.stabs{display:flex;gap:6px;flex-wrap:wrap}
+.stabs button{height:38px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);font-size:14px;font-weight:600;color:var(--mut)}
+.stabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.shr{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:8px;align-items:center}
+.pr{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.pr .av{width:36px;height:36px;font-size:16px}
+.pr b{flex:1;font-size:17px;font-weight:600;min-width:0}
 .pr.off{opacity:.55}
 .sw{display:flex;gap:8px;flex-wrap:wrap}
-.sw button{width:38px;height:38px;border-radius:50%;border:3px solid var(--ink)}
-.sw button.on{box-shadow:0 0 0 4px var(--y),0 0 0 7px var(--ink)}
-@media(max-width:760px){.tr{grid-template-columns:minmax(0,1.6fr) 56px 96px 0}.tr>:nth-child(4){display:none}.sr{grid-template-columns:90px 70px 70px 80px 1fr}.sr>:last-child{grid-column:1/-1}.clk b{font-size:38px}.top{grid-template-columns:1fr}.clk,.right{justify-self:start}}
+.sw button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line2)}
+.sw button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+@media(max-width:860px){.tr{grid-template-columns:minmax(0,1.6fr) 52px 90px 0 0}.tr>:nth-child(4),.tr>:nth-child(5){display:none}.sr{grid-template-columns:80px 80px 80px 80px 1fr}.sr>:nth-child(6){grid-column:1/-1}.sr>:last-child{grid-column:1/-1}.clk b{font-size:34px}.top{grid-template-columns:1fr}.clk,.right{justify-self:start;text-align:left}}
 </style></head>
 <body>
 <div id="app"></div>
@@ -158,32 +165,48 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const fT = (ms, sec) => new Date(ms).toLocaleTimeString('es-AR', Object.assign({ timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, sec ? { second: '2-digit' } : {}));
 const fD = ms => cap(new Date(ms).toLocaleDateString('es-AR', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, ''));
 const fDL = ms => cap(new Date(ms).toLocaleDateString('es-AR', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' }));
+const fDS = ms => new Date(ms).toLocaleDateString('es-AR', { timeZone: TZ, day: 'numeric', month: 'short' }).replace(/\./g, '');
+const fDN = ms => new Date(ms).toLocaleDateString('es-AR', { timeZone: TZ, day: '2-digit', month: '2-digit', year: 'numeric' });
 const dayKey = ms => new Date(ms - 3 * 3600e3).toISOString().slice(0, 10);
 const dtLocal = ms => new Date(ms - 3 * 3600e3).toISOString().slice(0, 16);
 const dtParse = v => v ? Date.parse(v + ':00-03:00') : null;
 const fDur = ms => { const m = Math.round(ms / 60000); return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min'; };
 const fDec = ms => (ms / 3600e3).toFixed(2).replace('.', ',');
+const fHM = ms => { const m = Math.round(ms / 60000); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
 const initial = n => (String(n || '?').trim()[0] || '?').toUpperCase();
-const COLORS = ['#F1BB00', '#FF8A3D', '#4ADE80', '#4FC3F7', '#B388FF', '#FF6F91', '#FFFFFF', '#A7E22E'];
-async function saveStaff(mut) { const sn = await getDoc(cfgRef()); const staff = ((sn.data() || {}).staff || []).map(x => Object.assign({}, x)); mut(staff); await updateDoc(cfgRef(), { staff }); }
+const COLORS = ['#F1BB00', '#FF8A3D', '#4ADE80', '#4FC3F7', '#B388FF', '#FF6F91', '#E5E5E0', '#A7E22E'];
+const hm = s => { const p = String(s || '').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); };
 const MAXOPEN = 18 * 3600e3; /* un turno abierto de más de 18 h se da por olvidado */
-function bnowH() { return new Date(Date.now() - 3 * 3600e3).getUTCHours(); }
+const KEEP = 14 * 24 * 3600e3; /* las selfies se guardan 14 días */
+const nowMin = () => { const d = new Date(Date.now() - 3 * 3600e3); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
 const bnow = () => { const d = new Date(Date.now() - 3 * 3600e3); return { y: d.getUTCFullYear(), m: d.getUTCMonth() }; };
+const weekStart = ms => { const d = new Date(ms - 3 * 3600e3); const dow = (d.getUTCDay() + 6) % 7; return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - dow, 3); };
+async function saveStaff(mut) { const sn = await getDoc(cfgRef()); const staff = ((sn.data() || {}).staff || []).map(x => Object.assign({}, x)); mut(staff); await updateDoc(cfgRef(), { staff }); }
 
-const S = { cfg: null, team: { m: [], n: [] }, tab: bnowH() < 17 ? 'm' : 'n', all: false, open: {}, view: 'home', err: '', pend: false, online: navigator.onLine, cam: 'idle', busy: false,
-  adm: { pin: '', bad: false, ok: false, month: bnow(), shifts: [], sel: null, loading: false }, modal: null };
+/* turnos por defecto (se editan en ADMIN → HORARIOS) */
+const DEF_SHIFTS = [{ id: 'prod', name: 'Producción', from: '08:00' }, { id: 'manana', name: 'Mañana', from: '11:00' }, { id: 'noche', name: 'Noche', from: '18:00' }];
+const S = { cfg: null, fc: { shifts: DEF_SHIFTS, team: {} }, tab: null, tabAt: 0, all: false, open: {}, view: 'home', err: '', pend: false, online: navigator.onLine, cam: 'idle', busy: false,
+  adm: { pin: '', bad: false, ok: false, mode: 'mes', month: bnow(), wk: weekStart(Date.now()), shifts: [], sel: null, loading: false }, modal: null };
 const w = p => { Promise.resolve(p).catch(e => { S.err = e && e.code === 'permission-denied' ? 'perm' : 'wr'; render(); }); };
 const staffList = () => (S.cfg && S.cfg.staff || []).filter(s => s.active !== false);
+const shiftList = () => S.fc.shifts && S.fc.shifts.length ? S.fc.shifts : DEF_SHIFTS;
+/* el turno que corresponde a esta hora: el último que "apareció desde" ya (sin hora de fin: sigue hasta que empieza el siguiente) */
+function autoShift() {
+  const sh = shiftList().slice().sort((a, b) => hm(a.from) - hm(b.from)); const n = nowMin(); let pick = sh[sh.length - 1];
+  for (const s of sh) if (hm(s.from) <= n) pick = s;
+  return pick ? pick.id : null;
+}
+const shiftName = id => (shiftList().find(s => s.id === id) || {}).name || '';
 
 /* ---------- acceso (login de Google del equipo) ---------- */
 const ov = document.createElement('div');
-ov.style.cssText = 'position:fixed;inset:0;z-index:300;background:#F3E9CC;color:#141210;display:flex;align-items:center;justify-content:center;padding:24px;font-family:"Segoe UI",system-ui,sans-serif';
+ov.style.cssText = 'position:fixed;inset:0;z-index:300;background:#F6F6F4;color:#1C1C1A;display:flex;align-items:center;justify-content:center;padding:24px;font-family:"Segoe UI",system-ui,sans-serif';
 document.body.appendChild(ov);
-const gbtn = (id, t, ghost) => `<button id="${id}" style="min-height:60px;border-radius:16px;font-family:HV,Impact,sans-serif;font-size:22px;letter-spacing:.04em;border:3px solid #141210;box-shadow:4px 4px 0 #141210;cursor:pointer;background:${ghost ? '#fff' : '#F1BB00'};color:#141210">${esc(t)}</button>`;
-const gate = (h, p, extra) => { ov.style.display = 'flex'; ov.innerHTML = `<div style="max-width:460px;width:100%;text-align:center;display:flex;flex-direction:column;gap:16px"><div style="font-family:HV,Impact,sans-serif;font-size:44px;color:#141210;line-height:1">SHIVO'S FICHAJE</div><div style="font-family:HV,Impact,sans-serif;font-size:24px">${esc(h)}</div><div style="color:#6B6445;font-weight:600;font-size:16px;line-height:1.4">${p || ''}</div>${extra || ''}</div>`; };
+const gbtn = (id, t, ghost) => `<button id="${id}" style="height:52px;border-radius:12px;font-size:16px;font-weight:600;border:1px solid ${ghost ? '#CFCFC7' : '#1C1C1A'};cursor:pointer;background:${ghost ? '#fff' : '#1C1C1A'};color:${ghost ? '#1C1C1A' : '#fff'}">${esc(t)}</button>`;
+const gate = (h, p, extra) => { ov.style.display = 'flex'; ov.innerHTML = `<div style="max-width:440px;width:100%;text-align:center;display:flex;flex-direction:column;gap:14px"><div style="font-family:HV,Impact,sans-serif;font-size:34px;line-height:1">SHIVO'S <span style="font-family:'Segoe UI',system-ui,sans-serif;font-size:16px;color:#74746C">Fichaje</span></div><div style="font-size:21px;font-weight:600">${esc(h)}</div><div style="color:#74746C;font-size:15px;line-height:1.4">${p || ''}</div>${extra || ''}</div>`; };
 const login = () => { const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return signInWithPopup(auth, p).catch(e => { if (/popup-blocked|cancelled-popup|operation-not-supported/.test(e.code)) return signInWithRedirect(auth, p); }); };
 const swap = () => { const b = ov.querySelector('#out'); if (b) b.onclick = () => signOut(auth).then(() => location.reload()); };
 
@@ -193,40 +216,51 @@ async function start(user) {
   const email = (user.email || '').toLowerCase();
   gate('Conectando…', esc(email));
   try { await getDoc(doc(db, 'reparto', LOCAL)); }
-  catch (e) { if (e.code === 'permission-denied') { started = false; gate('Esta cuenta no tiene acceso', 'Entraste con <b>' + esc(email) + '</b>. Entrá con una cuenta del equipo de Shivos.', gbtn('out', 'CAMBIAR DE CUENTA')); swap(); return; } }
+  catch (e) { if (e.code === 'permission-denied') { started = false; gate('Esta cuenta no tiene acceso', 'Entraste con <b>' + esc(email) + '</b>. Entrá con una cuenta del equipo de Shivos.', gbtn('out', 'Cambiar de cuenta')); swap(); return; } }
   let first = true;
   onSnapshot(cfgRef(), snap => {
-    if (!snap.exists()) { if (first) { gate('Falta la configuración', 'Todavía no están cargadas las personas. Abrí primero la app de <b>Tareas</b> con la cuenta de Ivan.', gbtn('out', 'CAMBIAR DE CUENTA', true)); swap(); } return; }
+    if (!snap.exists()) { if (first) { gate('Falta la configuración', 'Todavía no están cargadas las personas. Abrí primero la app de <b>Tareas</b> con la cuenta de Ivan.', gbtn('out', 'Cambiar de cuenta', true)); swap(); } return; }
     S.cfg = snap.data(); if (first) { first = false; ov.style.display = 'none'; ov.innerHTML = ''; boot(); } else render();
   }, e => {
-    if (e.code === 'permission-denied') { gate('Faltan permisos', 'Hay que publicar las reglas de Firestore (lo hace Ivan una sola vez).', gbtn('out', 'CAMBIAR DE CUENTA', true)); swap(); }
+    if (e.code === 'permission-denied') { gate('Faltan permisos', 'Hay que publicar las reglas de Firestore (lo hace Ivan una sola vez).', gbtn('out', 'Cambiar de cuenta', true)); swap(); }
   });
 }
-gate('Entrá con tu cuenta', 'Se pide una sola vez en cada tablet.', gbtn('lg', 'ENTRAR CON GOOGLE'));
+gate('Entrá con tu cuenta', 'Se pide una sola vez en cada tablet.', gbtn('lg', 'Entrar con Google'));
 ov.addEventListener('click', e => { if (e.target && e.target.id === 'lg') login(); });
 getRedirectResult(auth).catch(() => { });
-onAuthStateChanged(auth, u => { if (u) start(u); else { started = false; gate('Entrá con tu cuenta', 'Se pide una sola vez en cada tablet.', gbtn('lg', 'ENTRAR CON GOOGLE')); } });
+onAuthStateChanged(auth, u => { if (u) start(u); else { started = false; gate('Entrá con tu cuenta', 'Se pide una sola vez en cada tablet.', gbtn('lg', 'Entrar con Google')); } });
 
 let booted = false;
 function boot() {
   if (booted) return; booted = true;
+  S.tab = autoShift();
   /* quién está adentro: turnos sin egreso */
   onSnapshot(query(colRef(), where('o', '==', null)), { includeMetadataChanges: true }, snap => {
     const o = {}; snap.docs.forEach(d => { const x = d.data(); o[x.sid] = Object.assign({ id: d.id }, x); });
     S.open = o; S.pend = snap.metadata.hasPendingWrites; render();
   }, e => { S.err = e.code === 'permission-denied' ? 'perm' : 'wr'; render(); });
+  /* turnos y horarios */
+  onSnapshot(dRef('config'), snap => {
+    const d = snap.exists() ? snap.data() : {};
+    S.fc = { shifts: d.shifts && d.shifts.length ? d.shifts : DEF_SHIFTS, team: d.team || {} };
+    if (!shiftList().some(s => s.id === S.tab)) S.tab = autoShift();
+    render();
+  }, () => { });
   addEventListener('online', () => { S.online = true; render(); }); addEventListener('offline', () => { S.online = false; render(); });
-  onSnapshot(dRef('config'), snap => { const d = snap.exists() ? snap.data() : {}; S.team = { m: d.m || [], n: d.n || [] }; render(); }, () => { });
   setTimeout(purge, 8000); setInterval(purge, 6 * 3600e3);
   camStart(); wake();
   setInterval(tick, 1000); render();
 }
 async function wake() { try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) { } }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { wake(); camStart(); } });
-function tick() { const c = $('#clk'); if (c) { c.textContent = fT(Date.now(), true); const d = $('#cld'); if (d) d.textContent = fDL(Date.now()); } if (S.view === 'admin' && S.adm.ok && Date.now() - S.adm.last > 300000) { S.view = 'home'; S.adm.ok = false; S.modal = null; render(); } }
+function tick() {
+  const c = $('#clk'); if (c) { c.textContent = fT(Date.now()); const d = $('#cld'); if (d) d.textContent = fDL(Date.now()); }
+  /* el turno cambia solo, salvo que alguien lo haya elegido a mano hace menos de 2 minutos */
+  if (S.view === 'home' && !S.modal && !S.busy && Date.now() - S.tabAt > 120000) { const t = autoShift(); if (t && t !== S.tab) { S.tab = t; render(); } }
+  if (S.view === 'admin' && S.adm.ok && Date.now() - S.adm.last > 300000) { S.view = 'home'; S.adm.ok = false; S.modal = null; render(); }
+}
 
 /* ---------- limpieza: las selfies se borran a los 14 días (los horarios quedan) ---------- */
-const KEEP = 14 * 24 * 3600e3;
 let purging = false;
 async function purge() {
   if (purging) return; purging = true;
@@ -258,14 +292,14 @@ function snap() {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function selfie(st) {
   const el = $('#cam'); $('#camV').appendChild(vid); el.classList.add('on'); el.classList.remove('flash');
-  $('#camT').innerHTML = esc(st.name.toUpperCase()) + '<small>Mirá a la cámara</small>'; $('#camN').textContent = '';
+  $('#camT').innerHTML = esc(st.name) + '<small>Mirá a la cámara</small>'; $('#camN').textContent = '';
   const ok = await camStart();
   let img = null;
   if (ok) {
     for (let i = 0; i < 40 && !vid.videoWidth; i++) await sleep(50);
     $('#camN').textContent = '2'; await sleep(600); $('#camN').textContent = '1'; await sleep(600);
     img = snap(); el.classList.add('flash'); await sleep(280);
-  } else { $('#camT').innerHTML = 'SIN CÁMARA<small>Se registra sin foto</small>'; await sleep(1500); }
+  } else { $('#camT').innerHTML = 'Sin cámara<small>Se registra sin foto</small>'; await sleep(1500); }
   el.classList.remove('on'); el.classList.remove('flash'); return img;
 }
 
@@ -283,9 +317,10 @@ async function fichar(id) {
     d = { kind: 'out', st, t: now, dur: now - o.i, img, undo: { type: 'out', id: o.id, pid } };
   } else {
     if (o) w(updateDoc(dRef(o.id), { o: o.i, x: true })); /* turno anterior sin egreso: se cierra marcado */
-    const sid = 's_' + newId();
-    w(setDoc(dRef(sid), { sid: st.id, name: st.name, i: now, o: null, pi: pid, po: null, np: !img }));
-    S.open[st.id] = { id: sid, sid: st.id, name: st.name, i: now, o: null, pi: pid };
+    const sid = 's_' + newId(), mem = ((S.fc.team || {})[S.tab] || {})[st.id] || null;
+    const doc1 = { sid: st.id, name: st.name, i: now, o: null, pi: pid, po: null, np: !img, sh: S.tab || null, shn: shiftName(S.tab) || null, pa: mem && mem.a ? mem.a : null, pb: mem && mem.b ? mem.b : null };
+    w(setDoc(dRef(sid), doc1));
+    S.open[st.id] = Object.assign({ id: sid }, doc1);
     d = { kind: 'in', st, t: now, img, undo: { type: 'in', id: sid, pid, forgot: o && o.id, fi: o && o.i } };
   }
   S.busy = false; showDone(d); render();
@@ -293,8 +328,8 @@ async function fichar(id) {
 let doneT = null;
 function showDone(d) {
   const el = $('#done'); el.className = 'fs on ' + d.kind; S.dn = d;
-  el.innerHTML = `<div class="k">${d.kind === 'in' ? 'INGRESO' : 'EGRESO'} ✔</div>${d.img ? `<img alt="" src="${d.img}">` : '<div class="sub">Sin foto</div>'}<div class="nm">${esc(d.st.name.toUpperCase())}</div><div class="sub">${fT(d.t)} hs${d.kind === 'out' ? ' · trabajaste ' + fDur(d.dur) : ''}</div><div class="bar"><i id="dbar"></i></div><div class="row"><button class="btn ghost" data-act="undo">DESHACER</button><button class="btn" data-act="ok">LISTO</button></div>`;
-  requestAnimationFrame(() => requestAnimationFrame(() => { const b = $('#dbar'); if (b) b.classList.add('go'); }));
+  el.innerHTML = `<div class="ic">${d.kind === 'in' ? '✓' : '→'}</div><div class="k">${d.kind === 'in' ? 'Ingreso registrado' : 'Egreso registrado'}</div>${d.img ? `<img alt="" src="${d.img}">` : '<div class="sub">Sin foto</div>'}<div class="nm">${esc(d.st.name)}</div><div class="sub">${fT(d.t)} hs${d.kind === 'out' ? ' · trabajaste ' + fDur(d.dur) : ''}</div><div class="bar"><i id="dbar"></i></div><div class="row"><button class="btn ghost" data-act="undo">Deshacer</button><button class="btn" data-act="ok">Listo</button></div>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => { const b = $('#dbar'); if (b) b.classList.add('run'); }));
   clearTimeout(doneT); doneT = setTimeout(closeDone, 9000);
 }
 function closeDone() { clearTimeout(doneT); $('#done').className = 'fs'; S.dn = null; }
@@ -305,63 +340,96 @@ function undo() {
   render();
 }
 
+/* ---------- horario previsto y diferencias ---------- */
+function plan(x) {
+  if (!x.pa) return null;
+  const base = Date.parse(dayKey(x.i) + 'T00:00:00-03:00'); const a = base + hm(x.pa) * 60000; let b = base + hm(x.pb || x.pa) * 60000; if (b <= a) b += 864e5;
+  return { a, b };
+}
+const dIn = x => { const p = plan(x); return p ? Math.round((x.i - p.a) / 60000) : null; }; /* + = llegó tarde */
+const dOut = x => { const p = plan(x); return p && x.o != null && !x.x ? Math.round((x.o - p.b) / 60000) : null; }; /* + = se quedó de más, − = se fue antes */
+const minTxt = n => { const a = Math.abs(n), h = Math.floor(a / 60), m = a % 60; return (h ? h + ' h ' : '') + m + ' min'; };
+const inTxt = n => n == null ? '' : n === 0 ? '<small class="neu">en hora</small>' : n > 0 ? `<small class="late">${minTxt(n)} tarde</small>` : `<small class="early">${minTxt(n)} antes</small>`;
+const outTxt = n => n == null ? '' : n === 0 ? '<small class="neu">en hora</small>' : n > 0 ? `<small class="neu">+${minTxt(n)}</small>` : `<small class="late">${minTxt(n)} antes</small>`;
+
 /* ---------- pantallas ---------- */
 const syncHtml = () => { const c = !S.online ? ['bad', 'Sin conexión'] : S.pend ? ['warn', 'Sincronizando…'] : ['ok', 'En línea']; return `<span class="sync ${c[0]}"><i></i>${c[1]}</span>`; };
 function card(s) {
   const o = S.open[s.id];
-  return `<button class="p ${o ? 'in' : ''}" data-act="tap" data-id="${esc(s.id)}" style="--pc:${esc(s.color || '#F1BB00')}"><span class="av" style="background:${esc(s.color || '#F1BB00')}">${esc(initial(s.name))}</span><b>${esc(s.name)}</b>${o ? `<span class="st">ADENTRO desde ${fT(o.i)}</span><span class="go">TOCÁ PARA SALIR</span>` : `<span class="st">afuera</span><span class="go">TOCÁ PARA ENTRAR</span>`}</button>`;
+  return `<button class="p ${o ? 'in' : ''}" data-act="tap" data-id="${esc(s.id)}"><span class="av" style="background:${esc(s.color || '#E5E5E0')}">${esc(initial(s.name))}</span><b>${esc(s.name)}</b>${o ? `<span class="st">Adentro desde ${fT(o.i)}</span>` : ''}<span class="go">${o ? 'Tocá para salir' : 'Tocá para entrar'}</span></button>`;
 }
 function viewHome() {
-  const ps = staffList(), T = S.team, cfgd = T.m.length || T.n.length, ids = T[S.tab] || [];
+  const ps = staffList(), team = (S.fc.team || {})[S.tab] || {}, ids = Object.keys(team);
+  const cfgd = Object.values(S.fc.team || {}).some(t => Object.keys(t || {}).length);
   const main = cfgd ? ps.filter(s => ids.includes(s.id) || S.open[s.id]) : ps;
   const rest = cfgd ? ps.filter(s => !main.includes(s)) : [];
   const inside = Object.keys(S.open).length;
   const banner = S.err ? `<div class="banner">${S.err === 'perm' ? 'Faltan publicar las reglas de la base. Avisale a Ivan.' : 'No se pudo guardar el último fichaje. Revisá la conexión y avisale a Ivan.'}</div>` : S.cam === 'err' ? `<div class="banner">La cámara no está disponible: los fichajes se guardan sin foto. Permití la cámara para este sitio.</div>` : '';
-  const tabs = cfgd ? `<div class="tabs"><button class="tab ${S.tab === 'm' ? 'on' : ''}" data-act="tab" data-k="m">MAÑANA</button><button class="tab ${S.tab === 'n' ? 'on' : ''}" data-act="tab" data-k="n">NOCHE</button><span class="cnt">${inside ? 'Adentro ahora: ' + inside : ''}</span></div>` : `<div class="banner" style="margin-top:14px">Todavía no se armaron los equipos de Mañana y Noche. Se arman en ADMIN → EQUIPOS.</div>`;
-  return `<div class="top"><div class="brand"><b>SHIVO'S</b><small>FICHAJE</small></div><div class="clk"><b id="clk">${fT(Date.now(), true)}</b><small id="cld">${esc(fDL(Date.now()))}</small></div><div class="right">${syncHtml()}<button class="navb" data-act="admin">ADMIN</button></div></div><div class="tape"></div>${banner}${tabs}<p class="hint">Tocá tu nombre para fichar</p><div class="grid" style="padding-bottom:0">${main.map(card).join('')}</div>${rest.length ? `<button class="btn ghost sm more" data-act="more">${S.all ? 'OCULTAR OTRAS PERSONAS' : '+ OTRAS PERSONAS (si alguien viene a cubrir)'}</button>` : ''}${S.all && rest.length ? `<div class="sech">OTRAS PERSONAS</div><div class="grid">${rest.map(card).join('')}</div>` : '<div style="height:30px"></div>'}`;
+  const tabs = `<div class="tabs"><div class="seg">${shiftList().map(t => `<button class="${S.tab === t.id ? 'on' : ''}" data-act="tab" data-k="${esc(t.id)}">${esc(t.name)}</button>`).join('')}</div>${inside ? `<span class="cnt">Adentro ahora: ${inside}</span>` : ''}</div>${cfgd ? '' : '<div class="banner">Todavía no se armaron los turnos. Se configuran en Admin → Horarios.</div>'}`;
+  return `<div class="top"><div class="brand"><b>SHIVO'S</b><small>Fichaje</small></div><div class="clk"><b id="clk">${fT(Date.now())}</b><small id="cld">${esc(fDL(Date.now()))}</small></div><div class="right">${syncHtml()}<button class="navb" data-act="admin">Admin</button></div></div><div class="tape"></div>${banner}${tabs}<div class="grid" style="margin-top:14px;padding-bottom:0">${main.map(card).join('')}</div>${rest.length ? `<button class="btn ghost sm more" data-act="more">${S.all ? 'Ocultar otras personas' : '+ Otras personas'}</button>` : ''}${S.all && rest.length ? `<div class="sech">Otras personas</div><div class="grid">${rest.map(card).join('')}</div>` : '<div style="height:30px"></div>'}`;
 }
 const dotsHtml = (p, bad) => `<div class="dots ${bad ? 'bad' : ''}">${[0, 1, 2, 3].map(i => `<i class="${i < p.length ? 'f' : ''}"></i>`).join('')}</div>`;
 const padHtml = () => `<div class="pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map(k => k === '' ? '<span></span>' : `<button data-act="pad" data-k="${k}">${k}</button>`).join('')}</div>`;
 function viewPin() {
-  return `<div class="modal"><div class="sheet" style="width:min(400px,100%)"><h2 style="text-align:center">PIN DE IVAN</h2><p class="q">Para entrar al modo admin</p>${dotsHtml(S.adm.pin, S.adm.bad)}${padHtml()}<button class="btn ghost" data-act="home">CANCELAR</button></div></div>`;
+  return `<div class="modal"><div class="sheet" style="width:min(380px,100%)"><h2 style="text-align:center">PIN de Ivan</h2><p class="q">Para entrar al modo admin</p>${dotsHtml(S.adm.pin, S.adm.bad)}${padHtml()}<button class="btn ghost" data-act="home">Cancelar</button></div></div>`;
 }
-const monthRange = () => { const { y, m } = S.adm.month; return [Date.UTC(y, m, 1, 3), Date.UTC(y, m + 1, 1, 3)]; };
+function range() {
+  const A = S.adm; if (A.mode === 'sem') return [A.wk, A.wk + 7 * 864e5];
+  return [Date.UTC(A.month.y, A.month.m, 1, 3), Date.UTC(A.month.y, A.month.m + 1, 1, 3)];
+}
+const periodLabel = () => { const A = S.adm; return A.mode === 'sem' ? `${fDS(A.wk)} – ${fDS(A.wk + 6 * 864e5)}` : `${MESES[A.month.m]} ${A.month.y}`; };
 const shiftHours = x => (x.o != null && !x.x) ? Math.max(0, x.o - x.i) : 0;
-function viewAdmin() {
-  const { y, m } = S.adm.month, A = S.adm;
-  const by = {}; A.shifts.forEach(x => { (by[x.sid] = by[x.sid] || []).push(x); });
-  const people = []; const seen = new Set();
+function peopleOf(by) {
+  const people = [], seen = new Set();
   (S.cfg.staff || []).forEach(s => { if (s.active !== false || by[s.id]) { people.push({ id: s.id, name: s.name, color: s.color }); seen.add(s.id); } });
-  Object.keys(by).forEach(id => { if (!seen.has(id)) people.push({ id, name: by[id][0].name || id, color: '#a29a82' }); });
-  const head = `<div class="top"><div class="brand"><b>SHIVO'S</b><small>ADMIN</small></div><div class="clk"><b style="font-size:30px">HORAS Y FICHAJES</b></div><div class="right">${syncHtml()}<button class="navb" data-act="people">PERSONAS</button><button class="navb" data-act="team">EQUIPOS</button><button class="navb on" data-act="home">SALIR</button></div></div><div class="tape" style="margin-bottom:14px"></div>`;
-  const nav = add => `<div class="bar2"><button class="navb" data-act="mprev">‹</button><div class="m">${MESES[m].toUpperCase()} ${y}</div><button class="navb" data-act="mnext">›</button><span style="flex:1"></span>${add ? '<button class="btn sm" data-act="madd">+ AGREGAR FICHAJE</button>' : ''}</div>`;
+  Object.keys(by).forEach(id => { if (!seen.has(id)) people.push({ id, name: by[id][0].name || id, color: '#E5E5E0' }); });
+  return people;
+}
+function stats(xs) {
+  const r = { n: xs.length, ms: 0, late: 0, lateMin: 0, early: 0, earlyMin: 0, extraMin: 0 };
+  xs.forEach(x => { r.ms += shiftHours(x); const a = dIn(x), b = dOut(x); if (a > 0) { r.late++; r.lateMin += a; } if (b != null) { if (b < 0) { r.early++; r.earlyMin += -b; } else r.extraMin += b; } });
+  return r;
+}
+function viewAdmin() {
+  const A = S.adm;
+  const by = {}; A.shifts.forEach(x => { (by[x.sid] = by[x.sid] || []).push(x); });
+  const people = peopleOf(by);
+  const head = `<div class="top"><div class="brand"><b>SHIVO'S</b><small>Admin</small></div><div class="clk"><b style="font-size:24px">Horas y fichajes</b></div><div class="right">${syncHtml()}<button class="navb" data-act="people">Personas</button><button class="navb" data-act="team">Horarios</button><button class="navb on" data-act="home">Salir</button></div></div><div class="tape" style="margin-bottom:6px"></div>`;
+  const nav = (add) => `<div class="bar2"><div class="seg"><button class="${A.mode === 'sem' ? 'on' : ''}" data-act="mode" data-k="sem" style="height:38px;font-size:15px;padding:0 18px">Semana</button><button class="${A.mode === 'mes' ? 'on' : ''}" data-act="mode" data-k="mes" style="height:38px;font-size:15px;padding:0 18px">Mes</button></div><button class="navb" data-act="mprev">‹</button><div class="m">${esc(periodLabel())}</div><button class="navb" data-act="mnext">›</button><span class="sp"></span><button class="btn ghost sm" data-act="export">Exportar a Excel</button>${add ? '<button class="btn sm" data-act="madd">+ Agregar fichaje</button>' : ''}</div>`;
   if (A.sel) {
     const p = people.find(q => q.id === A.sel) || { id: A.sel, name: A.sel };
-    const xs = (by[A.sel] || []).slice().sort((a, b) => a.i - b.i); const tot = xs.reduce((n, x) => n + shiftHours(x), 0);
-    return `<div class="adm">${head}<div class="bar2"><button class="btn ghost sm" data-act="back">‹ VOLVER</button><div class="m" style="text-align:left">${esc(p.name.toUpperCase())}</div><span style="flex:1"></span><button class="btn sm" data-act="madd" data-sid="${esc(p.id)}">+ AGREGAR FICHAJE</button></div>${nav(false)}
-<div class="tbl"><div class="sr h"><span>DÍA</span><span>ENTRADA</span><span>SALIDA</span><span>HORAS</span><span></span><span></span></div>${xs.length ? xs.map(x => { const open = x.o == null; const flags = [x.x ? '<span class="chip bad">SIN EGRESO</span>' : '', open ? '<span class="chip ok">ADENTRO</span>' : '', x.np ? '<span class="chip y">sin foto</span>' : '', x.ed ? '<span class="chip">editado</span>' : ''].join(''); const nx = x.o != null && !x.x && dayKey(x.o) !== dayKey(x.i) ? ' <small style="color:var(--mut)">(+1)</small>' : '';
-      return `<div class="sr"><span>${esc(fD(x.i))}</span><span>${fT(x.i)}</span><span>${open || x.x ? '—' : fT(x.o) + nx}</span><span>${open || x.x ? '—' : esc(fDur(x.o - x.i))}</span><span class="c">${flags}</span><span class="row"><button class="btn ghost sm" data-act="fotos" data-id="${esc(x.id)}">FOTOS</button><button class="btn sm" data-act="edit" data-id="${esc(x.id)}">EDITAR</button></span></div>`; }).join('') : '<div class="empty">Sin fichajes este mes.</div>'}</div>
-<div class="tbl" style="margin-top:12px"><div class="tr tot"><span>TOTAL DEL MES</span><span></span><span class="num">${esc(fDur(tot))}</span><span class="num">${fDec(tot)} h</span></div></div></div>`;
+    const xs = (by[A.sel] || []).slice().sort((a, b) => a.i - b.i); const st = stats(xs);
+    return `<div class="adm">${head}<div class="bar2"><button class="btn ghost sm" data-act="back">‹ Volver</button><div class="m" style="text-align:left;font-size:24px">${esc(p.name)}</div><span class="sp"></span><button class="btn sm" data-act="madd" data-sid="${esc(p.id)}">+ Agregar fichaje</button></div>${nav(false)}
+<div class="tbl"><div class="sr h"><span>DÍA</span><span>PREVISTO</span><span>ENTRADA</span><span>SALIDA</span><span>HORAS</span><span></span><span></span></div>${xs.length ? xs.map(x => { const open = x.o == null; const pl = plan(x); const a = dIn(x), b = dOut(x); const flags = [x.x ? '<span class="chip bad">Sin egreso</span>' : '', open ? '<span class="chip ok">Adentro</span>' : '', x.np ? '<span class="chip y">Sin foto</span>' : '', x.ed ? '<span class="chip">Editado</span>' : '', x.shn ? `<span class="chip">${esc(x.shn)}</span>` : ''].join(''); const nx = x.o != null && !x.x && dayKey(x.o) !== dayKey(x.i) ? ' <small class="neu" style="display:inline">(+1)</small>' : '';
+      return `<div class="sr"><span>${esc(fD(x.i))}</span><span>${pl ? esc(x.pa + ' – ' + (x.pb || '')) : '<span class="neu">—</span>'}</span><span>${fT(x.i)}${inTxt(a)}</span><span>${open || x.x ? '—' : fT(x.o) + nx}${open || x.x ? '' : outTxt(b)}</span><span>${open || x.x ? '—' : esc(fHM(x.o - x.i))}</span><span class="c">${flags}</span><span class="row"><button class="btn ghost sm" data-act="fotos" data-id="${esc(x.id)}">Fotos</button><button class="btn sm" data-act="edit" data-id="${esc(x.id)}">Editar</button></span></div>`; }).join('') : '<div class="empty">Sin fichajes en este período.</div>'}</div>
+<div class="tbl" style="margin-top:12px"><div class="tr tot" style="grid-template-columns:minmax(0,1fr) auto"><span>Total del período · ${esc(fDur(st.ms))} (${fDec(st.ms)} h)</span><span style="font-weight:500;font-size:14px;color:var(--mut)">${st.late ? st.late + ' llegada(s) tarde (' + minTxt(st.lateMin) + ')' : 'Sin llegadas tarde'}${st.early ? ' · ' + st.early + ' salida(s) antes (' + minTxt(st.earlyMin) + ')' : ''}</span></div></div></div>`;
   }
   let gt = 0;
-  const rows = people.map(p => { const xs = by[p.id] || []; const tot = xs.reduce((n, x) => n + shiftHours(x), 0); gt += tot; const bad = xs.filter(x => x.x).length, op = xs.filter(x => x.o == null).length;
-    return `<div class="tr b" data-act="sel" data-id="${esc(p.id)}"><span class="n"><span class="av" style="background:${esc(p.color || '#F1BB00')}">${esc(initial(p.name))}</span><span style="min-width:0">${esc(p.name)} ${bad ? `<span class="chip bad">${bad} sin egreso</span>` : ''} ${op ? '<span class="chip ok">adentro</span>' : ''}</span></span><span class="num">${xs.length}</span><span class="num">${esc(fDur(tot))}</span><span class="num"><b>${fDec(tot)} h</b></span></div>`; }).join('');
-  return `<div class="adm">${head}${nav(true)}<div class="tbl"><div class="tr h"><span>PERSONA</span><span class="num">TURNOS</span><span class="num">HORAS</span><span class="num">DECIMAL</span></div>${rows || '<div class="empty">No hay personas cargadas.</div>'}<div class="tr tot"><span>TOTAL</span><span></span><span class="num">${esc(fDur(gt))}</span><span class="num">${fDec(gt)} h</span></div></div>${A.loading ? '<p class="q" style="margin-top:10px">Cargando…</p>' : '<p class="q" style="margin-top:10px">Tocá una persona para ver el detalle, las fotos y corregir fichajes.</p>'}</div>`;
+  const rows = people.map(p => { const xs = by[p.id] || []; const st = stats(xs); gt += st.ms; const bad = xs.filter(x => x.x).length, op = xs.filter(x => x.o == null).length;
+    return `<div class="tr b" data-act="sel" data-id="${esc(p.id)}"><span class="n"><span class="av" style="background:${esc(p.color || '#E5E5E0')}">${esc(initial(p.name))}</span><span style="min-width:0">${esc(p.name)} ${bad ? `<span class="chip bad">${bad} sin egreso</span>` : ''} ${op ? '<span class="chip ok">adentro</span>' : ''}</span></span><span class="num">${st.n}</span><span class="num">${esc(fDur(st.ms))}</span><span class="num"><b>${fDec(st.ms)} h</b></span><span class="num">${st.late ? `<span class="late">${st.late} tarde · ${minTxt(st.lateMin)}</span>` : '<span class="neu">—</span>'}</span></div>`; }).join('');
+  return `<div class="adm">${head}${nav(true)}<div class="tbl"><div class="tr h"><span>PERSONA</span><span class="num">TURNOS</span><span class="num">HORAS</span><span class="num">DECIMAL</span><span class="num">LLEGADAS TARDE</span></div>${rows || '<div class="empty">No hay personas cargadas.</div>'}<div class="tr tot"><span>Total</span><span></span><span class="num">${esc(fDur(gt))}</span><span class="num">${fDec(gt)} h</span><span></span></div></div>${A.loading ? '<p class="q" style="margin-top:10px">Cargando…</p>' : '<p class="q" style="margin-top:10px">Tocá una persona para ver el detalle, las fotos y corregir fichajes.</p>'}</div>`;
+}
+function eqBody(M) {
+  const ps = staffList();
+  if (M.k === '_') {
+    return `<p class="q" style="text-align:left">«Aparece desde» es la hora en que la pantalla de fichaje muestra ese turno sola. El turno no tiene hora de fin: sigue hasta que arranca el siguiente. Igual se puede cambiar de turno a mano.</p>${M.cfg.shifts.map(s => `<div class="shr"><input data-f="sname" data-sh="${esc(s.id)}" value="${esc(s.name)}" maxlength="20" placeholder="Nombre del turno"><input type="time" data-f="sfrom" data-sh="${esc(s.id)}" value="${esc(s.from)}"><button class="btn ghost sm" data-act="sdel" data-sh="${esc(s.id)}" ${M.cfg.shifts.length < 2 ? 'disabled' : ''}>Quitar</button></div>`).join('')}<div><button class="btn ghost sm" data-act="sadd">+ Agregar turno</button></div>`;
+  }
+  const team = M.cfg.team[M.k] || {};
+  return `<p class="q" style="text-align:left">Marcá quiénes aparecen siempre en este turno y su horario. Con ese horario se calcula si llegó tarde o se fue antes.</p><div class="eq h"><span>PERSONA</span><span>ENTRADA</span><span>SALIDA</span></div>${ps.map(p => { const m = team[p.id]; return `<div class="eq"><button class="tg ${m ? 'on' : ''}" data-act="tm" data-id="${esc(p.id)}"><i>${m ? '✓' : ''}</i>${esc(p.name)}</button><input type="time" data-f="a" data-id="${esc(p.id)}" value="${esc(m ? m.a || '' : '')}" ${m ? '' : 'disabled'}><input type="time" data-f="b" data-id="${esc(p.id)}" value="${esc(m ? m.b || '' : '')}" ${m ? '' : 'disabled'}></div>`; }).join('')}`;
 }
 function modalHtml() {
   const M = S.modal; if (!M) return '';
-  if (M.t === 'fotos') return `<div class="modal" data-act="mclose"><div class="sheet"><h2>${esc(M.x.name || '')} · ${esc(fD(M.x.i))}</h2><div class="ph"><figure><img id="fi" alt="">ENTRADA ${fT(M.x.i)}</figure>${M.x.o != null && !M.x.x ? `<figure><img id="fo" alt="">SALIDA ${fT(M.x.o)}</figure>` : ''}</div><button class="btn ghost" data-act="mclose">CERRAR</button></div></div>`;
+  if (M.t === 'fotos') return `<div class="modal" data-act="mclose"><div class="sheet"><h2>${esc(M.x.name || '')} · ${esc(fD(M.x.i))}</h2><div class="ph"><figure><img id="fi" alt="">Entrada ${fT(M.x.i)}</figure>${M.x.o != null && !M.x.x ? `<figure><img id="fo" alt="">Salida ${fT(M.x.o)}</figure>` : ''}</div><button class="btn ghost" data-act="mclose">Cerrar</button></div></div>`;
   if (M.t === 'people') {
     const all = S.cfg.staff || [];
-    return `<div class="modal"><div class="sheet" style="width:min(560px,100%)"><h2>PERSONAS</h2><p class="q" style="text-align:left">«Dar de baja» la saca de la pantalla de fichaje y de Tareas, pero sus horas ya fichadas quedan. Se puede reactivar cuando quieras.</p><div class="l" style="display:flex;flex-direction:column;gap:8px">${all.map(p => `<div class="pr ${p.active === false ? 'off' : ''}"><span class="av" style="background:${esc(p.color || '#F1BB00')}">${esc(initial(p.name))}</span><b>${esc(p.name)}${p.active === false ? ' <span class="chip">de baja</span>' : ''}</b><button class="btn sm ${p.active === false ? '' : 'ghost'}" data-act="pact" data-id="${esc(p.id)}">${p.active === false ? 'REACTIVAR' : 'DAR DE BAJA'}</button></div>`).join('')}</div><div style="border-top:3px dashed var(--ink)"></div><label>Sumar persona<input id="f_pn" placeholder="Nombre" value="${esc(M.name || '')}" maxlength="24"></label><div class="sw">${COLORS.map(c => `<button data-act="pcol" data-c="${c}" class="${M.color === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}</div><div id="f_msg" style="color:var(--bad);font-weight:700;min-height:20px"></div><div class="row"><button class="btn ghost" data-act="mclose">CERRAR</button><button class="btn" data-act="padd" style="flex:1">+ SUMAR</button></div></div></div>`;
+    return `<div class="modal"><div class="sheet" style="width:min(540px,100%)"><h2>Personas</h2><p class="q" style="text-align:left">«Dar de baja» la saca de la pantalla de fichaje y de Tareas, pero sus horas ya fichadas quedan. Se puede reactivar cuando quieras.</p><div style="display:flex;flex-direction:column;gap:8px">${all.map(p => `<div class="pr ${p.active === false ? 'off' : ''}"><span class="av" style="background:${esc(p.color || '#E5E5E0')}">${esc(initial(p.name))}</span><b>${esc(p.name)}${p.active === false ? ' <span class="chip">de baja</span>' : ''}</b><button class="btn ghost sm" data-act="pact" data-id="${esc(p.id)}">${p.active === false ? 'Reactivar' : 'Dar de baja'}</button></div>`).join('')}</div><label>Sumar persona<input id="f_pn" placeholder="Nombre" value="${esc(M.name || '')}" maxlength="24"></label><div class="sw">${COLORS.map(c => `<button data-act="pcol" data-c="${c}" class="${M.color === c ? 'on' : ''}" style="background:${c}"></button>`).join('')}</div><div id="f_msg" style="color:var(--bad);min-height:18px"></div><div class="row"><button class="btn ghost" data-act="mclose">Cerrar</button><button class="btn" data-act="padd" style="flex:1">+ Sumar</button></div></div></div>`;
   }
   if (M.t === 'team') {
-    const ps = staffList(), col = (k, t) => `<div><h3>${t}</h3><div class="l">${ps.map(p => `<button class="tg ${M[k].includes(p.id) ? 'on' : ''}" data-act="tm" data-k="${k}" data-id="${esc(p.id)}"><i>${M[k].includes(p.id) ? '✓' : ''}</i>${esc(p.name)}</button>`).join('')}</div></div>`;
-    return `<div class="modal"><div class="sheet" style="width:min(640px,100%)"><h2>EQUIPOS POR TURNO</h2><p class="q" style="text-align:left">Marcá quiénes aparecen siempre en cada turno. Una persona puede estar en los dos. Los demás se ven con «Otras personas».</p><div class="cols">${col('m', 'MAÑANA')}${col('n', 'NOCHE')}</div><div class="row"><button class="btn ghost" data-act="mclose">CANCELAR</button><button class="btn" data-act="tsave" style="flex:1">GUARDAR</button></div></div></div>`;
+    return `<div class="modal"><div class="sheet" style="width:min(640px,100%)"><h2>Turnos y horarios</h2><div class="stabs">${M.cfg.shifts.map(s => `<button class="${M.k === s.id ? 'on' : ''}" data-act="tk" data-k="${esc(s.id)}">${esc(s.name || 'Turno')}</button>`).join('')}<button class="${M.k === '_' ? 'on' : ''}" data-act="tk" data-k="_">⚙ Turnos</button></div>${eqBody(M)}<div class="row"><button class="btn ghost" data-act="mclose">Cancelar</button><button class="btn" data-act="tsave" style="flex:1">Guardar</button></div></div></div>`;
   }
   if (M.t === 'edit') {
     const x = M.x, isNew = M.isNew, ps = staffList();
-    return `<div class="modal"><div class="sheet"><h2>${isNew ? 'AGREGAR FICHAJE' : 'EDITAR FICHAJE'}</h2>${isNew ? `<label>Persona<select id="f_who">${ps.map(s => `<option value="${esc(s.id)}" ${s.id === x.sid ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>` : `<p class="q" style="text-align:left">${esc(x.name || '')}</p>`}<label>Entrada<input type="datetime-local" id="f_in" value="${x.i ? dtLocal(x.i) : ''}"></label><label>Salida (vacío = sigue adentro)<input type="datetime-local" id="f_out" value="${x.o != null && !x.x ? dtLocal(x.o) : ''}"></label><div id="f_msg" style="color:var(--bad);min-height:20px"></div><div class="row"><button class="btn ghost" data-act="mclose">CANCELAR</button><button class="btn" data-act="msave" style="flex:1">GUARDAR</button></div>${isNew ? '' : `<button class="btn ${M.arm ? 'bad' : 'ghost'} sm" data-act="mdel">${M.arm ? '¿SEGURO? TOCÁ OTRA VEZ PARA BORRAR' : 'BORRAR ESTE FICHAJE'}</button>`}</div></div>`;
+    return `<div class="modal"><div class="sheet"><h2>${isNew ? 'Agregar fichaje' : 'Editar fichaje'}</h2>${isNew ? `<label>Persona<select id="f_who">${ps.map(s => `<option value="${esc(s.id)}" ${s.id === x.sid ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>` : `<p class="q" style="text-align:left">${esc(x.name || '')}</p>`}<label>Entrada<input type="datetime-local" id="f_in" value="${x.i ? dtLocal(x.i) : ''}"></label><label>Salida (vacío = sigue adentro)<input type="datetime-local" id="f_out" value="${x.o != null && !x.x ? dtLocal(x.o) : ''}"></label><div id="f_msg" style="color:var(--bad);min-height:18px"></div><div class="row"><button class="btn ghost" data-act="mclose">Cancelar</button><button class="btn" data-act="msave" style="flex:1">Guardar</button></div>${isNew ? '' : `<button class="btn ${M.arm ? 'bad' : 'ghost'} sm" data-act="mdel">${M.arm ? '¿Seguro? Tocá otra vez para borrar' : 'Borrar este fichaje'}</button>`}</div></div>`;
   }
   return '';
 }
@@ -376,39 +444,44 @@ function render() {
 const PH = new Map();
 async function photo(id) { if (!id) return null; if (PH.has(id)) return PH.get(id); try { const s = await getDoc(dRef('p_' + id)); const v = s.exists() ? s.data().img : null; if (v) PH.set(id, v); return v; } catch (e) { return null; } }
 async function loadPhotos(x) {
-  const fi = await photo(x.pi), fo = await photo(x.po);
-  const a = $('#fi'), b = $('#fo'); if (a) { if (fi) a.src = fi; else { a.removeAttribute('src'); a.alt = Date.now() - x.i > KEEP ? 'foto borrada (más de 14 días)' : 'sin foto'; } } if (b) { if (fo) b.src = fo; else { b.removeAttribute('src'); b.alt = Date.now() - x.i > KEEP ? 'foto borrada (más de 14 días)' : 'sin foto'; } }
+  const fi = await photo(x.pi), fo = await photo(x.po), gone = Date.now() - x.i > KEEP ? 'foto borrada (más de 14 días)' : 'sin foto';
+  const a = $('#fi'), b = $('#fo'); if (a) { if (fi) a.src = fi; else { a.removeAttribute('src'); a.alt = gone; } } if (b) { if (fo) b.src = fo; else { b.removeAttribute('src'); b.alt = gone; } }
 }
 async function loadMonth() {
-  const [a, b] = monthRange(); S.adm.loading = true; render();
+  const [a, b] = range(); S.adm.loading = true; render();
   try { const s = await getDocs(query(colRef(), where('i', '>=', a), where('i', '<', b))); S.adm.shifts = s.docs.map(d => Object.assign({ id: d.id }, d.data())); }
   catch (e) { S.err = e.code === 'permission-denied' ? 'perm' : 'wr'; }
   S.adm.loading = false; render();
 }
 
+/* ---------- exportar a Excel (CSV con ; y coma decimal, como lo abre Excel en Argentina) ---------- */
+const q = v => { v = v == null ? '' : String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+const dec = ms => (ms / 3600e3).toFixed(2).replace('.', ',');
+function exportCsv() {
+  const A = S.adm, by = {}; A.shifts.forEach(x => { (by[x.sid] = by[x.sid] || []).push(x); });
+  const people = peopleOf(by).filter(p => !A.sel || p.id === A.sel);
+  const R = [['FICHAJE · ' + periodLabel()], [], ['RESUMEN'], ['Persona', 'Turnos', 'Horas trabajadas', 'Llegadas tarde', 'Minutos tarde', 'Salidas antes de hora', 'Minutos antes de hora', 'Minutos de más']];
+  people.forEach(p => { const s = stats(by[p.id] || []); R.push([p.name, s.n, dec(s.ms), s.late, s.lateMin, s.early, s.earlyMin, s.extraMin]); });
+  R.push([], ['DETALLE'], ['Persona', 'Fecha', 'Turno', 'Entrada prevista', 'Salida prevista', 'Entrada real', 'Salida real', 'Dif. entrada (min, + = tarde)', 'Dif. salida (min, + = de más, − = antes)', 'Horas', 'Duración', 'Observaciones']);
+  people.forEach(p => (by[p.id] || []).slice().sort((a, b) => a.i - b.i).forEach(x => {
+    const open = x.o == null, a = dIn(x), b = dOut(x), obs = [x.x ? 'Sin egreso' : '', open ? 'Adentro / sin egreso' : '', x.ed ? 'Editado a mano' : '', x.np ? 'Sin foto' : ''].filter(Boolean).join(', ');
+    R.push([p.name, fDN(x.i), x.shn || '', x.pa || '', x.pa ? (x.pb || '') : '', fT(x.i), open || x.x ? '' : fT(x.o), a == null ? '' : a, b == null ? '' : b, open || x.x ? '' : dec(x.o - x.i), open || x.x ? '' : fHM(x.o - x.i), obs]);
+  }));
+  const txt = '﻿' + R.map(r => r.map(q).join(';')).join('\r\n');
+  const nm = 'fichaje-' + (A.mode === 'sem' ? dayKey(A.wk) : A.month.y + '-' + String(A.month.m + 1).padStart(2, '0')) + (A.sel ? '-' + (people[0] ? people[0].name.toLowerCase().replace(/[^a-z0-9]+/g, '') : '') : '') + '.csv';
+  const bl = new Blob([txt], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = nm; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+}
+
 /* ---------- acciones ---------- */
+const saveFc = fc => w(setDoc(dRef('config'), { shifts: fc.shifts, team: fc.team }));
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-act]'); if (!t) return;
   if (t.classList.contains('modal') && e.target !== t) return; /* clic dentro de la ventana no la cierra */
   const act = t.dataset.act, A = S.adm; if (S.view === 'admin') A.last = Date.now();
   switch (act) {
     case 'tap': fichar(t.dataset.id); break;
-    case 'tab': S.tab = t.dataset.k; render(); break;
+    case 'tab': S.tab = t.dataset.k; S.tabAt = Date.now(); render(); break;
     case 'more': S.all = !S.all; render(); break;
-    case 'people': S.modal = { t: 'people', name: '', color: COLORS[(S.cfg.staff || []).length % COLORS.length] }; render(); break;
-    case 'pcol': S.modal.name = ($('#f_pn') || {}).value || ''; S.modal.color = t.dataset.c; render(); break;
-    case 'pact': { const id = t.dataset.id; const f = x => x.id === id ? Object.assign({}, x, { active: x.active === false }) : x; S.cfg.staff = S.cfg.staff.map(f); w(saveStaff(st => { const k = st.findIndex(x => x.id === id); if (k >= 0) st[k].active = st[k].active === false; })); render(); break; }
-    case 'padd': {
-      const M = S.modal, name = ($('#f_pn').value || '').trim(), msg = $('#f_msg');
-      if (!name) { msg.textContent = 'Falta el nombre.'; break; }
-      if ((S.cfg.staff || []).some(x => (x.name || '').toLowerCase() === name.toLowerCase())) { msg.textContent = 'Ya hay alguien con ese nombre.'; break; }
-      const n = { id: 's' + Date.now().toString(36), name, color: M.color, active: true };
-      S.cfg.staff = (S.cfg.staff || []).concat([n]); w(saveStaff(st => st.push(n)));
-      S.modal = { t: 'people', name: '', color: COLORS[S.cfg.staff.length % COLORS.length] }; render(); break;
-    }
-    case 'team': S.modal = { t: 'team', m: S.team.m.slice(), n: S.team.n.slice() }; render(); break;
-    case 'tm': { const M = S.modal, l = M[t.dataset.k], i = l.indexOf(t.dataset.id); if (i >= 0) l.splice(i, 1); else l.push(t.dataset.id); render(); break; }
-    case 'tsave': { const M = S.modal; S.team = { m: M.m, n: M.n }; w(setDoc(dRef('config'), { m: M.m, n: M.n })); S.modal = null; render(); break; }
     case 'ok': closeDone(); break;
     case 'undo': undo(); break;
     case 'admin': A.pin = ''; A.bad = false; S.view = 'pin'; render(); break;
@@ -417,18 +490,47 @@ document.addEventListener('click', async e => {
       const k = t.dataset.k; if (k === '⌫') A.pin = A.pin.slice(0, -1); else if (A.pin.length < 4) A.pin += k; A.bad = false; render();
       if (A.pin.length === 4) {
         const h = S.cfg && S.cfg.pinHash; const ok = h && (await sha('shivos:' + A.pin)) === h;
-        if (ok) { A.ok = true; A.last = Date.now(); A.sel = null; A.month = bnow(); S.view = 'admin'; A.pin = ''; render(); loadMonth(); purge(); }
+        if (ok) { A.ok = true; A.last = Date.now(); A.sel = null; A.month = bnow(); A.wk = weekStart(Date.now()); S.view = 'admin'; A.pin = ''; render(); loadMonth(); purge(); }
         else { A.bad = true; A.pin = ''; render(); }
       }
       break;
     }
-    case 'mprev': case 'mnext': { const d = act === 'mprev' ? -1 : 1; let y = A.month.y, m = A.month.m + d; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } A.month = { y, m }; loadMonth(); break; }
+    case 'mode': A.mode = t.dataset.k; loadMonth(); break;
+    case 'mprev': case 'mnext': {
+      const d = act === 'mprev' ? -1 : 1;
+      if (A.mode === 'sem') A.wk += d * 7 * 864e5; else { let y = A.month.y, m = A.month.m + d; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } A.month = { y, m }; }
+      loadMonth(); break;
+    }
+    case 'export': exportCsv(); break;
     case 'sel': A.sel = t.dataset.id; render(); break;
     case 'back': A.sel = null; render(); break;
     case 'fotos': S.modal = { t: 'fotos', x: A.shifts.find(x => x.id === t.dataset.id) }; render(); break;
     case 'edit': S.modal = { t: 'edit', x: Object.assign({}, A.shifts.find(x => x.id === t.dataset.id)), arm: false }; render(); break;
     case 'madd': S.modal = { t: 'edit', isNew: true, x: { sid: t.dataset.sid || (staffList()[0] || {}).id, i: null, o: null }, arm: false }; render(); break;
     case 'mclose': S.modal = null; render(); break;
+    /* personas */
+    case 'people': S.modal = { t: 'people', name: '', color: COLORS[(S.cfg.staff || []).length % COLORS.length] }; render(); break;
+    case 'pcol': S.modal.name = ($('#f_pn') || {}).value || ''; S.modal.color = t.dataset.c; render(); break;
+    case 'pact': { const id = t.dataset.id; S.cfg.staff = S.cfg.staff.map(x => x.id === id ? Object.assign({}, x, { active: x.active === false }) : x); w(saveStaff(st => { const k = st.findIndex(x => x.id === id); if (k >= 0) st[k].active = st[k].active === false; })); render(); break; }
+    case 'padd': {
+      const M = S.modal, name = ($('#f_pn').value || '').trim(), msg = $('#f_msg');
+      if (!name) { msg.textContent = 'Falta el nombre.'; break; }
+      if ((S.cfg.staff || []).some(x => (x.name || '').toLowerCase() === name.toLowerCase())) { msg.textContent = 'Ya hay alguien con ese nombre.'; break; }
+      const n = { id: 's' + Date.now().toString(36), name, color: M.color, active: true };
+      S.cfg.staff = (S.cfg.staff || []).concat([n]); w(saveStaff(st => st.push(n)));
+      S.modal = { t: 'people', name: '', color: COLORS[S.cfg.staff.length % COLORS.length] }; render(); break;
+    }
+    /* turnos y horarios */
+    case 'team': S.modal = { t: 'team', k: shiftList()[0].id, cfg: JSON.parse(JSON.stringify({ shifts: shiftList(), team: S.fc.team || {} })) }; render(); break;
+    case 'tk': S.modal.k = t.dataset.k; render(); break;
+    case 'tm': { const M = S.modal, tm = M.cfg.team[M.k] = M.cfg.team[M.k] || {}, id = t.dataset.id; if (tm[id]) delete tm[id]; else tm[id] = { a: '', b: '' }; render(); break; }
+    case 'sadd': { const M = S.modal; M.cfg.shifts.push({ id: 't' + Date.now().toString(36), name: 'Turno nuevo', from: '12:00' }); render(); break; }
+    case 'sdel': { const M = S.modal; if (M.cfg.shifts.length < 2) break; M.cfg.shifts = M.cfg.shifts.filter(s => s.id !== t.dataset.sh); delete M.cfg.team[t.dataset.sh]; if (M.k === t.dataset.sh) M.k = M.cfg.shifts[0].id; render(); break; }
+    case 'tsave': {
+      const M = S.modal; M.cfg.shifts.forEach(s => { s.name = (s.name || '').trim() || 'Turno'; });
+      S.fc = { shifts: M.cfg.shifts, team: M.cfg.team }; saveFc(S.fc); if (!shiftList().some(s => s.id === S.tab)) S.tab = autoShift();
+      S.modal = null; render(); break;
+    }
     case 'mdel': {
       const M = S.modal; if (!M.arm) { M.arm = true; render(); break; }
       const x = M.x; w(deleteDoc(dRef(x.id))); if (x.pi) w(deleteDoc(dRef('p_' + x.pi))); if (x.po) w(deleteDoc(dRef('p_' + x.po)));
@@ -451,7 +553,14 @@ document.addEventListener('click', async e => {
     }
   }
 });
-document.addEventListener('input', e => { if (e.target && e.target.id === 'f_pn' && S.modal) S.modal.name = e.target.value; });
+/* campos de texto de las ventanas: se guardan al escribir, sin volver a dibujar */
+document.addEventListener('input', e => {
+  const el = e.target, M = S.modal; if (!el || !M) return;
+  if (el.id === 'f_pn') { M.name = el.value; return; }
+  const f = el.dataset && el.dataset.f; if (!f || M.t !== 'team') return;
+  if (f === 'sname' || f === 'sfrom') { const s = M.cfg.shifts.find(x => x.id === el.dataset.sh); if (s) { if (f === 'sname') s.name = el.value; else s.from = el.value || s.from; } return; }
+  const m = (M.cfg.team[M.k] || {})[el.dataset.id]; if (m) m[f] = el.value;
+});
 document.addEventListener('contextmenu', e => e.preventDefault());
 </script>
 </body></html>
