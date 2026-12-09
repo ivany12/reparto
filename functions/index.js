@@ -122,7 +122,8 @@ exports.despertar = onCall({ region: REGION }, async req => {
    sí, y le manda la posición a esta función. Acá se hace lo mismo que hace repartidor.html al publicar: se actualiza la posición del repartidor
    y el seguimiento (moto, cuántos faltan, minutos) de cada pedido que lleva en camino.
    Identificación: el «ID del dispositivo» de Traccar es  <nombre del repartidor>-<clave>  (la clave es la misma de «Fudo en la caja»; el panel lo muestra en Ajustes).
-   Privacidad: si el repartidor no tiene pedidos en camino (ni está volviendo al local) la posición se descarta, no se guarda nada. */
+   Privacidad: si el repartidor no tiene pedidos en camino (ni está volviendo al local) la posición se descarta; solo se guarda la hora (latido/{k}),
+   para saber que Traccar está prendido antes de salir. */
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
 const distM = (a, b) => {
   const R = 6371000, rad = Math.PI / 180, dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
@@ -163,6 +164,8 @@ exports.ubicacion = onRequest({ region: REGION, maxInstances: 5, timeoutSeconds:
     const hit = Object.entries(cacheGps.riders).find(([, n]) => norm(n) === nombre);
     if (!cacheGps.clave || clave !== cacheGps.clave || !hit) return res.status(403).send('ID no válido');
     const [k, name] = hit, email = k.replace(/,/g, '.');
+    // Latido: solo la hora (sin ubicación), siempre. La app del repartidor no lo deja salir si Traccar no mandó nada en los últimos 2 min.
+    await col('latido').doc(k).set({ name, t: now });
     const [snap, pz] = await Promise.all([col('pedidos').where('estado', '==', 'camino').where('repartidorEmail', '==', email).get(), col('pos').doc(k).get()]);
     const prev = pz.exists ? pz.data() : {};
     const stops = snap.docs.map(d => d.data()).sort((a, c) => (a.orden || 0) - (c.orden || 0) || (a.salio || a.creado || 0) - (c.salio || c.creado || 0));

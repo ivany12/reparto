@@ -115,6 +115,12 @@ service cloud.firestore {
         allow read, write: if isStaff(l);
       }
 
+      // Traccar (iPhone): hora de la última señal de cada repartidor, sin ubicación. La escribe solo la función «ubicacion».
+      match /latido/{k} {
+        allow read: if isStaff(l) || (isRider(l) && k == rkey());
+        allow write: if false;
+      }
+
       // Posición en vivo de cada repartidor.
       match /pos/{k} {
         allow read: if isStaff(l);
