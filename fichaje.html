@@ -195,7 +195,7 @@ async function syncClock() {
     const t0 = Date.now(), m0 = performance.now(); const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 5000);
     const r = await fetch('fichaje.webmanifest?_=' + t0, { method: 'HEAD', cache: 'no-store', signal: ac.signal }); clearTimeout(to);
     const t1 = Date.now(), rtt = performance.now() - m0, d = r.headers.get('date'); if (!d || !r.ok || rtt > 4000) return;
-    const srv = Date.parse(d) + (+r.headers.get('age') || 0) * 1000 + 500; /* la cabecera trae segundos: +0,5 s de promedio */
+    const srv = Date.parse(d) + 500; /* la cabecera trae segundos: +0,5 s de promedio */
     const off = srv - (t0 + t1) / 2; CLK.off = Math.abs(off) < 5000 ? 0 : Math.round(off); CLK.ok = true; CLK.mono = performance.now();
     if (S && S.view === 'home' && !S.busy) render();
   } catch (e) { }
