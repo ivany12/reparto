@@ -488,7 +488,6 @@ function mFinish(m){
   const r=S.runs[m.id]||{},t=cfgTask(m.id)||{},unit=t.unit;
   return `<div class="sheet"><h2>${esc(r.name||'')}</h2>
   ${unit?`<div><div class="lbl" style="margin-bottom:8px">¿CUÁNTO SALIÓ? (${esc((UNITS[unit]||unit).toUpperCase())})</div><div class="row" style="align-items:center"><button class="btn ghost" style="flex:none;width:72px;font-size:34px" data-act="qstep" data-d="-1">−</button><input id="qty" inputmode="decimal" placeholder="0" value="${esc(m.qty)}" style="text-align:center;font-size:30px;font-weight:700"><button class="btn ghost" style="flex:none;width:72px;font-size:34px" data-act="qstep" data-d="1">+</button></div></div>`:''}
-  ${t.photo==='out'?photoBlock(m,true):''}
   <div><div class="lbl" style="margin-bottom:8px">¿CUÁNTO CREÉS QUE TARDASTE?</div>
   <div class="bignum"><button data-act="pstep" data-d="-5">−</button><div><b>${m.perceived==null?'–':m.perceived}</b><small>minutos</small></div><button data-act="pstep" data-d="5">+</button></div>
   <div class="chipsb" style="margin-top:10px">${PERC.map(c=>`<button class="chipb ${m.perceived===c?'on':''}" data-act="pset" data-v="${c}">${c}</button>`).join('')}</div></div>
@@ -611,7 +610,6 @@ function startRun(id,qIn){
 function nextAfter(id){const a=dayItems().filter(i=>stOf(i)==='pendiente'&&i.id!==id&&!i.extra);return a[0]?a[0].id:null}
 function computeFlags(r,t,qty,photo){
   const f=[];
-  if(t.photo==='out'&&!photo)f.push('sin_foto');
   if(r.qIn>0&&qty>0&&t.yMax){const ratio=qty*(t.outKg||1)/r.qIn;if(ratio<(t.yMin||0))f.push('rend_bajo');if(ratio>t.yMax)f.push('rend_alto')}
   if(t.max&&qty>t.max)f.push('cant_alta');
   let prev=r.startedAt;for(const x of (r.stepAt||[])){if(x-prev<6000){f.push('pasos_rapidos');break}prev=x}
@@ -628,7 +626,7 @@ function doFinish(p){
 }
 function saveRec(m){
   const it=m.item,qty=parseFloat(String(m.qty).replace(',','.'));
-  const flags=[];if(it.max&&qty>it.max)flags.push('cant_alta');if(S.as&&!m.photo)flags.push('sin_foto');if(S.clk!=='srv')flags.push('reloj_local');
+  const flags=[];if(it.max&&qty>it.max)flags.push('cant_alta');if(S.clk!=='srv')flags.push('reloj_local');
   const id='r'+T().toString(36)+Math.random().toString(36).slice(2,5);
   put('recs',id,Object.assign({id,empId:S.me.id,empName:S.me.name,item:it.id,itemName:it.name,unit:it.unit,qty,prov:m.prov||'',photo:m.photo||'',at:T(),flags,rev:''},stamp()));
   logEv('recep',{item:it.id,q:qty});
@@ -692,7 +690,6 @@ document.addEventListener('click',async ev=>{
     case 'finok':{
       const t=cfgTask(m.id)||{};const q=parseFloat(String(m.qty).replace(',','.'));
       if(t.unit&&!(q>0)){toast('Poné cuánto salió');break}
-      if(t.photo==='out'&&S.as&&!m.photo){toast('Falta la foto del resultado');break}
       const pl={id:m.id,openedAt:m.openedAt,perceived:m.perceived,qty:q,tags:m.tags,photo:m.photo};
       openModal({type:'epin',empId:S.me.id,pin:'',then:'finish',payload:pl});break}
     case 'skip':openModal({type:'skip',id:d.id});break;
@@ -702,12 +699,11 @@ document.addEventListener('click',async ev=>{
     case 'rec':openModal({type:'rec',step:'item',item:null,qty:'',prov:'',photo:'',thumb:'',photoBusy:false,photoErr:'',ctx:null});break;
     case 'recfrom':{const r=S.runs[d.id];if(r&&r.status==='en_curso')doPause(d.id,'Recepción de mercadería');openModal({type:'rec',step:'item',item:null,qty:'',prov:'',photo:'',thumb:'',photoBusy:false,photoErr:'',ctx:d.id});break}
     case 'recitem':{m.item=(S.cfg.items||[]).find(x=>x.id===d.id);m.step='qty';m.focus=true;renderModal();break}
-    case 'recprov':m.prov=d.v;m.step='foto';if(!S.as)m.step='ok';renderModal();break;
+    case 'recprov':m.prov=d.v;m.step='ok';renderModal();break;
     case 'recnext':{
-      if(m.step==='qty'){const q=parseFloat(String(m.qty).replace(',','.'));if(!(q>0)){toast('Poné cuánto recibiste');break}m.step=(S.cfg.proveedores||[]).length?'prov':'foto'}
-      else if(m.step==='foto')m.step='ok';
+      if(m.step==='qty'){const q=parseFloat(String(m.qty).replace(',','.'));if(!(q>0)){toast('Poné cuánto recibiste');break}m.step=(S.cfg.proveedores||[]).length?'prov':'ok'}
       renderModal();break}
-    case 'recback':{m.step={qty:'item',prov:'qty',foto:'prov',ok:S.as?'foto':'prov'}[m.step]||'item';renderModal();break}
+    case 'recback':{m.step={qty:'item',prov:'qty',ok:(S.cfg.proveedores||[]).length?'prov':'qty'}[m.step]||'item';renderModal();break}
     case 'recsave':{saveRec(m);closeModal();break}
     case 'ph':openModal({type:'photo',id:d.id});break;
     case 'mclose':closeModal();break;
@@ -981,7 +977,7 @@ function mTedit(m){
   <label>Estimado (minutos)<input id="f_est" inputmode="numeric" value="${esc(t.est||'')}"></label>
   <label>Lo que sale se mide en…<select id="f_unit"><option value="">Nada</option>${Object.entries(UNITS).map(([k,v])=>`<option value="${k}" ${k===t.unit?'selected':''}>${v}</option>`).join('')}</select></label>
   <label>Orden<input id="f_order" inputmode="numeric" value="${esc(t.order||'')}"></label>
-  <label>Foto del resultado<select id="f_photo"><option value="" ${t.photo?'':'selected'}>No</option><option value="out" ${t.photo==='out'?'selected':''}>Sí, obligatoria</option></select></label>
+
   <label style="grid-column:1/-1">Pasos (uno por línea, se tildan en orden)<textarea id="f_steps" rows="5">${esc((t.steps||[]).join('\n'))}</textarea></label>
   <label style="grid-column:1/-1">Pregunta de cantidad al arrancar (vacío = no pregunta)<input id="f_inl" value="${esc(t.inLabel||'')}" placeholder="Ej: ¿Cuántos kg de tomate vas a cortar?"></label>
   <label>La cantidad de entrada está en…<select id="f_inu"><option value="">Igual que la salida</option>${Object.entries(UNITS).map(([k,v])=>`<option value="${k}" ${k===t.inUnit?'selected':''}>${v}</option>`).join('')}</select></label>
@@ -1003,7 +999,7 @@ function mIedit(m){
 const pnum=v=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?0:x};
 function readTedit(){
   const t=S.modal.t;t.name=$('#f_name').value.trim();t.turno=$('#f_turno').value;t.station=$('#f_station').value.trim();t.est=parseInt($('#f_est').value)||0;t.unit=$('#f_unit').value;t.order=parseInt($('#f_order').value)||0;
-  t.photo=$('#f_photo').value;t.steps=$('#f_steps').value.split('\n').map(x=>x.trim()).filter(Boolean);t.inLabel=$('#f_inl').value.trim();t.inUnit=$('#f_inu').value;
+  t.photo='';t.steps=$('#f_steps').value.split('\n').map(x=>x.trim()).filter(Boolean);t.inLabel=$('#f_inl').value.trim();t.inUnit=$('#f_inu').value;
   t.yMin=pnum($('#f_ymin').value)/100;t.yMax=pnum($('#f_ymax').value)/100;t.outKg=pnum($('#f_outkg').value);t.max=pnum($('#f_max').value);
 }
 function adminAct(a,d,b){
