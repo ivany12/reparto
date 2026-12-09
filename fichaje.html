@@ -30,7 +30,7 @@ h1,h2,h3,p{margin:0}
 .sync{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut);padding:0 8px}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block}
 .sync.ok i{background:var(--ok)}.sync.warn i{background:#E0A100}.sync.bad i{background:var(--bad)}
-.navb{height:40px;padding:0 16px;border-radius:10px;background:#fff;border:1px solid var(--line2);font-size:14px;font-weight:600;letter-spacing:.02em}
+.navb{height:40px;padding:0 13px;border-radius:10px;background:#fff;border:1px solid var(--line2);font-size:14px;font-weight:600;letter-spacing:.02em}
 .navb:active{background:var(--soft)}
 .navb.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .tape{height:1px;background:var(--line);margin:0 0 6px}
@@ -68,6 +68,7 @@ h1,h2,h3,p{margin:0}
 #done img{width:min(60vw,40vh*1.3333,420px);aspect-ratio:4/3;object-fit:cover;border-radius:18px;border:1px solid var(--line)}
 #done .nm{font-size:26px;font-weight:600;text-align:center}
 #done .sub{font-size:19px;color:var(--mut);text-align:center}
+#done .rest{font-size:17px;color:var(--ink);text-align:center;background:var(--warnbg);border:1px solid #EBD38A;border-radius:12px;padding:8px 16px;max-width:min(520px,90vw)}
 #done .bar{width:min(360px,70vw);height:4px;border-radius:2px;background:var(--soft);overflow:hidden}
 #done .bar i{display:block;height:100%;background:var(--ink);width:100%;transition:width 9s linear}
 #done .bar i.run{width:0}
@@ -97,7 +98,7 @@ h1,h2,h3,p{margin:0}
 .bar2 .m{font-size:22px;font-weight:700;min-width:200px;text-align:center}
 .bar2 .sp{flex:1}
 .tbl{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.tr{display:grid;grid-template-columns:minmax(0,2fr) 70px 120px 90px 150px;gap:10px;align-items:center;padding:13px 18px;border-top:1px solid var(--line);font-size:17px}
+.tr{display:grid;grid-template-columns:minmax(0,2fr) 64px 116px 84px 140px 84px;gap:10px;align-items:center;padding:13px 18px;border-top:1px solid var(--line);font-size:17px}
 .tr:first-child{border-top:0}
 .tr.h{font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.08em;background:#FAFAF8}
 .tr.b{cursor:pointer}.tr.b:active{background:var(--soft)}
@@ -107,7 +108,7 @@ h1,h2,h3,p{margin:0}
 .tr .num{text-align:right;font-variant-numeric:tabular-nums}
 .chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--mut);white-space:nowrap}
 .chip.bad{background:var(--badbg);color:var(--bad)}.chip.y{background:var(--warnbg);color:var(--warn)}.chip.ok{background:var(--okbg);color:var(--ok)}
-.sr{display:grid;grid-template-columns:110px 100px 120px 120px 90px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 18px;border-top:1px solid var(--line);font-size:17px;font-variant-numeric:tabular-nums}
+.sr{display:grid;grid-template-columns:110px 124px 116px 116px 84px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 18px;border-top:1px solid var(--line);font-size:17px;font-variant-numeric:tabular-nums}
 .sr.h{font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.08em;background:#FAFAF8;border-top:0}
 .sr .c{display:flex;gap:6px;flex-wrap:wrap}
 .sr small{display:block;font-size:12px;font-weight:600;line-height:1.2;margin-top:1px}
@@ -131,10 +132,13 @@ h1,h2,h3,p{margin:0}
 .pr .av{width:36px;height:36px;font-size:16px}
 .pr b{flex:1;font-size:17px;font-weight:600;min-width:0}
 .pr.off{opacity:.55}
+.eqm{display:flex;flex-direction:column;gap:6px;padding-bottom:8px;border-bottom:1px solid var(--line)}.eqm:last-child{border-bottom:0}
+.dys{display:flex;gap:5px;align-items:center;flex-wrap:wrap;font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.06em;padding-left:2px}.dys span{margin-right:6px}
+.dy{width:36px;height:30px;border-radius:8px;border:1px solid var(--line2);font-size:13px;font-weight:600;color:var(--mut);background:#fff}.dy.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .sw{display:flex;gap:8px;flex-wrap:wrap}
 .sw button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line2)}
 .sw button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
-@media(max-width:860px){.tr{grid-template-columns:minmax(0,1.6fr) 52px 90px 0 0}.tr>:nth-child(4),.tr>:nth-child(5){display:none}.sr{grid-template-columns:80px 80px 80px 80px 1fr}.sr>:nth-child(6){grid-column:1/-1}.sr>:last-child{grid-column:1/-1}.clk b{font-size:34px}.top{grid-template-columns:1fr}.clk,.right{justify-self:start;text-align:left}}
+@media(max-width:860px){.tr{grid-template-columns:minmax(0,1.6fr) 52px 90px 0 0 64px}.tr>:nth-child(4),.tr>:nth-child(5){display:none}.sr{grid-template-columns:80px 80px 80px 80px 1fr}.sr>:nth-child(6){grid-column:1/-1}.sr>:last-child{grid-column:1/-1}.clk b{font-size:34px}.top{grid-template-columns:1fr}.clk,.right{justify-self:start;text-align:left}}
 </style></head>
 <body>
 <div id="app"></div>
@@ -181,15 +185,35 @@ const COLORS = ['#F1BB00', '#FF8A3D', '#4ADE80', '#4FC3F7', '#B388FF', '#FF6F91'
 const hm = s => { const p = String(s || '').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); };
 const MAXOPEN = 18 * 3600e3; /* un turno abierto de más de 18 h se da por olvidado */
 const KEEP = 14 * 24 * 3600e3; /* las selfies se guardan 14 días */
-const nowMin = () => { const d = new Date(Date.now() - 3 * 3600e3); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
-const bnow = () => { const d = new Date(Date.now() - 3 * 3600e3); return { y: d.getUTCFullYear(), m: d.getUTCMonth() }; };
+/* HORA CONFIABLE: la hora de la tablet se compara con la del servidor (cabecera Date de nuestro propio sitio) y se corrige sola.
+   off = hora del servidor − hora de la tablet. Si alguien cambia el reloj de la tablet, la app sigue usando la hora real. */
+const CLK = { off: 0, ok: false, mono: -1e9 };
+const NOW = () => Date.now() + CLK.off;
+const clkFresh = () => CLK.ok && performance.now() - CLK.mono < 20 * 60e3;
+async function syncClock() {
+  try {
+    const t0 = Date.now(), m0 = performance.now(); const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 5000);
+    const r = await fetch('fichaje.webmanifest?_=' + t0, { method: 'HEAD', cache: 'no-store', signal: ac.signal }); clearTimeout(to);
+    const t1 = Date.now(), rtt = performance.now() - m0, d = r.headers.get('date'); if (!d || !r.ok || rtt > 4000) return;
+    const srv = Date.parse(d) + (+r.headers.get('age') || 0) * 1000 + 500; /* la cabecera trae segundos: +0,5 s de promedio */
+    const off = srv - (t0 + t1) / 2; CLK.off = Math.abs(off) < 5000 ? 0 : Math.round(off); CLK.ok = true; CLK.mono = performance.now();
+    if (S && S.view === 'home' && !S.busy) render();
+  } catch (e) { }
+}
+const clkNote = () => !clkFresh() ? 'n' : Math.abs(CLK.off) >= 60000 ? 'd:' + Math.round(CLK.off / 60000) : '';
+const clkTxt = n => !n ? '' : n === 'n' ? 'Hora sin verificar' : (+n.slice(2) > 0 ? 'Tablet atrasada ' : 'Tablet adelantada ') + Math.abs(+n.slice(2)) + ' min (hora corregida)';
+const nowMin = () => { const d = new Date(NOW() - 3 * 3600e3); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
+const bnow = () => { const d = new Date(NOW() - 3 * 3600e3); return { y: d.getUTCFullYear(), m: d.getUTCMonth() }; };
 const weekStart = ms => { const d = new Date(ms - 3 * 3600e3); const dow = (d.getUTCDay() + 6) % 7; return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - dow, 3); };
 async function saveStaff(mut) { const sn = await getDoc(cfgRef()); const staff = ((sn.data() || {}).staff || []).map(x => Object.assign({}, x)); mut(staff); await updateDoc(cfgRef(), { staff }); }
 
 /* turnos por defecto (se editan en ADMIN → HORARIOS) */
 const DEF_SHIFTS = [{ id: 'prod', name: 'Producción', from: '08:00' }, { id: 'manana', name: 'Mañana', from: '11:00' }, { id: 'noche', name: 'Noche', from: '18:00' }];
-const S = { cfg: null, fc: { shifts: DEF_SHIFTS, team: {} }, tab: null, tabAt: 0, all: false, open: {}, view: 'home', err: '', pend: false, online: navigator.onLine, cam: 'idle', busy: false,
-  adm: { pin: '', bad: false, ok: false, mode: 'mes', month: bnow(), wk: weekStart(Date.now()), shifts: [], sel: null, loading: false }, modal: null };
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } };
+const KIOSK = () => lsGet('fcKiosk') === '1';
+const S = { cfg: null, fc: { shifts: DEF_SHIFTS, team: {}, just: {} }, tab: null, tabAt: 0, all: false, open: {}, view: 'home', err: '', pend: false, online: navigator.onLine, cam: 'idle', busy: false,
+  adm: { pin: '', bad: false, ok: false, mode: 'mes', month: bnow(), wk: weekStart(NOW()), shifts: [], sel: null, loading: false, fails: 0, lock: +(lsGet('fcLock') || 0), unlock: false }, modal: null };
 const w = p => { Promise.resolve(p).catch(e => { S.err = e && e.code === 'permission-denied' ? 'perm' : 'wr'; render(); }); };
 const staffList = () => (S.cfg && S.cfg.staff || []).filter(s => s.active !== false);
 const shiftList = () => S.fc.shifts && S.fc.shifts.length ? S.fc.shifts : DEF_SHIFTS;
@@ -242,19 +266,22 @@ function boot() {
   /* turnos y horarios */
   onSnapshot(dRef('config'), snap => {
     const d = snap.exists() ? snap.data() : {};
-    S.fc = { shifts: d.shifts && d.shifts.length ? d.shifts : DEF_SHIFTS, team: d.team || {} };
+    S.fc = { shifts: d.shifts && d.shifts.length ? d.shifts : DEF_SHIFTS, team: d.team || {}, just: d.just || {} };
     if (!shiftList().some(s => s.id === S.tab)) S.tab = autoShift();
     render();
   }, () => { });
   addEventListener('online', () => { S.online = true; render(); }); addEventListener('offline', () => { S.online = false; render(); });
   setTimeout(purge, 8000); setInterval(purge, 6 * 3600e3);
+  syncClock(); setInterval(syncClock, 120000);
   camStart(); wake();
   setInterval(tick, 1000); render();
 }
 async function wake() { try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) { } }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { wake(); camStart(); } });
 function tick() {
-  const c = $('#clk'); if (c) { c.textContent = fT(Date.now()); const d = $('#cld'); if (d) d.textContent = fDL(Date.now()); }
+  const c = $('#clk'); if (c) { c.textContent = fT(NOW()); const d = $('#cld'); if (d) d.textContent = fDL(NOW()); }
+  if (S.view === 'home' && !S.modal && !S.busy && !S.dn) { const sg = pendNames().join(','); if (sg !== S.pg) render(); }
+  const A = S.adm; if (S.view === 'pin' && A.lock) { if (Date.now() >= A.lock) { A.lock = 0; lsSet('fcLock', null); } render(); }
   /* el turno cambia solo, salvo que alguien lo haya elegido a mano hace menos de 2 minutos */
   if (S.view === 'home' && !S.modal && !S.busy && Date.now() - S.tabAt > 120000) { const t = autoShift(); if (t && t !== S.tab) { S.tab = t; render(); } }
   if (S.view === 'admin' && S.adm.ok && Date.now() - S.adm.last > 300000) { S.view = 'home'; S.adm.ok = false; S.modal = null; render(); }
@@ -307,35 +334,36 @@ async function selfie(st) {
 async function fichar(id) {
   if (S.busy) return; const st = staffList().find(s => s.id === id); if (!st) return;
   S.busy = true;
-  const img = await selfie(st); const now = Date.now();
+  const sp = syncClock(); const img = await selfie(st); await Promise.race([sp, sleep(1500)]); const now = NOW(), ck = clkNote();
   const pid = img ? newId() : null;
   if (img) w(setDoc(dRef('p_' + pid), { img, t: now, sid: st.id }));
   const o = S.open[st.id]; let d;
   if (o && now - o.i < MAXOPEN) {
-    w(updateDoc(dRef(o.id), { o: now, po: pid }));
+    w(updateDoc(dRef(o.id), { o: now, po: pid, ko: ck }));
     delete S.open[st.id];
     d = { kind: 'out', st, t: now, dur: now - o.i, img, undo: { type: 'out', id: o.id, pid } };
   } else {
     if (o) w(updateDoc(dRef(o.id), { o: o.i, x: true })); /* turno anterior sin egreso: se cierra marcado */
     const sid = 's_' + newId(), mem = ((S.fc.team || {})[S.tab] || {})[st.id] || null;
-    const doc1 = { sid: st.id, name: st.name, i: now, o: null, pi: pid, po: null, np: !img, sh: S.tab || null, shn: shiftName(S.tab) || null, pa: mem && mem.a ? mem.a : null, pb: mem && mem.b ? mem.b : null };
+    const doc1 = { sid: st.id, name: st.name, i: now, o: null, pi: pid, po: null, np: !img, sh: S.tab || null, shn: shiftName(S.tab) || null, pa: mem && mem.a ? mem.a : null, pb: mem && mem.b ? mem.b : null, ki: ck };
     w(setDoc(dRef(sid), doc1));
     S.open[st.id] = Object.assign({ id: sid }, doc1);
     d = { kind: 'in', st, t: now, img, undo: { type: 'in', id: sid, pid, forgot: o && o.id, fi: o && o.i } };
   }
   S.busy = false; showDone(d); render();
 }
+const restHtml = () => { const r = Object.values(S.open).map(o => o.name).filter(Boolean); return r.length ? `<div class="rest">Todavía adentro: <b>${esc(r.join(', '))}</b></div>` : '<div class="sub">No queda nadie adentro</div>'; };
 let doneT = null;
 function showDone(d) {
   const el = $('#done'); el.className = 'fs on ' + d.kind; S.dn = d;
-  el.innerHTML = `<div class="ic">${d.kind === 'in' ? '✓' : '→'}</div><div class="k">${d.kind === 'in' ? 'Ingreso registrado' : 'Egreso registrado'}</div>${d.img ? `<img alt="" src="${d.img}">` : '<div class="sub">Sin foto</div>'}<div class="nm">${esc(d.st.name)}</div><div class="sub">${fT(d.t)} hs${d.kind === 'out' ? ' · trabajaste ' + fDur(d.dur) : ''}</div><div class="bar"><i id="dbar"></i></div><div class="row"><button class="btn ghost" data-act="undo">Deshacer</button><button class="btn" data-act="ok">Listo</button></div>`;
+  el.innerHTML = `<div class="ic">${d.kind === 'in' ? '✓' : '→'}</div><div class="k">${d.kind === 'in' ? 'Ingreso registrado' : 'Egreso registrado'}</div>${d.img ? `<img alt="" src="${d.img}">` : '<div class="sub">Sin foto</div>'}<div class="nm">${esc(d.st.name)}</div><div class="sub">${fT(d.t)} hs${d.kind === 'out' ? ' · trabajaste ' + fDur(d.dur) : ''}</div>${d.kind === 'out' ? restHtml() : ''}<div class="bar"><i id="dbar"></i></div><div class="row"><button class="btn ghost" data-act="undo">Deshacer</button><button class="btn" data-act="ok">Listo</button></div>`;
   requestAnimationFrame(() => requestAnimationFrame(() => { const b = $('#dbar'); if (b) b.classList.add('run'); }));
   clearTimeout(doneT); doneT = setTimeout(closeDone, 9000);
 }
 function closeDone() { clearTimeout(doneT); $('#done').className = 'fs'; S.dn = null; }
 function undo() {
   const d = S.dn; if (!d) return; const u = d.undo; closeDone();
-  if (u.type === 'out') { w(updateDoc(dRef(u.id), { o: null, po: null })); if (u.pid) w(deleteDoc(dRef('p_' + u.pid))); }
+  if (u.type === 'out') { w(updateDoc(dRef(u.id), { o: null, po: null, ko: null })); if (u.pid) w(deleteDoc(dRef('p_' + u.pid))); }
   else { w(deleteDoc(dRef(u.id))); if (u.pid) w(deleteDoc(dRef('p_' + u.pid))); if (u.forgot) { w(updateDoc(dRef(u.forgot), { o: null, x: false })); } delete S.open[d.st.id]; if (u.forgot) S.open[d.st.id] = { id: u.forgot, sid: d.st.id, name: d.st.name, i: u.fi, o: null }; }
   render();
 }
@@ -358,20 +386,28 @@ function card(s) {
   const o = S.open[s.id];
   return `<button class="p ${o ? 'in' : ''}" data-act="tap" data-id="${esc(s.id)}"><span class="av" style="background:${esc(s.color || '#E5E5E0')}">${esc(initial(s.name))}</span><b>${esc(s.name)}</b>${o ? `<span class="st">Adentro desde ${fT(o.i)}</span>` : ''}<span class="go">${o ? 'Tocá para salir' : 'Tocá para entrar'}</span></button>`;
 }
+/* quién sigue adentro y ya debería haber salido (pasó 45 min de su salida prevista, o lleva más de 12 h) */
+function pendNames() {
+  const n = NOW();
+  return Object.values(S.open).filter(o => { const p = plan(o); return (p && n > p.b + 45 * 60000) || n - o.i > 12 * 3600e3; }).map(o => o.name).filter(Boolean);
+}
 function viewHome() {
   const ps = staffList(), team = (S.fc.team || {})[S.tab] || {}, ids = Object.keys(team);
   const cfgd = Object.values(S.fc.team || {}).some(t => Object.keys(t || {}).length);
   const main = cfgd ? ps.filter(s => ids.includes(s.id) || S.open[s.id]) : ps;
   const rest = cfgd ? ps.filter(s => !main.includes(s)) : [];
-  const inside = Object.keys(S.open).length;
-  const banner = S.err ? `<div class="banner">${S.err === 'perm' ? 'Faltan publicar las reglas de la base. Avisale a Ivan.' : 'No se pudo guardar el último fichaje. Revisá la conexión y avisale a Ivan.'}</div>` : S.cam === 'err' ? `<div class="banner">La cámara no está disponible: los fichajes se guardan sin foto. Permití la cámara para este sitio.</div>` : '';
+  const inside = Object.keys(S.open).length; const pn = pendNames(); S.pg = pn.join(',');
+  const clkB = CLK.ok && Math.abs(CLK.off) >= 120000 ? `<div class="banner">La hora de esta tablet está ${CLK.off > 0 ? 'atrasada' : 'adelantada'} ${Math.round(Math.abs(CLK.off) / 60000)} min. Se usa la hora real del servidor.</div>` : '';
+  const pendB = pn.length ? `<div class="banner"><b>Falta fichar la salida de: ${esc(pn.join(', '))}.</b> Si ya se fue, avisale a Ivan para corregirlo.</div>` : '';
+  const banner = clkB + pendB + (S.err ? `<div class="banner">${S.err === 'perm' ? 'Faltan publicar las reglas de la base. Avisale a Ivan.' : 'No se pudo guardar el último fichaje. Revisá la conexión y avisale a Ivan.'}</div>` : S.cam === 'err' ? `<div class="banner">La cámara no está disponible: los fichajes se guardan sin foto. Permití la cámara para este sitio.</div>` : '');
   const tabs = `<div class="tabs"><div class="seg">${shiftList().map(t => `<button class="${S.tab === t.id ? 'on' : ''}" data-act="tab" data-k="${esc(t.id)}">${esc(t.name)}</button>`).join('')}</div>${inside ? `<span class="cnt">Adentro ahora: ${inside}</span>` : ''}</div>${cfgd ? '' : '<div class="banner">Todavía no se armaron los turnos. Se configuran en Admin → Horarios.</div>'}`;
-  return `<div class="top"><div class="brand"><b>SHIVO'S</b><small>Fichaje</small></div><div class="clk"><b id="clk">${fT(Date.now())}</b><small id="cld">${esc(fDL(Date.now()))}</small></div><div class="right">${syncHtml()}<button class="navb" data-act="admin">Admin</button></div></div><div class="tape"></div>${banner}${tabs}<div class="grid" style="margin-top:14px;padding-bottom:0">${main.map(card).join('')}</div>${rest.length ? `<button class="btn ghost sm more" data-act="more">${S.all ? 'Ocultar otras personas' : '+ Otras personas'}</button>` : ''}${S.all && rest.length ? `<div class="sech">Otras personas</div><div class="grid">${rest.map(card).join('')}</div>` : '<div style="height:30px"></div>'}`;
+  return `<div class="top"><div class="brand" data-act="brand"><b>SHIVO'S</b><small>Fichaje</small></div><div class="clk"><b id="clk">${fT(NOW())}</b><small id="cld">${esc(fDL(NOW()))}</small></div><div class="right">${syncHtml()}${KIOSK() ? '' : '<button class="navb" data-act="admin">Admin</button>'}</div></div><div class="tape"></div>${banner}${tabs}<div class="grid" style="margin-top:14px;padding-bottom:0">${main.map(card).join('')}</div>${rest.length ? `<button class="btn ghost sm more" data-act="more">${S.all ? 'Ocultar otras personas' : '+ Otras personas'}</button>` : ''}${S.all && rest.length ? `<div class="sech">Otras personas</div><div class="grid">${rest.map(card).join('')}</div>` : '<div style="height:30px"></div>'}`;
 }
 const dotsHtml = (p, bad) => `<div class="dots ${bad ? 'bad' : ''}">${[0, 1, 2, 3].map(i => `<i class="${i < p.length ? 'f' : ''}"></i>`).join('')}</div>`;
 const padHtml = () => `<div class="pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map(k => k === '' ? '<span></span>' : `<button data-act="pad" data-k="${k}">${k}</button>`).join('')}</div>`;
 function viewPin() {
-  return `<div class="modal"><div class="sheet" style="width:min(380px,100%)"><h2 style="text-align:center">PIN de Ivan</h2><p class="q">Para entrar al modo admin</p>${dotsHtml(S.adm.pin, S.adm.bad)}${padHtml()}<button class="btn ghost" data-act="home">Cancelar</button></div></div>`;
+  const lk = S.adm.lock > Date.now() ? Math.ceil((S.adm.lock - Date.now()) / 1000) : 0;
+  return `<div class="modal"><div class="sheet" style="width:min(380px,100%)"><h2 style="text-align:center">${S.adm.unlock ? 'Salir del modo kiosco' : 'PIN de Ivan'}</h2><p class="q" style="${lk ? 'color:var(--bad)' : ''}">${lk ? 'Demasiados intentos. Probá de nuevo en ' + lk + ' s' : S.adm.unlock ? 'Esta tablet vuelve a mostrar el botón Admin' : 'Para entrar al modo admin'}</p>${dotsHtml(S.adm.pin, S.adm.bad)}${padHtml()}<button class="btn ghost" data-act="home">Cancelar</button></div></div>`;
 }
 function range() {
   const A = S.adm; if (A.mode === 'sem') return [A.wk, A.wk + 7 * 864e5];
@@ -385,6 +421,21 @@ function peopleOf(by) {
   Object.keys(by).forEach(id => { if (!seen.has(id)) people.push({ id, name: by[id][0].name || id, color: '#E5E5E0' }); });
   return people;
 }
+/* FALTAS: días en que la persona tenía que venir (días marcados en Horarios) y no fichó. Se evalúan hasta ayer. Se pueden justificar. */
+const WD = ['D', 'L', 'M', 'X', 'J', 'V', 'S']; const WD_ORDER = [1, 2, 3, 4, 5, 6, 0];
+function absences(by) {
+  const A = S.adm, out = {}; if (A.loading) return out;
+  const [a, b] = range(), y = dayKey(NOW() - 864e5), last = dayKey(b - 1), to = last < y ? last : y, tm = S.fc.team || {}, just = S.fc.just || {}, act = new Set(staffList().map(p => p.id));
+  for (let t = Date.parse(dayKey(a) + 'T12:00:00Z'); t <= Date.parse(to + 'T12:00:00Z'); t += 864e5) {
+    const day = new Date(t).toISOString().slice(0, 10), wd = new Date(t).getUTCDay(), seen = new Set();
+    Object.keys(tm).forEach(shId => Object.keys(tm[shId] || {}).forEach(pid => {
+      const m = tm[shId][pid]; if (!act.has(pid) || seen.has(pid) || !m.d || !m.d.includes(wd) || !m.f || m.f > day) return;
+      seen.add(pid); if ((by[pid] || []).some(x => dayKey(x.i) === day)) return;
+      const key = pid + '_' + day.replace(/-/g, ''); (out[pid] = out[pid] || []).push({ day, t: Date.parse(day + 'T12:00:00-03:00'), a: m.a, b: m.b, sn: shiftName(shId), key, j: !!just[key] });
+    }));
+  }
+  return out;
+}
 function stats(xs) {
   const r = { n: xs.length, ms: 0, late: 0, lateMin: 0, early: 0, earlyMin: 0, extraMin: 0 };
   xs.forEach(x => { r.ms += shiftHours(x); const a = dIn(x), b = dOut(x); if (a > 0) { r.late++; r.lateMin += a; } if (b != null) { if (b < 0) { r.early++; r.earlyMin += -b; } else r.extraMin += b; } });
@@ -393,21 +444,24 @@ function stats(xs) {
 function viewAdmin() {
   const A = S.adm;
   const by = {}; A.shifts.forEach(x => { (by[x.sid] = by[x.sid] || []).push(x); });
-  const people = peopleOf(by);
-  const head = `<div class="top"><div class="brand"><b>SHIVO'S</b><small>Admin</small></div><div class="clk"><b style="font-size:24px">Horas y fichajes</b></div><div class="right">${syncHtml()}<button class="navb" data-act="people">Personas</button><button class="navb" data-act="chpin">PIN</button><button class="navb" data-act="team">Horarios</button><button class="navb on" data-act="home">Salir</button></div></div><div class="tape" style="margin-bottom:6px"></div>`;
+  const people = peopleOf(by), ab = absences(by);
+  const head = `<div class="top"><div class="brand"><b>SHIVO'S</b><small>Admin</small></div><div class="clk"><b style="font-size:24px">Horas y fichajes</b></div><div class="right">${syncHtml()}<button class="navb" data-act="people">Personas</button><button class="navb" data-act="chpin">PIN</button><button class="navb" data-act="team">Horarios</button><button class="navb" data-act="kiosk">Kiosco</button><button class="navb on" data-act="home">Salir</button></div></div><div class="tape" style="margin-bottom:6px"></div>`;
   const nav = (add) => `<div class="bar2"><div class="seg"><button class="${A.mode === 'sem' ? 'on' : ''}" data-act="mode" data-k="sem" style="height:38px;font-size:15px;padding:0 18px">Semana</button><button class="${A.mode === 'mes' ? 'on' : ''}" data-act="mode" data-k="mes" style="height:38px;font-size:15px;padding:0 18px">Mes</button></div><button class="navb" data-act="mprev">‹</button><div class="m">${esc(periodLabel())}</div><button class="navb" data-act="mnext">›</button><span class="sp"></span><button class="btn ghost sm" data-act="export">Exportar a Excel</button>${add ? '<button class="btn sm" data-act="madd">+ Agregar fichaje</button>' : ''}</div>`;
   if (A.sel) {
     const p = people.find(q => q.id === A.sel) || { id: A.sel, name: A.sel };
-    const xs = (by[A.sel] || []).slice().sort((a, b) => a.i - b.i); const st = stats(xs);
+    const xs = (by[A.sel] || []).slice().sort((a, b) => a.i - b.i); const st = stats(xs), fl = ab[A.sel] || [];
+    const items = xs.map(x => ({ t: x.i, x })).concat(fl.map(f => ({ t: f.t, f }))).sort((p, q2) => p.t - q2.t);
     return `<div class="adm">${head}<div class="bar2"><button class="btn ghost sm" data-act="back">‹ Volver</button><div class="m" style="text-align:left;font-size:24px">${esc(p.name)}</div><span class="sp"></span><button class="btn sm" data-act="madd" data-sid="${esc(p.id)}">+ Agregar fichaje</button></div>${nav(false)}
-<div class="tbl"><div class="sr h"><span>DÍA</span><span>PREVISTO</span><span>ENTRADA</span><span>SALIDA</span><span>HORAS</span><span></span><span></span></div>${xs.length ? xs.map(x => { const open = x.o == null; const pl = plan(x); const a = dIn(x), b = dOut(x); const flags = [x.x ? '<span class="chip bad">Sin egreso</span>' : '', open ? '<span class="chip ok">Adentro</span>' : '', x.np ? '<span class="chip y">Sin foto</span>' : '', x.ed ? '<span class="chip">Editado</span>' : '', x.shn ? `<span class="chip">${esc(x.shn)}</span>` : ''].join(''); const nx = x.o != null && !x.x && dayKey(x.o) !== dayKey(x.i) ? ' <small class="neu" style="display:inline">(+1)</small>' : '';
+<div class="tbl"><div class="sr h"><span>DÍA</span><span>PREVISTO</span><span>ENTRADA</span><span>SALIDA</span><span>HORAS</span><span></span><span></span></div>${items.length ? items.map(it => { if (it.f) { const f = it.f; return `<div class="sr"><span>${esc(fD(f.t))}</span><span>${f.a ? esc(f.a + ' – ' + (f.b || '')) : '<span class="neu">—</span>'}</span><span class="neu">—</span><span class="neu">—</span><span class="neu">—</span><span class="c">${f.j ? '<span class="chip ok">Falta justificada</span>' : '<span class="chip bad">Faltó</span>'}</span><span class="row"><button class="btn ${f.j ? 'ghost' : ''} sm" data-act="just" data-k="${esc(f.key)}">${f.j ? 'Quitar justificación' : 'Justificar'}</button></span></div>`; } const x = it.x; const open = x.o == null; const pl = plan(x); const a = dIn(x), b = dOut(x); const flags = [x.x ? '<span class="chip bad">Sin egreso</span>' : '', open ? '<span class="chip ok">Adentro</span>' : '', x.np ? '<span class="chip y">Sin foto</span>' : '', x.ed ? '<span class="chip">Editado</span>' : '', ...[...new Set([x.ki, x.ko].filter(Boolean))].map(k => `<span class="chip y">${esc(clkTxt(k))}</span>`), x.shn ? `<span class="chip">${esc(x.shn)}</span>` : ''].join(''); const nx = x.o != null && !x.x && dayKey(x.o) !== dayKey(x.i) ? ' <small class="neu" style="display:inline">(+1)</small>' : '';
       return `<div class="sr"><span>${esc(fD(x.i))}</span><span>${pl ? esc(x.pa + ' – ' + (x.pb || '')) : '<span class="neu">—</span>'}</span><span>${fT(x.i)}${inTxt(a)}</span><span>${open || x.x ? '—' : fT(x.o) + nx}${open || x.x ? '' : outTxt(b)}</span><span>${open || x.x ? '—' : esc(fHM(x.o - x.i))}</span><span class="c">${flags}</span><span class="row"><button class="btn ghost sm" data-act="fotos" data-id="${esc(x.id)}">Fotos</button><button class="btn sm" data-act="edit" data-id="${esc(x.id)}">Editar</button></span></div>`; }).join('') : '<div class="empty">Sin fichajes en este período.</div>'}</div>
-<div class="tbl" style="margin-top:12px"><div class="tr tot" style="grid-template-columns:minmax(0,1fr) auto"><span>Total del período · ${esc(fDur(st.ms))} (${fDec(st.ms)} h)</span><span style="font-weight:500;font-size:14px;color:var(--mut)">${st.late ? st.late + ' llegada(s) tarde (' + minTxt(st.lateMin) + ')' : 'Sin llegadas tarde'}${st.early ? ' · ' + st.early + ' salida(s) antes (' + minTxt(st.earlyMin) + ')' : ''}</span></div></div></div>`;
+<div class="tbl" style="margin-top:12px"><div class="tr tot" style="grid-template-columns:minmax(0,1fr) auto"><span>Total del período · ${esc(fDur(st.ms))} (${fDec(st.ms)} h)</span><span style="font-weight:500;font-size:14px;color:var(--mut)">${st.late ? st.late + ' llegada(s) tarde (' + minTxt(st.lateMin) + ')' : 'Sin llegadas tarde'}${st.early ? ' · ' + st.early + ' salida(s) antes (' + minTxt(st.earlyMin) + ')' : ''}${fl.length ? ' · ' + fl.filter(f => !f.j).length + ' falta(s)' + (fl.some(f => f.j) ? ' + ' + fl.filter(f => f.j).length + ' justificada(s)' : '') : ''}</span></div></div></div>`;
   }
   let gt = 0;
-  const rows = people.map(p => { const xs = by[p.id] || []; const st = stats(xs); gt += st.ms; const bad = xs.filter(x => x.x).length, op = xs.filter(x => x.o == null).length;
-    return `<div class="tr b" data-act="sel" data-id="${esc(p.id)}"><span class="n"><span class="av" style="background:${esc(p.color || '#E5E5E0')}">${esc(initial(p.name))}</span><span style="min-width:0">${esc(p.name)} ${bad ? `<span class="chip bad">${bad} sin egreso</span>` : ''} ${op ? '<span class="chip ok">adentro</span>' : ''}</span></span><span class="num">${st.n}</span><span class="num">${esc(fDur(st.ms))}</span><span class="num"><b>${fDec(st.ms)} h</b></span><span class="num">${st.late ? `<span class="late">${st.late} tarde · ${minTxt(st.lateMin)}</span>` : '<span class="neu">—</span>'}</span></div>`; }).join('');
-  return `<div class="adm">${head}${nav(true)}<div class="tbl"><div class="tr h"><span>PERSONA</span><span class="num">TURNOS</span><span class="num">HORAS</span><span class="num">DECIMAL</span><span class="num">LLEGADAS TARDE</span></div>${rows || '<div class="empty">No hay personas cargadas.</div>'}<div class="tr tot"><span>Total</span><span></span><span class="num">${esc(fDur(gt))}</span><span class="num">${fDec(gt)} h</span><span></span></div></div>${A.loading ? '<p class="q" style="margin-top:10px">Cargando…</p>' : '<p class="q" style="margin-top:10px">Tocá una persona para ver el detalle, las fotos y corregir fichajes.</p>'}</div>`;
+  const rows = people.map(p => { const xs = by[p.id] || []; const st = stats(xs); gt += st.ms; const bad = xs.filter(x => x.x).length, op = xs.filter(x => x.o == null).length, fl = ab[p.id] || [], fn = fl.filter(f => !f.j).length, fj = fl.length - fn;
+    return `<div class="tr b" data-act="sel" data-id="${esc(p.id)}"><span class="n"><span class="av" style="background:${esc(p.color || '#E5E5E0')}">${esc(initial(p.name))}</span><span style="min-width:0">${esc(p.name)} ${bad ? `<span class="chip bad">${bad} sin egreso</span>` : ''} ${op ? '<span class="chip ok">adentro</span>' : ''}</span></span><span class="num">${st.n}</span><span class="num">${esc(fDur(st.ms))}</span><span class="num"><b>${fDec(st.ms)} h</b></span><span class="num">${st.late ? `<span class="late">${st.late} tarde · ${minTxt(st.lateMin)}</span>` : '<span class="neu">—</span>'}</span><span class="num">${fn ? `<span class="late">${fn}</span>` : '<span class="neu">0</span>'}${fj ? ` <span class="neu" title="justificadas">(+${fj})</span>` : ''}</span></div>`; }).join('');
+  const old = Object.values(S.open).filter(o => NOW() - o.i > 12 * 3600e3);
+  const oldB = old.length ? `<div class="banner" style="margin-top:0">Sigue marcado como adentro (¿olvidó fichar la salida?): <b>${esc(old.map(o => o.name + ' desde ' + fD(o.i) + ' ' + fT(o.i)).join(' · '))}</b>. Entrá a la persona y tocá Editar para poner la hora de salida.</div>` : '';
+  return `<div class="adm">${head}${oldB}${nav(true)}<div class="tbl"><div class="tr h"><span>PERSONA</span><span class="num">TURNOS</span><span class="num">HORAS</span><span class="num">DECIMAL</span><span class="num">LLEGADAS TARDE</span><span class="num">FALTAS</span></div>${rows || '<div class="empty">No hay personas cargadas.</div>'}<div class="tr tot"><span>Total</span><span></span><span class="num">${esc(fDur(gt))}</span><span class="num">${fDec(gt)} h</span><span></span><span></span></div></div>${A.loading ? '<p class="q" style="margin-top:10px">Cargando…</p>' : '<p class="q" style="margin-top:10px">Tocá una persona para ver el detalle, las fotos y corregir fichajes. Las faltas se calculan con los días que marques en Horarios.</p>'}</div>`;
 }
 function eqBody(M) {
   const ps = staffList();
@@ -415,7 +469,7 @@ function eqBody(M) {
     return `<p class="q" style="text-align:left">«Aparece desde» es la hora en que la pantalla de fichaje muestra ese turno sola. El turno no tiene hora de fin: sigue hasta que arranca el siguiente. Igual se puede cambiar de turno a mano.</p>${M.cfg.shifts.map(s => `<div class="shr"><input data-f="sname" data-sh="${esc(s.id)}" value="${esc(s.name)}" maxlength="20" placeholder="Nombre del turno"><input type="time" data-f="sfrom" data-sh="${esc(s.id)}" value="${esc(s.from)}"><button class="btn ghost sm" data-act="sdel" data-sh="${esc(s.id)}" ${M.cfg.shifts.length < 2 ? 'disabled' : ''}>Quitar</button></div>`).join('')}<div><button class="btn ghost sm" data-act="sadd">+ Agregar turno</button></div>`;
   }
   const team = M.cfg.team[M.k] || {};
-  return `<p class="q" style="text-align:left">Marcá quiénes aparecen siempre en este turno y su horario. Con ese horario se calcula si llegó tarde o se fue antes.</p><div class="eq h"><span>PERSONA</span><span>ENTRADA</span><span>SALIDA</span></div>${ps.map(p => { const m = team[p.id]; return `<div class="eq"><button class="tg ${m ? 'on' : ''}" data-act="tm" data-id="${esc(p.id)}"><i>${m ? '✓' : ''}</i>${esc(p.name)}</button><input type="time" data-f="a" data-id="${esc(p.id)}" value="${esc(m ? m.a || '' : '')}" ${m ? '' : 'disabled'}><input type="time" data-f="b" data-id="${esc(p.id)}" value="${esc(m ? m.b || '' : '')}" ${m ? '' : 'disabled'}></div>`; }).join('')}`;
+  return `<p class="q" style="text-align:left">Marcá quiénes aparecen siempre en este turno y su horario: con eso se calcula si llegó tarde o se fue antes. Marcando también los <b>días</b> que trabaja, si ese día no ficha queda como <b>falta</b> en el reporte (sin días marcados, no se controlan faltas).</p><div class="eq h"><span>PERSONA</span><span>ENTRADA</span><span>SALIDA</span></div>${ps.map(p => { const m = team[p.id]; return `<div class="eqm"><div class="eq"><button class="tg ${m ? 'on' : ''}" data-act="tm" data-id="${esc(p.id)}"><i>${m ? '✓' : ''}</i>${esc(p.name)}</button><input type="time" data-f="a" data-id="${esc(p.id)}" value="${esc(m ? m.a || '' : '')}" ${m ? '' : 'disabled'}><input type="time" data-f="b" data-id="${esc(p.id)}" value="${esc(m ? m.b || '' : '')}" ${m ? '' : 'disabled'}></div>${m ? `<div class="dys"><span>DÍAS</span>${WD_ORDER.map(n => `<button class="dy ${(m.d || []).includes(n) ? 'on' : ''}" data-act="dy" data-id="${esc(p.id)}" data-n="${n}">${WD[n]}</button>`).join('')}</div>` : ''}</div>`; }).join('')}`;
 }
 function modalHtml() {
   const M = S.modal; if (!M) return '';
@@ -434,6 +488,10 @@ function modalHtml() {
   if (M.t === 'team') {
     return `<div class="modal"><div class="sheet" style="width:min(640px,100%)"><h2>Turnos y horarios</h2><div class="stabs">${M.cfg.shifts.map(s => `<button class="${M.k === s.id ? 'on' : ''}" data-act="tk" data-k="${esc(s.id)}">${esc(s.name || 'Turno')}</button>`).join('')}<button class="${M.k === '_' ? 'on' : ''}" data-act="tk" data-k="_">⚙ Turnos</button></div>${eqBody(M)}<div class="row"><button class="btn ghost" data-act="mclose">Cancelar</button><button class="btn" data-act="tsave" style="flex:1">Guardar</button></div></div></div>`;
   }
+  if (M.t === 'kiosk') {
+    const on = KIOSK();
+    return `<div class="modal"><div class="sheet" style="width:min(460px,100%)"><h2>Modo kiosco</h2>${on ? `<p class="q" style="text-align:left">Esta tablet ya está en modo kiosco: no muestra el botón Admin.</p>` : `<p class="q" style="text-align:left">Dejá esta tablet <b>solo para fichar</b>: desaparece el botón Admin y nadie puede entrar a los reportes desde acá.</p><p class="q" style="text-align:left">Para volver a abrir el Admin en esta tablet: tocá <b>6 veces seguidas</b> el nombre «SHIVO'S» (arriba a la izquierda) y poné tu PIN.</p>`}<div class="row"><button class="btn ghost" data-act="mclose">Cerrar</button>${on ? '' : '<button class="btn" data-act="kioskon" style="flex:1">Activar en esta tablet</button>'}</div></div></div>`;
+  }
   if (M.t === 'edit') {
     const x = M.x, isNew = M.isNew, ps = staffList();
     return `<div class="modal"><div class="sheet"><h2>${isNew ? 'Agregar fichaje' : 'Editar fichaje'}</h2>${isNew ? `<label>Persona<select id="f_who">${ps.map(s => `<option value="${esc(s.id)}" ${s.id === x.sid ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>` : `<p class="q" style="text-align:left">${esc(x.name || '')}</p>`}<label>Entrada<input type="datetime-local" id="f_in" value="${x.i ? dtLocal(x.i) : ''}"></label><label>Salida (vacío = sigue adentro)<input type="datetime-local" id="f_out" value="${x.o != null && !x.x ? dtLocal(x.o) : ''}"></label><div id="f_msg" style="color:var(--bad);min-height:18px"></div><div class="row"><button class="btn ghost" data-act="mclose">Cancelar</button><button class="btn" data-act="msave" style="flex:1">Guardar</button></div>${isNew ? '' : `<button class="btn ${M.arm ? 'bad' : 'ghost'} sm" data-act="mdel">${M.arm ? '¿Seguro? Tocá otra vez para borrar' : 'Borrar este fichaje'}</button>`}</div></div>`;
@@ -451,7 +509,7 @@ function render() {
 const PH = new Map();
 async function photo(id) { if (!id) return null; if (PH.has(id)) return PH.get(id); try { const s = await getDoc(dRef('p_' + id)); const v = s.exists() ? s.data().img : null; if (v) PH.set(id, v); return v; } catch (e) { return null; } }
 async function loadPhotos(x) {
-  const fi = await photo(x.pi), fo = await photo(x.po), gone = Date.now() - x.i > KEEP ? 'foto borrada (más de 14 días)' : 'sin foto';
+  const fi = await photo(x.pi), fo = await photo(x.po), gone = NOW() - x.i > KEEP ? 'foto borrada (más de 14 días)' : 'sin foto';
   const a = $('#fi'), b = $('#fo'); if (a) { if (fi) a.src = fi; else { a.removeAttribute('src'); a.alt = gone; } } if (b) { if (fo) b.src = fo; else { b.removeAttribute('src'); b.alt = gone; } }
 }
 async function loadMonth() {
@@ -467,11 +525,13 @@ const dec = ms => (ms / 3600e3).toFixed(2).replace('.', ',');
 function exportCsv() {
   const A = S.adm, by = {}; A.shifts.forEach(x => { (by[x.sid] = by[x.sid] || []).push(x); });
   const people = peopleOf(by).filter(p => !A.sel || p.id === A.sel);
-  const R = [['FICHAJE · ' + periodLabel()], [], ['RESUMEN'], ['Persona', 'Turnos', 'Horas trabajadas', 'Llegadas tarde', 'Minutos tarde', 'Salidas antes de hora', 'Minutos antes de hora', 'Minutos de más']];
-  people.forEach(p => { const s = stats(by[p.id] || []); R.push([p.name, s.n, dec(s.ms), s.late, s.lateMin, s.early, s.earlyMin, s.extraMin]); });
+  const R = [['FICHAJE · ' + periodLabel()], [], ['RESUMEN'], ['Persona', 'Turnos', 'Horas trabajadas', 'Llegadas tarde', 'Minutos tarde', 'Salidas antes de hora', 'Minutos antes de hora', 'Minutos de más', 'Faltas sin justificar', 'Faltas justificadas']];
+  const ab = absences(by);
+  people.forEach(p => { const s = stats(by[p.id] || []), fl = ab[p.id] || []; R.push([p.name, s.n, dec(s.ms), s.late, s.lateMin, s.early, s.earlyMin, s.extraMin, fl.filter(f => !f.j).length, fl.filter(f => f.j).length]); });
   R.push([], ['DETALLE'], ['Persona', 'Fecha', 'Turno', 'Entrada prevista', 'Salida prevista', 'Entrada real', 'Salida real', 'Dif. entrada (min, + = tarde)', 'Dif. salida (min, + = de más, − = antes)', 'Horas', 'Duración', 'Observaciones']);
-  people.forEach(p => (by[p.id] || []).slice().sort((a, b) => a.i - b.i).forEach(x => {
-    const open = x.o == null, a = dIn(x), b = dOut(x), obs = [x.x ? 'Sin egreso' : '', open ? 'Adentro / sin egreso' : '', x.ed ? 'Editado a mano' : '', x.np ? 'Sin foto' : ''].filter(Boolean).join(', ');
+  people.forEach(p => (by[p.id] || []).map(x => ({ t: x.i, x })).concat((ab[p.id] || []).map(f => ({ t: f.t, f }))).sort((u, v) => u.t - v.t).forEach(it => {
+    if (it.f) { const f = it.f; R.push([p.name, fDN(f.t), f.sn || '', f.a || '', f.a ? (f.b || '') : '', '', '', '', '', '', '', f.j ? 'FALTA JUSTIFICADA' : 'FALTÓ']); return; }
+    const x = it.x, open = x.o == null, a = dIn(x), b = dOut(x), obs = [x.x ? 'Sin egreso' : '', open ? 'Adentro / sin egreso' : '', x.ed ? 'Editado a mano' : '', x.np ? 'Sin foto' : '', ...[...new Set([x.ki, x.ko].filter(Boolean))].map(clkTxt)].filter(Boolean).join(', ');
     R.push([p.name, fDN(x.i), x.shn || '', x.pa || '', x.pa ? (x.pb || '') : '', fT(x.i), open || x.x ? '' : fT(x.o), a == null ? '' : a, b == null ? '' : b, open || x.x ? '' : dec(x.o - x.i), open || x.x ? '' : fHM(x.o - x.i), obs]);
   }));
   const txt = '﻿' + R.map(r => r.map(q).join(';')).join('\r\n');
@@ -480,7 +540,7 @@ function exportCsv() {
 }
 
 /* ---------- acciones ---------- */
-const saveFc = fc => w(setDoc(dRef('config'), { shifts: fc.shifts, team: fc.team }));
+const saveFc = fc => w(setDoc(dRef('config'), { shifts: fc.shifts, team: fc.team, just: fc.just || {} }));
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-act]'); if (!t) return;
   if (t.classList.contains('modal') && e.target !== t) return; /* clic dentro de la ventana no la cierra */
@@ -491,14 +551,20 @@ document.addEventListener('click', async e => {
     case 'more': S.all = !S.all; render(); break;
     case 'ok': closeDone(); break;
     case 'undo': undo(); break;
-    case 'admin': A.pin = ''; A.bad = false; S.view = 'pin'; render(); break;
-    case 'home': S.view = 'home'; A.ok = false; A.sel = null; S.modal = null; render(); break;
+    case 'admin': if (KIOSK()) break; A.pin = ''; A.bad = false; A.unlock = false; S.view = 'pin'; render(); break;
+    case 'brand': { if (!KIOSK()) break; const n = Date.now(); S.bt = (S.bt || []).filter(x => n - x < 4000).concat(n); if (S.bt.length >= 6) { S.bt = []; A.pin = ''; A.bad = false; A.unlock = true; S.view = 'pin'; render(); } break; }
+    case 'kiosk': S.modal = { t: 'kiosk' }; render(); break;
+    case 'kioskon': lsSet('fcKiosk', '1'); S.modal = null; S.view = 'home'; A.ok = false; A.sel = null; render(); break;
+    case 'home': S.view = 'home'; A.ok = false; A.sel = null; A.unlock = false; S.modal = null; render(); break;
+    case 'just': { const j = Object.assign({}, S.fc.just || {}), k = t.dataset.k; if (j[k]) delete j[k]; else j[k] = true; S.fc.just = j; saveFc(S.fc); render(); break; }
+    case 'dy': { const M = S.modal, m = (M.cfg.team[M.k] || {})[t.dataset.id]; if (!m) break; const n = +t.dataset.n; m.d = m.d || []; m.d = m.d.includes(n) ? m.d.filter(x => x !== n) : m.d.concat([n]); render(); break; }
     case 'pad': {
+      if (A.lock > Date.now()) { A.pin = ''; render(); break; }
       const k = t.dataset.k; if (k === '⌫') A.pin = A.pin.slice(0, -1); else if (A.pin.length < 4) A.pin += k; A.bad = false; render();
       if (A.pin.length === 4) {
         const h = S.cfg && S.cfg.pinHash; const ok = h && (await sha('shivos:' + A.pin)) === h;
-        if (ok) { A.ok = true; A.last = Date.now(); A.sel = null; A.month = bnow(); A.wk = weekStart(Date.now()); S.view = 'admin'; A.pin = ''; render(); loadMonth(); purge(); }
-        else { A.bad = true; A.pin = ''; render(); }
+        if (ok) { A.fails = 0; if (A.unlock) { lsSet('fcKiosk', null); A.unlock = false; } A.ok = true; A.last = Date.now(); A.sel = null; A.month = bnow(); A.wk = weekStart(NOW()); S.view = 'admin'; A.pin = ''; render(); loadMonth(); purge(); }
+        else { A.bad = true; A.pin = ''; A.fails++; if (A.fails >= 5) { A.fails = 0; A.lock = Date.now() + 60000; lsSet('fcLock', String(A.lock)); } render(); }
       }
       break;
     }
@@ -557,7 +623,12 @@ document.addEventListener('click', async e => {
     case 'sdel': { const M = S.modal; if (M.cfg.shifts.length < 2) break; M.cfg.shifts = M.cfg.shifts.filter(s => s.id !== t.dataset.sh); delete M.cfg.team[t.dataset.sh]; if (M.k === t.dataset.sh) M.k = M.cfg.shifts[0].id; render(); break; }
     case 'tsave': {
       const M = S.modal; M.cfg.shifts.forEach(s => { s.name = (s.name || '').trim() || 'Turno'; });
-      S.fc = { shifts: M.cfg.shifts, team: M.cfg.team }; saveFc(S.fc); if (!shiftList().some(s => s.id === S.tab)) S.tab = autoShift();
+      const hoy = dayKey(NOW());
+      Object.keys(M.cfg.team).forEach(sh => Object.keys(M.cfg.team[sh] || {}).forEach(pid => {
+        const m = M.cfg.team[sh][pid], old = ((S.fc.team || {})[sh] || {})[pid];
+        if (m.d && m.d.length) { const same = old && old.f && (old.d || []).slice().sort().join() === m.d.slice().sort().join(); m.f = same ? old.f : hoy; } else { delete m.d; delete m.f; }
+      }));
+      S.fc = { shifts: M.cfg.shifts, team: M.cfg.team, just: S.fc.just || {} }; saveFc(S.fc); if (!shiftList().some(s => s.id === S.tab)) S.tab = autoShift();
       S.modal = null; render(); break;
     }
     case 'mdel': {
