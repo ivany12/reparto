@@ -190,7 +190,12 @@ function start() {
   }
   onSnapshot(ref(), s => { if (s.exists()) { LOC = s.data(); drawRiders(); drawMap(); } });
   onSnapshot(query(col('pedidos'), where('creado', '>=', startOfDay(1))), snap => { pedidos = []; snap.forEach(d => pedidos.push(d.data())); drawList(); drawMap(); avisarFudoEntregados(); }, err => toast('Sin conexión con la base: ' + err.code));
-  onSnapshot(col('inbox'), snap => (snap.docChanges ? snap.docChanges() : []).forEach(ch => { if (ch.type !== 'removed') importarFudo(ch.doc.data(), ch.doc.id); }), () => { });
+  // Los pedidos de Fudo los pasa el servidor (función importarFudo) aunque el panel esté cerrado. El panel queda de respaldo: si a los 25 s siguen en la bandeja, los toma él.
+  onSnapshot(col('inbox'), snap => (snap.docChanges ? snap.docChanges() : []).forEach(ch => {
+    if (ch.type === 'removed') return;
+    const id = ch.doc.id, t0 = ch.doc.data().t || 0;
+    setTimeout(() => getDoc(ref('inbox', id)).then(d => { if (d.exists() && (d.data().t || 0) === t0) importarFudo(d.data(), id); }).catch(() => { }), 25000);
+  }), () => { });
   onSnapshot(col('dirs'), snap => { DIRS = {}; snap.forEach(d => DIRS[d.id] = d.data()); }, () => { });
   onSnapshot(col('alertas'), snap => { alertas = {}; snap.forEach(d => alertas[d.id] = d.data()); drawList(); }, () => { });
   onSnapshot(col('pos'), snap => { posiciones = {}; snap.forEach(d => posiciones[d.id] = d.data()); drawRiders(); drawList(); drawMap(); }, () => { });

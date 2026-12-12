@@ -189,3 +189,6 @@ exports.ubicacion = onRequest({ region: REGION, maxInstances: 5, timeoutSeconds:
     return res.status(200).send('ok');
   } catch (e) { console.error('ubicacion', e.message); return res.status(500).send('error'); }
 });
+
+/* Pedidos de Fudo: pasan de la bandeja (inbox) a «pedidos» en el servidor, aunque nadie tenga el panel abierto. Ver importar.js. */
+exports.importarFudo = require('./importar')(REGION, LOCAL);
