@@ -332,17 +332,38 @@ function llego(o) {
   if (o.track) updateDoc(ref('track', o.track), { estado: 'llego', upd: t }).catch(() => { });
   render();
 }
+let recientes = []; try { recientes = JSON.parse(ls.get('rep_ent') || '[]'); } catch { recientes = []; }
+const guardarRec = () => { recientes = recientes.filter(x => Date.now() - x.t < 30 * 60000).slice(-6); ls.set('rep_ent', JSON.stringify(recientes)); };
 function entregado(o) {
+  if (Date.now() - (o.llegoT || 0) < 2500) return; // dos toques seguidos en el botón grande: el segundo no cuenta como «Entregado»
   const t = Date.now();
   updateDoc(ref('pedidos', o.id), { estado: 'entregado', entregaT: t, upd: t }).catch(e => toast('No se pudo guardar: ' + e.code));
   if (o.track) updateDoc(ref('track', o.track), { estado: 'entregado', upd: t, antes: 0 }).catch(() => { });
   orders = orders.filter(x => x.id !== o.id);
+  recientes.push({ id: o.id, track: o.track || '', nombre: o.nombre || '', t }); guardarRec();
   toast('Entregado a ' + (o.nombre || 'cliente'), 'Deshacer', () => {
     const u = Date.now();
     updateDoc(ref('pedidos', o.id), { estado: 'camino', entregaT: deleteField(), upd: u }).catch(() => { });
     if (o.track) updateDoc(ref('track', o.track), { estado: 'llego', upd: u }).catch(() => { });
+    recientes = recientes.filter(x => x.id !== o.id); guardarRec();
   });
   sync();
+}
+// «Me equivoqué»: el pedido vuelve a «en camino» (sin llegada ni entrega) y el cliente vuelve a ver la moto.
+function volverAtras(id, track, nombre) {
+  const u = Date.now();
+  updateDoc(ref('pedidos', id), { estado: 'camino', llegoT: deleteField(), entregaT: deleteField(), upd: u }).catch(e => toast('No se pudo deshacer: ' + e.code));
+  if (track) updateDoc(ref('track', track), { estado: 'camino', upd: u }).catch(() => { });
+  recientes = recientes.filter(x => x.id !== id); guardarRec();
+  toast((nombre || 'El pedido') + ' volvió a «en camino»');
+  render.last = null; render();
+}
+function noLlegue(o) {
+  const u = Date.now(); o.llegoT = null;
+  updateDoc(ref('pedidos', o.id), { llegoT: deleteField(), upd: u }).catch(e => toast('No se pudo deshacer: ' + e.code));
+  if (o.track) updateDoc(ref('track', o.track), { estado: 'camino', upd: u }).catch(() => { });
+  toast('Listo: todavía no llegaste a ' + (o.nombre || 'destino'));
+  render.last = null; render();
 }
 /* No sale sin ubicación: antes de salir se pide/chequea el permiso de GPS dentro del toque (así el celu muestra el cartel de permiso).
    Si está bloqueado no se despacha: se muestran los pasos para activarlo. */
@@ -452,7 +473,7 @@ const routeUrl = s => { const p = s.slice(0, 10), last = p[p.length - 1], mid = 
 const ARROW = '<svg viewBox="0 0 16 16"><path d="M8 1L14 14L8 11L2 14Z" fill="#000"/></svg>';
 const HOUSE = '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11L12 3L21 11M6 9.5V21H18V9.5"/></svg>';
 const navWrap = document.createElement('div'); navWrap.className = 'navwrap';
-navWrap.innerHTML = '<div class="navbar"><span class="na">↑</span><div class="nt"><b class="nd"></b><span class="nx"></span></div><button class="chip nvoz" type="button"></button><button class="chip nclose" type="button" aria-label="Cerrar mapa">✕</button></div><div class="nmapbox"><div id="navmap"></div><button class="btn ncen" type="button">Ver ruta</button></div><div class="nfoot"><div class="ninfo"></div><button class="go ngo" type="button"></button></div>';
+navWrap.innerHTML = '<div class="navbar"><span class="na">↑</span><div class="nt"><b class="nd"></b><span class="nx"></span></div><button class="chip nvoz" type="button"></button><button class="chip nclose" type="button" aria-label="Cerrar mapa">✕</button></div><div class="nmapbox"><div id="navmap"></div><button class="btn ncen" type="button">Ver ruta</button></div><div class="nfoot"><div class="ninfo"></div><button class="go ngo" type="button"></button><button class="btn nno" type="button" hidden>Me equivoqué: todavía no llegué</button></div>';
 const nq = c => navWrap.querySelector(c);
 let nmap = null, meM = null, routeLine = null, route = null, stepIdx = 1, follow = true, fetching = false, lastFetch = 0, voz = ls.get('rep_voz') !== '0';
 const destMs = {}, spoken = new Set();
@@ -471,6 +492,7 @@ function setFull(on) {
 }
 nq('.nclose').onclick = () => { if (history.state && history.state.nav) history.back(); else setFull(false); };
 window.addEventListener('popstate', () => { if (full) setFull(false); });
+nq('.nno').onclick = () => { const o = stops()[0]; if (o) noLlegue(o); };
 nq('.ngo').onclick = () => { const o = stops()[0]; if (o) o.llegoT ? entregado(o) : llego(o); else if (vuelta) llegueLocal(); };
 nq('.ncen').onclick = () => {
   if (!nmap) return;
@@ -528,7 +550,7 @@ function updateNav() {
   if (!cur || !navWrap.isConnected) return;
   const bar = { a: nq('.na'), d: nq('.nd'), x: nq('.nx') };
   nq('.ninfo').textContent = cur.esBase ? 'Volvés a ' + cur.nombre + (cur.dir ? ' · ' + cur.dir : '') : cur.nombre + ' · ' + cur.dir + (cur.depto ? ' · ' + cur.depto : '') + ((+cur.cobrar || 0) > 0 ? ' · Cobrar ' + money(cur.cobrar) : '');
-  const goB = nq('.ngo'); goB.textContent = cur.esBase ? 'Llegué al local' : cur.llegoT ? 'Entregado ✓' : 'Llegué a ' + (cur.nombre || 'destino'); goB.classList.toggle('ok', !!cur.llegoT);
+  const goB = nq('.ngo'); goB.textContent = cur.esBase ? 'Llegué al local' : cur.llegoT ? 'Entregado ✓' : 'Llegué a ' + (cur.nombre || 'destino'); goB.classList.toggle('ok', !!cur.llegoT); nq('.nno').hidden = !cur.llegoT || !!cur.esBase;
   if (nmap) {
     if (pos) {
       if (!meM) meM = L.marker([pos.lat, pos.lng], { icon: nicon('<div class="mk-me"><div class="dot">' + ARROW + '</div></div>', 44), interactive: false, keyboard: false, zIndexOffset: 1000 }).addTo(nmap);
@@ -579,6 +601,7 @@ function render() {
     : push === 'iphone' ? '<div class="banner">🔔 Para recibir avisos en iPhone: en Safari tocá Compartir → «Agregar a inicio» y abrí Reparto desde ese ícono.</div>'
     : push === 'bloqueado' ? '<div class="banner">🔔 Los avisos están bloqueados. Activá las notificaciones de esta app en los ajustes del celu.</div>' : '';
   const sndMsg = sonidoOK ? '' : '<div class="banner">🔊 Tocá acá para activar el sonido de los pedidos nuevos. <button class="btn y" id="sndon" style="margin-top:8px;width:100%">Activar sonido (suena de prueba)</button></div>';
+  const rec = (() => { const l = recientes.filter(x => Date.now() - x.t < 30 * 60000 && !orders.some(o => o.id === x.id)); return l.length ? '<h3>Entregados hace poco</h3>' + l.map(x => '<div class="card"><div class="ct"><div class="cb"><span class="cn">✓ ' + esc(x.nombre || 'Pedido') + '</span><span class="cm">Entregado hace ' + Math.max(0, Math.round((Date.now() - x.t) / 60000)) + ' min</span></div></div><button type="button" class="btn" data-undo="' + x.id + '" data-track="' + esc(x.track) + '" data-nom="' + esc(x.nombre) + '">Me equivoqué, volver a «en camino»</button></div>').join('') : ''; })();
   let body, act = '';
   const chosen = listos.filter(o => !quitados.has(o.id));
   const lord = listosOrd(), lch = lord.filter(o => !quitados.has(o.id));
@@ -592,15 +615,15 @@ function render() {
   }).join('') + (s.length || vuelta || fin ? '<button class="btn y" id="salir2"' + (chosen.length ? '' : ' disabled') + '>Sumar al recorrido (' + chosen.length + ')</button>' : '') : '';
   if (!s.length && vuelta) {
     const w2 = gps === 'denied' ? '<div class="banner">Activá la ubicación de este navegador para que el local vea que volvés.</div>' : '';
-    body = '<div class="scroll">' + w2 + '<div id="mapslot"></div><div class="cm">Volviendo al local. El local ve que venís y cuánto falta. Se corta solo cuando llegás.</div>' + listosHtml + '</div>';
+    body = '<div class="scroll">' + w2 + '<div id="mapslot"></div><div class="cm">Volviendo al local. El local ve que venís y cuánto falta. Se corta solo cuando llegás.</div>' + listosHtml + rec + '</div>';
     act = '<div class="act"><button class="go" id="go">Llegué al local</button></div>';
   } else if (!s.length && fin) {
-    body = '<div class="scroll"><div style="text-align:center;padding:28px 0 12px"><h2>¡Todo entregado!</h2><p class="muted">Avisá que volvés: el local ve cuánto falta y va armando el próximo.</p></div>' + listosHtml + '</div>';
+    body = '<div class="scroll"><div style="text-align:center;padding:28px 0 12px"><h2>¡Todo entregado!</h2><p class="muted">Avisá que volvés: el local ve cuánto falta y va armando el próximo.</p></div>' + listosHtml + rec + '</div>';
     act = '<div class="act"><button class="go" id="vuelvo">Volviendo al local</button><button class="btn" id="fin" style="margin-top:8px;width:100%">Terminar por hoy</button></div>';
   } else if (!s.length && !listos.length) {
-    body = '<div class="center"><h2>Sin pedidos para repartir</h2><p class="muted">Cuando un pedido esté listo en el local aparece acá. Elegís cuáles llevás y tocás «Salir». El GPS se prende solo.</p></div>';
+    body = rec ? '<div class="scroll"><div style="text-align:center;padding:28px 0 12px"><h2>Sin pedidos para repartir</h2><p class="muted">Cuando un pedido esté listo en el local aparece acá.</p></div>' + rec + '</div>' : '<div class="center"><h2>Sin pedidos para repartir</h2><p class="muted">Cuando un pedido esté listo en el local aparece acá. Elegís cuáles llevás y tocás «Salir». El GPS se prende solo.</p></div>';
   } else if (!s.length) {
-    body = '<div class="scroll">' + listosHtml + '</div>';
+    body = '<div class="scroll">' + listosHtml + rec + '</div>';
     act = '<div class="act"><button class="go" id="salir"' + (chosen.length ? '' : ' disabled') + '>Salir con ' + chosen.length + (chosen.length === 1 ? ' pedido' : ' pedidos') + '</button></div>';
   } else {
     const nuevo = aviso && Date.now() - aviso.t < 45000 ? '<div class="banner" style="border-color:#F1BB00;background:#2a2100;font-weight:700">🛵 ' + esc(aviso.txt) + '. Dejá esta pantalla abierta y prendida: el cliente ve la moto en vivo.</div>' : '';
@@ -616,9 +639,9 @@ function render() {
         '<span class="cm"><span>Pedido #' + o.num + '</span>' + (o.nota ? '<span>' + esc(o.nota) + '</span>' : '') + '</span></div>' +
         '<span class="pay ' + (cobrar > 0 ? 'cobrar' : 'ok') + '">' + (cobrar > 0 ? 'Cobrar ' + money(cobrar) : 'Pagado') + '</span></div>' +
         '<div class="row">' + (mapsQ(o) ? '<a class="btn y" href="' + esc(navUrl(o)) + '" target="_blank" rel="noopener">Ir con Google Maps</a>' : '') + (o.tel ? '<a class="btn" href="tel:' + esc(String(o.tel).replace(/[^\d+]/g, '')) + '">Llamar</a>' : '') + (i > 0 ? '<button class="btn mv" data-up="' + o.id + '" aria-label="Subir en el recorrido">↑</button>' : '') + (i < s.length - 1 ? '<button class="btn mv" data-down="' + o.id + '" aria-label="Bajar en el recorrido">↓</button>' : '') + (i > 1 ? '<button class="btn" data-first="' + o.id + '">Ir primero</button>' : '') + '</div></div>';
-    }).join('') + listosHtml + '</div>';
+    }).join('') + listosHtml + rec + '</div>';
     const got = !!cur.llegoT;
-    act = '<div class="act"><button class="go ' + (got ? 'ok' : '') + '" id="go">' + (got ? 'Entregado ✓' : 'Llegué a ' + esc(cur.nombre || 'destino')) + '</button></div>';
+    act = '<div class="act"><button class="go ' + (got ? 'ok' : '') + '" id="go">' + (got ? 'Entregado ✓' : 'Llegué a ' + esc(cur.nombre || 'destino')) + '</button>' + (got ? '<button type="button" class="btn" id="nollegue" style="margin-top:8px;width:100%">Me equivoqué: todavía no llegué</button>' : '') + '</div>';
   }
   const html = head + sndMsg + pushMsg + body + act;
   if (html === render.last) { updateNav(); return; } // no tocamos el DOM si no cambió nada visible: así no se pierden toques
@@ -637,6 +660,8 @@ function render() {
   ['salir', 'salir2'].forEach(id => { const b = document.getElementById(id); if (b) b.onclick = salir; });
   const gr = document.getElementById('gpsretry'); if (gr) gr.onclick = () => { gps = 'idle'; render(); navigator.geolocation && navigator.geolocation.getCurrentPosition(() => toast('Listo: ya podés tocar Salir'), e => { if (e.code === 1) { gps = 'denied'; render(); toast('Todavía está bloqueada'); } else toast('Ubicación OK: ya podés tocar Salir'); }, { enableHighAccuracy: false, maximumAge: 0, timeout: 8000 }); };
   const g = document.getElementById('go'); if (g) g.onclick = () => { const o = stops()[0]; if (o) o.llegoT ? entregado(o) : llego(o); else if (vuelta) llegueLocal(); };
+  document.querySelectorAll('[data-undo]').forEach(b => b.onclick = () => volverAtras(b.dataset.undo, b.dataset.track, b.dataset.nom));
+  const nl = document.getElementById('nollegue'); if (nl) nl.onclick = () => { const o = stops()[0]; if (o) noLlegue(o); };
   const vv = document.getElementById('vuelvo'); if (vv) vv.onclick = volviendo;
   const ff = document.getElementById('fin'); if (ff) ff.onclick = terminar;
   attachNav();

@@ -245,6 +245,7 @@ function card(o) {
   if (o.estado === 'cocina') acts += '<button class="btn sm y" data-a="listo" data-id="' + o.id + '">Listo →</button>';
   if (o.estado === 'listo') acts += '<button class="btn sm y" data-a="despachar" data-id="' + o.id + '">Despachar →</button>';
   if (o.estado === 'camino') acts += '<button class="btn sm y" data-a="entregar" data-id="' + o.id + '">Entregado ✓</button>';
+  if (o.estado === 'entregado') acts += '<button class="btn sm" data-a="deshacer" data-id="' + o.id + '">Deshacer entrega</button>';
   if (sinSenal && o.repartidorEmail) acts += '<button class="btn sm" data-a="despertar" data-id="' + o.id + '">🔔 Despertar a ' + esc(o.repartidor || 'repartidor') + '</button>';
   if (o.estado === 'cocina' || o.estado === 'listo') acts += '<button class="btn sm" data-a="editar" data-id="' + o.id + '">Editar</button>';
   if (o.estado !== 'entregado' && o.estado !== 'cancelado') {
@@ -307,6 +308,7 @@ function onList(ev) {
   if (a === 'listo') cambiar(o, 'listo');
   if (a === 'despachar') { if (!o.geo && !confirm('El pedido #' + o.num + ' no está ubicado en el mapa: la moto no va a ver la parada. ¿Despachar igual? (Cancelar para ubicarlo primero)')) return ubicar(o); despachar(o); }
   if (a === 'entregar') cambiar(o, 'entregado');
+  if (a === 'deshacer') confirmar('¿Volver el pedido #' + o.num + ' de ' + o.nombre + ' a «En camino»? El cliente vuelve a ver la moto.', 'Sí, volver', () => { fudoAvisados.delete(o.id); cambiar(o, 'camino', { entregaT: deleteField(), llegoT: deleteField() }); });
   if (a === 'despertar') despertar(o);
   if (a === 'editar') formPedido(o);
   if (a === 'link') enviarLink(o);
@@ -369,13 +371,15 @@ function crearPedido(f, x = {}) {
 const fudoAvisados = new Set();
 function avisarFudoEntregados() {
   pedidos.forEach(o => {
-    if (o.estado !== 'entregado' || !o.fudo || o.fudoSalida || fudoAvisados.has(o.id) || (+o.cobrar || 0) > 0 || Date.now() - (o.entregaT || 0) > 3 * 3600000) return;
+    if (o.estado !== 'entregado' || !o.fudo || o.fudoSalida || fudoAvisados.has(o.id) || (+o.cobrar || 0) > 0 || Date.now() - (o.entregaT || 0) > 3 * 3600000 || Date.now() - (o.entregaT || 0) < 120000) return; // 2 min de espera: si fue un error se alcanza a deshacer antes de avisarle a Fudo
     fudoAvisados.add(o.id);
     setDoc(ref('salida', 'f' + o.fudo), { fudo: String(o.fudo), entregado: true, t: Date.now() })
       .then(() => updateDoc(ref('pedidos', o.id), { fudoSalida: Date.now() }))
       .catch(() => fudoAvisados.delete(o.id));
   });
 }
+
+setInterval(avisarFudoEntregados, 20000);
 
 /* ── pedidos que llegan solos desde Fudo (extensión de la caja -> bandeja inbox) ── */
 const importando = new Set();
