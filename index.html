@@ -245,7 +245,6 @@ function card(o) {
   if (o.estado === 'cocina') acts += '<button class="btn sm y" data-a="listo" data-id="' + o.id + '">Listo →</button>';
   if (o.estado === 'listo') acts += '<button class="btn sm y" data-a="despachar" data-id="' + o.id + '">Despachar →</button>';
   if (o.estado === 'camino') acts += '<button class="btn sm y" data-a="entregar" data-id="' + o.id + '">Entregado ✓</button>';
-  if (o.estado === 'entregado') acts += '<button class="btn sm" data-a="deshacer" data-id="' + o.id + '">Deshacer entrega</button>';
   if (sinSenal && o.repartidorEmail) acts += '<button class="btn sm" data-a="despertar" data-id="' + o.id + '">🔔 Despertar a ' + esc(o.repartidor || 'repartidor') + '</button>';
   if (o.estado === 'cocina' || o.estado === 'listo') acts += '<button class="btn sm" data-a="editar" data-id="' + o.id + '">Editar</button>';
   if (o.estado !== 'entregado' && o.estado !== 'cancelado') {
@@ -308,7 +307,6 @@ function onList(ev) {
   if (a === 'listo') cambiar(o, 'listo');
   if (a === 'despachar') { if (!o.geo && !confirm('El pedido #' + o.num + ' no está ubicado en el mapa: la moto no va a ver la parada. ¿Despachar igual? (Cancelar para ubicarlo primero)')) return ubicar(o); despachar(o); }
   if (a === 'entregar') cambiar(o, 'entregado');
-  if (a === 'deshacer') confirmar('¿Volver el pedido #' + o.num + ' de ' + o.nombre + ' a «En camino»? El cliente vuelve a ver la moto.', 'Sí, volver', () => { fudoAvisados.delete(o.id); cambiar(o, 'camino', { entregaT: deleteField(), llegoT: deleteField() }); });
   if (a === 'despertar') despertar(o);
   if (a === 'editar') formPedido(o);
   if (a === 'link') enviarLink(o);
