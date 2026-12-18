@@ -216,7 +216,7 @@ function pintarLog() {
   const el = document.getElementById('ltl'); if (!el) return;
   const h = t => new Date(t).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
   el.innerHTML = Object.entries(latidos).map(([k, v]) => {
-    const log = (v.log || []).slice().reverse().slice(0, 40);
+    const log = (v.log || []).slice().reverse().slice(0, 150);
     return '<div style="margin:8px 0 4px"><b>' + esc((LOC && LOC.riders && LOC.riders[k]) || k) + '</b>' + (v.ua ? ' · ' + esc(v.ua) : '') + '</div>' +
       (log.length ? '<pre style="font-size:12px;line-height:1.5;margin:0;white-space:pre-wrap">' + log.map(e => h(e.r) + '  dato de hace ' + (e.ed == null ? '?' : e.ed + ' s') + '  → ' + esc(e.res || '?') + (e.bt != null ? '  🔋' + e.bt + '%' : '') + (e.sp != null ? '  ' + e.sp + ' m/s' : '')).join('\n') + '</pre>' : '<div class="muted">Todavía no hay registro (se llena con los próximos avisos).</div>');
   }).join('');
