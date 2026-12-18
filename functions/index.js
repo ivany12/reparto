@@ -152,8 +152,10 @@ exports.ubicacion = onRequest({ region: REGION, maxInstances: 5, timeoutSeconds:
     if (rider) {
       try {
         const ref = col('latido').doc(rider.k), cur = await ref.get();
-        const log = ((cur.exists && Array.isArray(cur.data().log)) ? cur.data().log : []).slice(-79);
-        log.push(entry);
+        const log = ((cur.exists && Array.isArray(cur.data().log)) ? cur.data().log : []).slice(-299);
+        const ult = log[log.length - 1];
+        // Traccar manda ~1 ubicación por segundo: se anota una cada 10 s (los errores y cambios de resultado siempre) para que el registro cubra el viaje entero
+        if (!(ult && ult.res === entry.res && entry.res === 'ok' && entry.r - ult.r < 10000)) log.push(entry);
         const tl = entry.la !== undefined ? now : ((cur.exists && cur.data().tl) || null); // tl = última vez que llegó una UBICACIÓN de verdad (t incluye los latidos sin ubicación)
         await ref.set({ name: rider.name, t: now, tl, ua: String(req.get('user-agent') || '').slice(0, 60), log });
       } catch (e) { console.error('latido', e.message); }
