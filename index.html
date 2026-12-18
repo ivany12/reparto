@@ -204,11 +204,12 @@ function start() {
 }
 let latidos = {};
 // Último aviso de Traccar de cada repartidor (se ve en Ajustes → GPS): sirve para probar el celu sin esperar un pedido.
+const ubic = v => { const tl = v && +v.tl; if (!tl) return '<span style="color:#e5534b">sin ubicación real todavía (solo latidos)</span>'; const m = Math.floor((Date.now() - tl) / 60000); return m < 3 ? '<span style="color:#3fb950">ubicación real hace ' + (m < 1 ? 'menos de 1' : m) + ' min ✓</span>' : '<span style="color:#e5534b">última ubicación real hace ' + (m < 90 ? m + ' min' : Math.round(m / 60) + ' h') + '</span>'; };
 function pintarLatido() {
   const el = document.getElementById('lt'); if (!el) return;
   const rs = Object.entries((LOC && LOC.riders) || {});
   el.innerHTML = rs.map(([k, n]) => { const t = latidos[k] && +latidos[k].t; const m = t ? Math.floor((Date.now() - t) / 60000) : null;
-    return '<div>📍 <b>' + esc(n) + '</b>: ' + (t ? 'último aviso de Traccar hace ' + (m < 1 ? 'menos de 1 min' : m + ' min') + ' (' + new Date(t).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }) + ')' : 'Traccar nunca avisó') + '</div>'; }).join('');
+    return '<div>📍 <b>' + esc(n) + '</b>: ' + (t ? 'Traccar avisó hace ' + (m < 1 ? 'menos de 1 min' : m + ' min') + ' · ' + ubic(latidos[k]) : 'Traccar nunca avisó') + '</div>'; }).join('');
 }
 // Registro detallado de cada aviso de Traccar (lo anota la función «ubicacion»): hora en que llegó, antigüedad del dato y qué pasó con él.
 function pintarLog() {

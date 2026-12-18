@@ -154,7 +154,8 @@ exports.ubicacion = onRequest({ region: REGION, maxInstances: 5, timeoutSeconds:
         const ref = col('latido').doc(rider.k), cur = await ref.get();
         const log = ((cur.exists && Array.isArray(cur.data().log)) ? cur.data().log : []).slice(-79);
         log.push(entry);
-        await ref.set({ name: rider.name, t: now, ua: String(req.get('user-agent') || '').slice(0, 60), log });
+        const tl = entry.la !== undefined ? now : ((cur.exists && cur.data().tl) || null); // tl = última vez que llegó una UBICACIÓN de verdad (t incluye los latidos sin ubicación)
+        await ref.set({ name: rider.name, t: now, tl, ua: String(req.get('user-agent') || '').slice(0, 60), log });
       } catch (e) { console.error('latido', e.message); }
     }
     return res.status(code || 200).send(txt);
@@ -190,7 +191,11 @@ exports.ubicacion = onRequest({ region: REGION, maxInstances: 5, timeoutSeconds:
     const sp = num(q.speed ?? b.speed ?? co.speed), bt = num(q.batt ?? b.batt ?? (b.battery && b.battery.level));
     if (sp !== null) entry.sp = Math.round(sp * 10) / 10;
     if (bt !== null) entry.bt = Math.round(bt <= 1 ? bt * 100 : bt);
-    if (lat === null || lng === null || Math.abs(lat) > 90 || Math.abs(lng) > 180) return fallo(400, 'faltan lat y lon');
+    if (lat === null || lng === null || Math.abs(lat) > 90 || Math.abs(lng) > 180) { // Traccar manda «latidos» (solo batería y una hora) cuando el GPS está en pausa: se anota, pero no es una ubicación
+      let t0 = q.timestamp ?? b.timestamp; t0 = t0 === undefined || t0 === '' ? null : isNaN(+t0) ? Date.parse(t0) : (+t0 < 1e12 ? +t0 * 1000 : +t0);
+      if (t0 && isFinite(t0)) entry.ed = Math.round((now - t0) / 1000);
+      return cerrar('latido sin ubicación');
+    }
     entry.la = Math.round(lat * 1e5) / 1e5; entry.lo = Math.round(lng * 1e5) / 1e5;
     let ts = q.timestamp ?? b.timestamp ?? lc.timestamp;
     ts = ts === undefined || ts === '' ? now : isNaN(+ts) ? Date.parse(ts) : (+ts < 1e12 ? +ts * 1000 : +ts);
