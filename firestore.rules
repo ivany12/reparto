@@ -128,5 +128,30 @@ service cloud.firestore {
         allow delete: if isStaff(l) || (isRider(l) && k == rkey());
       }
     }
+
+    /* ───────── Fiesta de fin de año (shivos.com.ar/fiesta) ─────────
+       Juego de la fiesta del equipo: sin login, entran por QR y ponen su nombre.
+       Solo nombres, textos cortos y votos; nada sensible. Cada sala es fiesta/{sala}. */
+    match /fiesta/{s} {
+      allow read: if true;
+      allow create, update: if s.size() <= 30 && request.resource.data.keys().size() <= 12;
+      allow delete: if false;
+      match /j/{id} {
+        allow read, delete: if true;
+        allow create, update: if id.size() <= 20 && request.resource.data.keys().hasOnly(['nombre', 'rank', 't'])
+          && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 20
+          && (!('rank' in request.resource.data) || (request.resource.data.rank is list && request.resource.data.rank.size() <= 8));
+      }
+      match /c/{id} {
+        allow read, delete: if true;
+        allow create, update: if id.size() <= 30 && request.resource.data.keys().hasOnly(['r', 'pid', 'txt', 't'])
+          && request.resource.data.txt is string && request.resource.data.txt.size() <= 90;
+      }
+      match /v/{id} {
+        allow read, delete: if true;
+        allow create, update: if id.size() <= 30 && request.resource.data.keys().hasOnly(['r', 'pid', 'a', 't'])
+          && request.resource.data.a is string && request.resource.data.a.size() <= 20;
+      }
+    }
   }
 }
