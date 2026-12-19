@@ -152,6 +152,11 @@ service cloud.firestore {
         allow create, update: if id.size() <= 30 && request.resource.data.keys().hasOnly(['r', 'pid', 'a', 't'])
           && request.resource.data.a is string && request.resource.data.a.size() <= 20;
       }
+      match /m/{id} {
+        allow read, delete: if true;
+        allow create, update: if id.size() <= 30 && request.resource.data.keys().hasOnly(['r', 'pid', 'img', 't'])
+          && request.resource.data.img is string && request.resource.data.img.size() <= 600000;
+      }
     }
   }
 }
