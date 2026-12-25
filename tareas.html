@@ -198,6 +198,41 @@ textarea{width:100%;resize:vertical}
 .dchip:active{transform:scale(.98)}
 .dchip.add{flex:0 0 auto;min-height:62px;padding:0 22px;justify-content:center;border-style:dashed;font-family:var(--hv);font-size:18px;letter-spacing:.04em;color:var(--y2)}
 .mebar{border-left-width:8px}
+/* v4: tablero semanal de tareas (AJUSTES > TAREAS) */
+.tboard{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start}
+.tlib{background:var(--s1);border:2px solid var(--line);border-radius:var(--r);padding:12px;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;display:flex;flex-direction:column;gap:8px;min-width:0}
+.tlib h4,.tweek h4{margin:0;font-family:var(--hv);font-size:16px;letter-spacing:.1em;color:var(--mut);font-weight:400}
+.tlib .tf{display:flex;gap:6px;flex-wrap:wrap}.tlib .tf .mini{height:36px;padding:0 12px;font-size:13px}
+.tlib.over,.tcol.over{border-color:var(--y);background:#1d1700}
+.tweek{min-width:0;display:flex;flex-direction:column;gap:10px}
+.tweek .tbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.tweek .tbar .note{flex:1;min-width:220px}
+.tdays{display:grid;grid-template-columns:repeat(7,minmax(185px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px}
+.tcol{background:var(--s1);border:2px solid var(--line);border-radius:var(--r);padding:8px;display:flex;flex-direction:column;gap:6px;min-height:300px;min-width:0}
+.tcol.today{border-color:#6b5600}
+.tcol header{padding:4px 6px 8px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.tcol header b{display:block;font-family:var(--hv);font-size:21px;letter-spacing:.04em;font-weight:400}
+.tcol header small{color:var(--mut);font-size:12.5px}
+.tcol.today header b::after{content:" · HOY";color:var(--y);font-size:14px}
+.tsec{font-family:var(--hv);font-size:12px;letter-spacing:.1em;color:var(--tc);margin:6px 2px 0}
+.tcard{display:flex;align-items:center;gap:6px;background:var(--s2);border:2px solid var(--line);border-left:6px solid var(--tc,var(--y));border-radius:12px;padding:7px 8px 7px 4px;cursor:grab;position:relative;min-width:0;user-select:none;-webkit-user-select:none}
+.tcard .grip{color:var(--mut);font-size:16px;letter-spacing:-3px;padding:8px 5px;touch-action:none;cursor:grab;flex:none;line-height:1}
+.tcard .tt{flex:1;min-width:0;cursor:pointer}
+.tcard .tt b{display:block;font-size:15px;line-height:1.15;overflow-wrap:anywhere}
+.tcard .tt small{display:block;color:var(--mut);font-size:12px}
+.tcard .tx{width:30px;height:30px;border-radius:9px;background:var(--s3);color:var(--mut);font-size:20px;line-height:1;flex:none}
+.tcard .tx:hover{color:var(--bad)}
+.tcard.off{opacity:.45}
+.tcard.lib{flex-wrap:wrap}
+.tcard .dp{display:flex;gap:4px;flex-basis:100%;padding-left:22px}
+.tcard .dp button{flex:1;min-width:0;height:32px;border-radius:8px;background:var(--s3);color:var(--mut);font-weight:700;font-size:13px}
+.tcard .dp button.on{background:var(--y);color:#000}
+.tadd{border:2px dashed var(--line);border-radius:12px;min-height:42px;color:var(--mut);font-weight:700;font-size:14px;margin-top:auto}
+.tadd:hover{border-color:var(--y);color:var(--y2)}
+.tempty{color:var(--mut);font-size:13px;text-align:center;padding:22px 6px;border:2px dashed var(--line);border-radius:12px}
+.tgh{position:fixed;z-index:300;pointer-events:none;transform:rotate(-2deg);box-shadow:0 14px 34px rgba(0,0,0,.65);opacity:.96;border-color:var(--y)}
+.tgh .dp{display:none}
+body.dragging,body.dragging *{cursor:grabbing!important}
+@media(max-width:1100px){.tboard{grid-template-columns:minmax(0,1fr)}.tlib{position:static;max-height:44vh}}
 </style>
 
 </head><body>
@@ -794,6 +829,40 @@ document.addEventListener('input',ev=>{
   if(ev.target.id==='qty')m.qty=ev.target.value;
 });
 
+/* ---------- arrastrar tareas a los días (AJUSTES > TAREAS) ---------- */
+const DRAG={st:null,swallow:false};
+function dragBoard(){return S.view==='ajustes'&&S.unlocked&&S.adminTab==='tareas'&&!S.modal}
+function dragTarget(x,y){const e=document.elementsFromPoint(x,y).find(n=>n.dataset&&n.dataset.drop!==undefined);return e||null}
+function dragMark(el){document.querySelectorAll('[data-drop].over').forEach(n=>{if(n!==el)n.classList.remove('over')});if(el)el.classList.add('over')}
+function dragScroll(){const d=DRAG.st;if(!d||!d.moved)return;if(d.cy>innerHeight-70)window.scrollBy(0,16);else if(d.cy<70)window.scrollBy(0,-16);const w=document.querySelector('.tdays');if(w){const r=w.getBoundingClientRect();if(d.cy>r.top&&d.cy<r.bottom){if(d.cx>r.right-60)w.scrollLeft+=18;else if(d.cx<r.left+60)w.scrollLeft-=18}}d.raf=requestAnimationFrame(dragScroll)}
+function dragEnd(){const d=DRAG.st;if(!d)return;if(d.raf)cancelAnimationFrame(d.raf);if(d.ghost)d.ghost.remove();document.body.classList.remove('dragging');dragMark(null);DRAG.st=null}
+document.addEventListener('pointerdown',ev=>{
+  if(!dragBoard()||ev.button>0)return;
+  const c=ev.target.closest('.tcard');if(!c||ev.target.closest('[data-nodrag]'))return;
+  if(ev.pointerType!=='mouse'&&!ev.target.closest('.grip'))return;   /* con el dedo se arrastra desde el agarre ⋮⋮ para poder scrollear */
+  DRAG.st={id:c.dataset.id,from:c.dataset.from,x:ev.clientX,y:ev.clientY,cx:ev.clientX,cy:ev.clientY,el:c,ghost:null,pid:ev.pointerId,moved:false,raf:0};
+});
+document.addEventListener('pointermove',ev=>{
+  const d=DRAG.st;if(!d||ev.pointerId!==d.pid)return;
+  d.cx=ev.clientX;d.cy=ev.clientY;
+  if(!d.moved){
+    if(Math.hypot(d.cx-d.x,d.cy-d.y)<7)return;
+    d.moved=true;const g=d.el.cloneNode(true);g.classList.add('tgh');g.style.width=Math.min(Math.max(d.el.offsetWidth,170),260)+'px';document.body.appendChild(g);d.ghost=g;
+    document.body.classList.add('dragging');d.raf=requestAnimationFrame(dragScroll);
+  }
+  d.ghost.style.left=(d.cx-28)+'px';d.ghost.style.top=(d.cy-22)+'px';
+  dragMark(dragTarget(d.cx,d.cy));
+  if(ev.cancelable)ev.preventDefault();
+},{passive:false});
+document.addEventListener('pointerup',ev=>{
+  const d=DRAG.st;if(!d||ev.pointerId!==d.pid)return;
+  const moved=d.moved,tg=moved?dragTarget(ev.clientX,ev.clientY):null,id=d.id,from=d.from;
+  dragEnd();
+  if(moved){DRAG.swallow=true;setTimeout(()=>{DRAG.swallow=false},0);if(tg)dropTask(id,from,tg.dataset.drop,!!(ev.ctrlKey||ev.altKey||ev.shiftKey||S.copyMode))}
+});
+document.addEventListener('pointercancel',ev=>{if(DRAG.st&&ev.pointerId===DRAG.st.pid)dragEnd()});
+document.addEventListener('click',ev=>{if(DRAG.swallow){ev.stopPropagation();ev.preventDefault();DRAG.swallow=false}},true);
+
 /* ---------- bloqueo de sesión ---------- */
 let lockT=null,sessT=null;
 function armLock(){clearTimeout(lockT);lockT=setTimeout(()=>{if(S.unlocked){S.unlocked=false;if(S.view!=='hoy'){S.view='hoy';render()}}},4*60e3)}
@@ -1017,8 +1086,7 @@ function viewAjustes(){
   const tabs=`<div class="toolbar">${[['tareas','TAREAS'],['equipo','EQUIPO'],['recepcion','RECEPCIÓN'],['general','GENERAL']].map(([v,l])=>`<button class="mini ${S.adminTab===v?'on':''}" data-act="atab" data-v="${v}">${l}</button>`).join('')}</div>`;
   let b='';
   if(S.adminTab==='tareas'){
-    const ts=[...(S.cfg.tasks||[])].sort((a,z)=>turnoIdx(a.turno)-turnoIdx(z.turno)||(a.order||0)-(z.order||0));
-    b=`<div class="toolbar"><button class="mini on" data-act="tnew">+ NUEVA TAREA</button></div><div class="tblw">${ts.map(t=>`<div class="listrow"><div class="g"><b style="${t.active===false||!turnoOn(t.turno)?'opacity:.4':''}">${esc(shortOf(t))}</b><small>${esc(t.name)} · ${esc(((S.cfg.turnos||[]).find(x=>x.id===t.turno)||{}).nombre||'')}${turnoOn(t.turno)?'':' (apagado)'} · ${t.est||0} min${t.unit?' · sale en '+esc(UNITS[t.unit]||t.unit):''}${t.inLabel?' · pide cantidad al arrancar':''}${(t.steps||[]).length?' · '+t.steps.length+' pasos':''}${t.photo==='out'?' · foto':''} · ${DORDER.filter(d=>(t.days||[]).includes(d)).map(d=>DL[d]).join(' ')||'sin días'}</small></div><button class="tog ${t.active===false?'':'on'}" data-act="tact" data-id="${esc(t.id)}" aria-label="Activa"></button><button class="mini" data-act="tedit" data-id="${esc(t.id)}">EDITAR</button></div>`).join('')}</div>`;
+    b=viewTareasBoard();
   }else if(S.adminTab==='equipo'){
     b=`<div class="toolbar"><button class="mini on" data-act="snew">+ SUMAR PERSONA</button></div><div class="tblw">${(S.cfg.staff||[]).map(s=>`<div class="listrow"><span class="av" style="background:${esc(s.color)}">${esc(initials(s.name))}</span><div class="g"><b style="${s.active===false?'opacity:.4':''}">${esc(s.name)}</b><small>${s.pinHash?'PIN personal cargado':'<span class="neg">sin PIN: no puede entrar</span>'} · ${(s.days&&s.days.length)?DORDER.filter(d=>s.days.includes(d)).map(d=>DL[d]).join(' '):'todos los días'}</small></div><button class="mini" data-act="spin" data-id="${esc(s.id)}">${s.pinHash?'CAMBIAR PIN':'PONER PIN'}</button><button class="tog ${s.active===false?'':'on'}" data-act="sact" data-id="${esc(s.id)}" aria-label="Activo"></button><button class="mini" data-act="sedit" data-id="${esc(s.id)}">EDITAR</button></div>`).join('')}</div>`;
   }else if(S.adminTab==='recepcion'){
@@ -1030,6 +1098,54 @@ function viewAjustes(){
     <div class="panel"><h4>SEGURIDAD</h4><div style="max-width:260px"><button class="btn sm" data-act="pinchange">CAMBIAR MI PIN (IVAN)</button></div></div>`;
   }
   return `<main style="padding-bottom:50px">${tabs}${b}</main>`;
+}
+/* ---------- tablero semanal: se arrastran las tareas a los días ---------- */
+const TCOL=['#FF8A3D','#F1BB00','#4FC3F7','#B388FF','#4ADE80'];
+const tcol=id=>TCOL[turnoIdx(id)%TCOL.length];
+const turnoName=id=>((S.cfg.turnos||[]).find(x=>x.id===id)||{}).nombre||'';
+const taskLive=t=>t.active!==false&&turnoOn(t.turno);
+function tcardDay(t,day){
+  const off=!taskLive(t);
+  return `<div class="tcard ${off?'off':''}" data-id="${esc(t.id)}" data-from="${day}" style="--tc:${tcol(t.turno)}"><span class="grip" aria-hidden="true">⋮⋮</span><div class="tt" data-act="tedit" data-id="${esc(t.id)}"><b>${esc(shortOf(t))}</b><small>${t.est?'~'+esc(t.est)+' min':''}${off?(t.est?' · ':'')+(t.active===false?'apagada':'turno apagado'):''}</small></div><button class="tx" data-nodrag data-act="trmday" data-id="${esc(t.id)}" data-d="${day}" aria-label="Sacar de este día">×</button></div>`;
+}
+function tcardLib(t){
+  const off=!taskLive(t),n=(t.days||[]).length;
+  return `<div class="tcard lib ${off?'off':''}" data-id="${esc(t.id)}" data-from="lib" style="--tc:${tcol(t.turno)}"><span class="grip" aria-hidden="true">⋮⋮</span><div class="tt" data-act="tedit" data-id="${esc(t.id)}"><b>${esc(shortOf(t))}</b><small>${esc(turnoName(t.turno))}${turnoOn(t.turno)?'':' (apagado)'}${t.est?' · ~'+esc(t.est)+' min':''}${t.active===false?' · apagada':''}${n?'':' · <span style="color:var(--warn)">sin día</span>'}</small></div><div class="dp" data-nodrag>${DORDER.map(d=>`<button class="${(t.days||[]).includes(d)?'on':''}" data-act="tdtog" data-id="${esc(t.id)}" data-d="${d}" aria-label="${DIAS[d]}">${DL[d]}</button>`).join('')}</div></div>`;
+}
+function viewTareasBoard(){
+  const turnos=S.cfg.turnos||[];
+  const ts=[...(S.cfg.tasks||[])].sort((a,z)=>turnoIdx(a.turno)-turnoIdx(z.turno)||(a.order||0)-(z.order||0));
+  const f=S.tfilter||'all',today=dObj(S.date).getDay();
+  const nodia=ts.filter(t=>taskLive(t)&&!(t.days||[]).length).length;
+  const lib=ts.filter(t=>f==='all'?true:f==='nodia'?(taskLive(t)&&!(t.days||[]).length):t.turno===f);
+  const chips=[['all','TODAS'],...turnos.map(t=>[t.id,t.nombre.toUpperCase()]),['nodia','SIN DÍA'+(nodia?' · '+nodia:'')]].map(([v,l])=>`<button class="mini ${f===v?'on':''}" data-act="tfil" data-v="${esc(v)}">${esc(l)}</button>`).join('');
+  const cols=DORDER.map(day=>{
+    const items=ts.filter(t=>(t.days||[]).includes(day)&&turnoOn(t.turno));
+    const mins=items.filter(taskLive).reduce((a,t)=>a+(t.est||0),0);
+    let body='',last=null;
+    for(const t of items){if(t.turno!==last){last=t.turno;body+=`<div class="tsec" style="--tc:${tcol(t.turno)}">${esc(turnoName(t.turno).toUpperCase())}</div>`}body+=tcardDay(t,day)}
+    if(!items.length)body=`<div class="tempty">Arrastrá tareas acá</div>`;
+    return `<section class="tcol ${day===today?'today':''}" data-drop="${day}"><header><b>${DIAS[day].toUpperCase()}</b><small>${items.length?items.length+(items.length===1?' tarea':' tareas')+(mins?' · '+fmtDur(mins):''):'sin tareas'}</small></header>${body}<button class="tadd" data-act="tnew" data-d="${day}">+ Nueva tarea</button></section>`;
+  }).join('');
+  return `<div class="tboard">
+    <aside class="tlib" data-drop="lib"><h4>TODAS LAS TAREAS</h4><div class="tf">${chips}</div><button class="mini on" data-act="tnew">+ NUEVA TAREA</button>${lib.length?lib.map(tcardLib).join(''):'<div class="tempty">No hay tareas en este filtro</div>'}</aside>
+    <div class="tweek"><div class="tbar"><p class="note">Arrastrá las tareas de la lista a los días, o tocá las letras (L M X J V S D) para prender o apagar un día. Entre días, arrastrar <b>mueve</b>; con <b>Ctrl</b> (o el botón) <b>copia</b>. La ✕ o volver a la lista la saca del día. Tocá el nombre para editar.</p><button class="mini ${S.copyMode?'on':''}" data-act="tcopy">ARRASTRAR ENTRE DÍAS: ${S.copyMode?'COPIA':'MUEVE'}</button></div><div class="tdays">${cols}</div></div>
+  </div>`;
+}
+function dropTask(id,from,to,copy){
+  const tasks=S.cfg.tasks||[],t=tasks.find(x=>x.id===id);if(!t)return;
+  let days=[...(t.days||[])],msg='';
+  if(to==='lib'){
+    if(from==='lib')return;
+    days=days.filter(x=>x!==+from);msg=shortOf(t)+': sacada del '+DIAS[+from].toLowerCase();
+  }else{
+    const dd=+to;if(from!=='lib'&&+from===dd)return;
+    const had=days.includes(dd);
+    if(from!=='lib'&&!copy)days=days.filter(x=>x!==+from);
+    if(!days.includes(dd))days.push(dd);
+    msg=had?shortOf(t)+' ya estaba el '+DIAS[dd].toLowerCase():shortOf(t)+': '+(from==='lib'||copy?'sumada al ':'pasada al ')+DIAS[dd].toLowerCase();
+  }
+  saveCfg({tasks:tasks.map(x=>x.id===id?Object.assign({},x,{days}):x)},msg);
 }
 function mTedit(m){
   const t=m.t;
@@ -1049,8 +1165,9 @@ function mTedit(m){
   <label>Rendimiento máximo posible (%)<input id="f_ymax" inputmode="numeric" value="${pc(t.yMax)}"></label>
   <label>Kg que pesa cada unidad de salida<input id="f_outkg" inputmode="decimal" value="${esc(t.outKg||'')}" placeholder="Ej: 0,12 (medallón de 120 g)"></label>
   <label>Cantidad máxima razonable (alerta)<input id="f_max" inputmode="decimal" value="${esc(t.max||'')}"></label></div>
+  <div class="listrow" style="padding-inline:0"><div class="g"><b>Tarea activa</b><small>Apagada: no aparece en ningún día</small></div><button class="tog ${t.active===false?'':'on'}" data-act="tmact" aria-label="Tarea activa"></button></div>
   <div><div class="lbl" style="margin-bottom:8px">DÍAS EN QUE APARECE</div><div class="days">${DORDER.map(d=>`<button data-act="tday" data-d="${d}" class="${(t.days||[]).includes(d)?'on':''}">${DL[d]}</button>`).join('')}</div></div>
-  <div class="row"><button class="btn ghost" data-act="mclose">CANCELAR</button><button class="btn" data-act="tsave">GUARDAR</button></div></div>`;
+  <div class="row"><button class="btn ghost" data-act="mclose">CANCELAR</button><button class="btn" data-act="tsave">GUARDAR</button></div>${m.isNew?'':'<button class="linkb" data-act="tdup" style="align-self:center">Duplicar esta tarea</button>'}</div>`;
 }
 function mSedit(m){
   const s=m.s;
@@ -1090,7 +1207,13 @@ function adminAct(a,d,b){
     case 'tact':saveCfg({tasks:S.cfg.tasks.map(x=>x.id===d.id?Object.assign({},x,{active:x.active===false}):x)});break;
     case 'sact':saveCfg({staff:S.cfg.staff.map(x=>x.id===d.id?Object.assign({},x,{active:x.active===false}):x)});break;
     case 'spin':openModal({type:'pinset',pin:'',emp:d.id});break;
-    case 'tnew':openModal({type:'tedit',isNew:true,t:{id:'t'+Date.now().toString(36),name:'',turno:(S.cfg.turnos[0]||{}).id,station:'Cocina',est:15,unit:'',order:(S.cfg.tasks||[]).length*10+10,days:[2,3,4,5],active:true,steps:[],photo:'',inLabel:'',inUnit:'',yMin:0,yMax:0,outKg:0,max:0}});break;
+    case 'tfil':S.tfilter=d.v;render();break;
+    case 'tcopy':S.copyMode=!S.copyMode;render();break;
+    case 'tdtog':{const dd=+d.d;saveCfg({tasks:S.cfg.tasks.map(x=>{if(x.id!==d.id)return x;const days=(x.days||[]).includes(dd)?x.days.filter(k=>k!==dd):[...(x.days||[]),dd];return Object.assign({},x,{days})})});break}
+    case 'trmday':{const dd=+d.d;saveCfg({tasks:S.cfg.tasks.map(x=>x.id===d.id?Object.assign({},x,{days:(x.days||[]).filter(k=>k!==dd)}):x)},'Sacada del '+DIAS[dd].toLowerCase());break}
+    case 'tmact':readTedit();m.t.active=m.t.active===false;renderModal();break;
+    case 'tdup':{readTedit();const t=JSON.parse(JSON.stringify(m.t));t.id='t'+Date.now().toString(36);t.name=t.name+' (copia)';if(t.short)t.short=(t.short+' 2').slice(0,24);t.order=(S.cfg.tasks||[]).length*10+10;openModal({type:'tedit',isNew:true,t});toast('Copia lista: cambiale lo que haga falta y guardá');break}
+    case 'tnew':openModal({type:'tedit',isNew:true,t:{id:'t'+Date.now().toString(36),name:'',turno:((S.cfg.turnos||[]).find(x=>!x.off)||S.cfg.turnos[0]||{}).id,station:'Cocina',est:15,unit:'',order:(S.cfg.tasks||[]).length*10+10,days:d.d!==undefined?[+d.d]:[],active:true,steps:[],photo:'',inLabel:'',inUnit:'',yMin:0,yMax:0,outKg:0,max:0}});break;
     case 'tedit':{const t=S.cfg.tasks.find(x=>x.id===d.id);openModal({type:'tedit',t:JSON.parse(JSON.stringify(t))});break}
     case 'tday':{readTedit();const t=m.t,dd=+d.d;t.days=t.days||[];const i=t.days.indexOf(dd);i>=0?t.days.splice(i,1):t.days.push(dd);renderModal();break}
     case 'tsave':{readTedit();const t=m.t;if(!t.name){toast('Falta el nombre');break}
