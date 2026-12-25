@@ -206,7 +206,7 @@ textarea{width:100%;resize:vertical}
 .tlib.over,.tcol.over{border-color:var(--y);background:#1d1700}
 .tweek{min-width:0;display:flex;flex-direction:column;gap:10px}
 .tweek .tbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.tweek .tbar .note{flex:1;min-width:220px}
-.tdays{display:grid;grid-template-columns:repeat(7,minmax(185px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px}
+.tdays{display:grid;grid-template-columns:repeat(var(--nd,7),minmax(185px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px}
 .tcol{background:var(--s1);border:2px solid var(--line);border-radius:var(--r);padding:8px;display:flex;flex-direction:column;gap:6px;min-height:300px;min-width:0}
 .tcol.today{border-color:#6b5600}
 .tcol header{padding:4px 6px 8px;border-bottom:1px solid var(--line);margin-bottom:2px}
@@ -1119,7 +1119,10 @@ function viewTareasBoard(){
   const nodia=ts.filter(t=>taskLive(t)&&!(t.days||[]).length).length;
   const lib=ts.filter(t=>f==='all'?true:f==='nodia'?(taskLive(t)&&!(t.days||[]).length):t.turno===f);
   const chips=[['all','TODAS'],...turnos.map(t=>[t.id,t.nombre.toUpperCase()]),['nodia','SIN DÍA'+(nodia?' · '+nodia:'')]].map(([v,l])=>`<button class="mini ${f===v?'on':''}" data-act="tfil" data-v="${esc(v)}">${esc(l)}</button>`).join('');
-  const cols=DORDER.map(day=>{
+  /* lunes a viernes por defecto; sábado y domingo aparecen solos si hay tareas esos días (de un turno prendido) o con el botón */
+  const wkTasks=ts.some(t=>turnoOn(t.turno)&&(t.days||[]).some(d=>d===6||d===0));
+  const showDays=wkTasks||S.showWeekend?DORDER:[1,2,3,4,5];
+  const cols=showDays.map(day=>{
     const items=ts.filter(t=>(t.days||[]).includes(day)&&turnoOn(t.turno));
     const mins=items.filter(taskLive).reduce((a,t)=>a+(t.est||0),0);
     let body='',last=null;
@@ -1129,7 +1132,7 @@ function viewTareasBoard(){
   }).join('');
   return `<div class="tboard">
     <aside class="tlib" data-drop="lib"><h4>TODAS LAS TAREAS</h4><div class="tf">${chips}</div><button class="mini on" data-act="tnew">+ NUEVA TAREA</button>${lib.length?lib.map(tcardLib).join(''):'<div class="tempty">No hay tareas en este filtro</div>'}</aside>
-    <div class="tweek"><div class="tbar"><p class="note">Arrastrá las tareas de la lista a los días, o tocá las letras (L M X J V S D) para prender o apagar un día. Entre días, arrastrar <b>mueve</b>; con <b>Ctrl</b> (o el botón) <b>copia</b>. La ✕ o volver a la lista la saca del día. Tocá el nombre para editar.</p><button class="mini ${S.copyMode?'on':''}" data-act="tcopy">ARRASTRAR ENTRE DÍAS: ${S.copyMode?'COPIA':'MUEVE'}</button></div><div class="tdays">${cols}</div></div>
+    <div class="tweek"><div class="tbar"><p class="note">Arrastrá las tareas de la lista a los días, o tocá las letras (L M X J V S D) para prender o apagar un día. Entre días, arrastrar <b>mueve</b>; con <b>Ctrl</b> (o el botón) <b>copia</b>. La ✕ o volver a la lista la saca del día. Tocá el nombre para editar.</p><button class="mini ${S.copyMode?'on':''}" data-act="tcopy">ARRASTRAR ENTRE DÍAS: ${S.copyMode?'COPIA':'MUEVE'}</button>${wkTasks?'':`<button class="mini ${S.showWeekend?'on':''}" data-act="tweekend">${S.showWeekend?'OCULTAR SÁB Y DOM':'+ SÁB Y DOM'}</button>`}</div><div class="tdays" style="--nd:${showDays.length}">${cols}</div></div>
   </div>`;
 }
 function dropTask(id,from,to,copy){
@@ -1209,6 +1212,7 @@ function adminAct(a,d,b){
     case 'spin':openModal({type:'pinset',pin:'',emp:d.id});break;
     case 'tfil':S.tfilter=d.v;render();break;
     case 'tcopy':S.copyMode=!S.copyMode;render();break;
+    case 'tweekend':S.showWeekend=!S.showWeekend;render();break;
     case 'tdtog':{const dd=+d.d;saveCfg({tasks:S.cfg.tasks.map(x=>{if(x.id!==d.id)return x;const days=(x.days||[]).includes(dd)?x.days.filter(k=>k!==dd):[...(x.days||[]),dd];return Object.assign({},x,{days})})});break}
     case 'trmday':{const dd=+d.d;saveCfg({tasks:S.cfg.tasks.map(x=>x.id===d.id?Object.assign({},x,{days:(x.days||[]).filter(k=>k!==dd)}):x)},'Sacada del '+DIAS[dd].toLowerCase());break}
     case 'tmact':readTedit();m.t.active=m.t.active===false;renderModal();break;
