@@ -185,6 +185,19 @@ td.nm{white-space:normal;min-width:180px;font-weight:600}
 tr.dim{opacity:.45}
 textarea{width:100%;resize:vertical}
 .sheet textarea,.sheet input{width:100%}
+/* v3: varias personas a la vez en la misma tablet */
+.dock{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.dchip{flex:1 1 180px;max-width:260px;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:18px;background:var(--s1);border:2px solid var(--line);text-align:left}
+.dchip .av{width:46px;height:46px;font-size:22px}
+.dchip .dg{display:block;min-width:0;flex:1}
+.dchip b{display:block;font-size:17px;line-height:1.1}
+.dchip small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dchip .tm{font-size:22px;margin-left:auto;flex:none}
+.dchip.act small{color:var(--y2)}
+.dchip.on{border-color:var(--y);background:#1d1700}
+.dchip:active{transform:scale(.98)}
+.dchip.add{flex:0 0 auto;min-height:62px;padding:0 22px;justify-content:center;border-style:dashed;font-family:var(--hv);font-size:18px;letter-spacing:.04em;color:var(--y2)}
+.mebar{border-left-width:8px}
 </style>
 
 </head><body>
@@ -226,7 +239,7 @@ const dObj=s=>new Date(s+'T12:00:00');
 const addDays=(s,n)=>{const d=dObj(s);d.setDate(d.getDate()+n);return ymd(d)};
 const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 
-const S={db:null,dl:null,as:null,cfg:null,cfgLoaded:false,cfgErr:'',date:opDate(),runs:{},att:{},recs:{},sync:'cache',q:[],retrying:false,view:'hoy',turno:'all',unlocked:false,modal:null,stats:null,rev:null,range:30,sort:{k:'n',d:-1},statsTab:'tareas',adminTab:'tareas',dbNull:false,me:null,cur:null,fails:{},clk:'local',camCtx:null};
+const S={db:null,dl:null,as:null,cfg:null,cfgLoaded:false,cfgErr:'',date:opDate(),runs:{},att:{},recs:{},sync:'cache',q:[],retrying:false,view:'hoy',turno:'all',unlocked:false,modal:null,stats:null,rev:null,range:30,sort:{k:'n',d:-1},statsTab:'tareas',adminTab:'tareas',dbNull:false,me:null,picking:false,cur:null,fails:{},clk:'local',camCtx:null};
 
 async function calib(){
   for(const u of [location.href.split('#')[0],'index.html']){
@@ -251,6 +264,8 @@ const baseId=id=>String(id).split('~')[0];
 /* ---------- config helpers ---------- */
 const turnoIdx=id=>Math.max(0,(S.cfg.turnos||[]).findIndex(t=>t.id===id));
 const staffBy=id=>(S.cfg.staff||[]).find(s=>s.id===id);
+/* un turno apagado (off) no muestra sus tareas en HOY: se prende de nuevo en AJUSTES > GENERAL */
+const turnoOn=id=>{const t=(S.cfg.turnos||[]).find(x=>x.id===id);return !(t&&t.off)};
 const cfgTask=id=>(S.cfg.tasks||[]).find(t=>t.id===baseId(id));
 /* título corto de cada tarea (2 palabras): el que se edita en AJUSTES; si no hay, uno de fábrica o un recorte del nombre */
 const SHORT_DEF={p_tomate:'Tomate',p_cebbrun:'Cebolla brunoise',p_cebcar:'Cebolla caramelizar',p_alioli:'Alioli',p_salshivos:"Salsa Shivo's",p_lechuga:'Lechuga',p_rucula:'Rúcula',p_crispy:'Cebolla crispy',p_panceta:'Panceta',p_provoleta:'Provoleta',p_med120:'Medallón 120',p_med90:'Medallón 90',t_conteo:'Conteo físico',t_recibir:'Recibir mercadería',t_apertura:'Apertura',t_mise:'Mise en place',t_salon:'Armar salón',t_pan:'Control pan',t_cconteo:'Conteo rápido',t_mermas:'Cargar mermas',t_plancha:'Limpiar plancha',t_freidoras:'Limpiar freidoras',t_campana:'Limpiar campana',t_csalon:'Cerrar salón',t_basura:'Basura'};
@@ -311,7 +326,7 @@ function subCfg(){
 /* ---------- tareas del día ---------- */
 function dayItems(){
   const wd=dObj(S.date).getDay(),cfg=S.cfg;
-  const sched=(cfg.tasks||[]).filter(t=>t.active!==false&&(t.days||[]).includes(wd));
+  const sched=(cfg.tasks||[]).filter(t=>t.active!==false&&turnoOn(t.turno)&&(t.days||[]).includes(wd));
   const ids=new Set(sched.map(t=>t.id));
   const arr=sched.map(t=>({id:t.id,name:t.name,short:shortOf(t),turno:t.turno,est:t.est,unit:t.unit,station:t.station,order:t.order||0,run:S.runs[t.id]||null}));
   for(const id of Object.keys(S.runs)){if(!ids.has(id)){const r=S.runs[id];const b=cfgTask(id);arr.push({id,name:r.name,short:shortOf(b)||r.name,turno:r.turno,est:r.est,unit:r.unit,station:r.station,order:(b?b.order||0:9999)+(id.includes('~')?0.5:0),extra:!ids.has(baseId(id)),tanda:id.includes('~'),run:r})}}
@@ -336,8 +351,9 @@ function render(){
   if(S.dbNull){app.innerHTML=shell('<div class="empty"><h3 class="hv" style="font-size:28px;color:var(--y)">SIN BASE DE DATOS</h3><p style="margin-top:8px">No se pudo conectar con la base de datos. Revisá el internet y recargá la página.</p></div>');return}
   if(!S.cfg){app.innerHTML=shell('<div class="empty"><h3 class="hv" style="font-size:28px;color:var(--y)">FALTA LA CONFIGURACIÓN</h3><p style="margin-top:8px">No encuentro empleados ni tareas cargados'+(S.cfgErr?' ('+esc(S.cfgErr)+')':'')+'. Pedile a Claude que cargue la configuración inicial.</p></div>');return}
   let body='';
+  if(!S.me)S.picking=false;
   if(S.view==='hoy'){
-    if(!S.me)body=viewWho();
+    if(!S.me||S.picking)body=viewWho();
     else{const cr=S.cur&&S.runs[S.cur];body=(cr&&isAct(cr)&&cr.empId===S.me.id)?viewTarea(cr):viewHoy()}
   }
   else if(S.unlocked){body=S.view==='stats'?viewStats():S.view==='rev'?viewRev():viewAjustes()}
@@ -347,8 +363,7 @@ function render(){
 }
 function shell(body){
   const si=syncInfo(),d=dObj(S.date),nrev=S.rev&&S.rev.items?S.rev.items.length:0;
-  const mid=S.me&&S.view==='hoy'?`<div class="dayc"><div class="who">${avatar(S.me.id,S.me.name)}<div class="d" style="text-align:left;font-size:24px">${esc(S.me.name.toUpperCase())}<small>${att0(S.me.id)?'Ingresó '+hhmm(att0(S.me.id).i):''}</small></div></div></div>`
-    :`<div class="dayc"><div class="d">${DIAS[d.getDay()].toUpperCase()} ${d.getDate()} ${MESES[d.getMonth()]}<small id="clock"></small></div></div>`;
+  const mid=`<div class="dayc"><div class="d">${DIAS[d.getDay()].toUpperCase()} ${d.getDate()} ${MESES[d.getMonth()]}<small id="clock"></small></div></div>`;
   return `<header class="top">
     <div class="brand"><b>SHIVO'S</b><small>COCINA</small></div>
     ${mid}
@@ -360,10 +375,34 @@ function shell(body){
       <button class="navb ${S.view==='ajustes'?'on':''}" data-act="nav" data-v="ajustes">AJUSTES</button>
     </div>
   </header>
-  <div class="tape"></div>${body}`;
+  <div class="tape"></div>${dockHtml()}${body}`;
 }
 function att0(id){const a=S.att[id];if(!a||!a.segs||!a.segs.length)return null;return a.segs[0]}
 function attOpen(id){const a=S.att[id];if(!a||!a.segs||!a.segs.length)return null;const l=a.segs[a.segs.length-1];return l.o?null:l}
+
+/* ---------- barra de personas: varias a la vez en la misma tablet ---------- */
+function insideStaff(){
+  const l=(S.cfg.staff||[]).filter(s=>s.active!==false&&attOpen(s.id)).sort((a,b)=>attOpen(a.id).i-attOpen(b.id).i);
+  if(S.me&&!l.some(s=>s.id===S.me.id)){const s=staffBy(S.me.id);if(s)l.push(s)}
+  return l;
+}
+function dockHtml(){
+  if(!S.cfg||!S.me||S.picking||S.view!=='hoy')return '';
+  const runs=Object.values(S.runs);
+  const chips=insideStaff().map(s=>{
+    const act=runs.find(r=>r.empId===s.id&&isAct(r));
+    const dn=runs.filter(r=>r.empId===s.id&&r.status==='hecha'&&r.rev!=='anulada').length;
+    const sub=act?(act.status==='pausada'?'En pausa · ':'')+(shortOf(cfgTask(act.taskId))||act.name||''):(dn?'Libre · '+dn+(dn===1?' hecha':' hechas'):'Libre');
+    return `<button class="dchip ${S.me.id===s.id?'on':''} ${act?'act':''}" data-act="focus" data-e="${esc(s.id)}">${avatar(s.id,s.name)}<span class="dg"><b>${esc(s.name)}</b><small>${esc(sub)}</small></span>${act?`<span class="tm" data-tm="${esc(act.taskId)}">0:00</span>`:''}</button>`;
+  }).join('');
+  return `<div class="dock">${chips}<button class="dchip add" data-act="join">+ SUMARME</button></div>`;
+}
+/* cambia de persona sin pedir PIN (solo mientras la tablet está en uso; si estuvo quieta, se bloquea y pide PIN) */
+function focusOn(s){
+  S.me={id:s.id,name:s.name};
+  const mine=Object.values(S.runs).find(r=>r.empId===s.id&&isAct(r));S.cur=mine?mine.taskId:null;
+  S.picking=false;S.whoAll=false;armSess();render();
+}
 
 /* ---------- pantalla: ¿quién sos? ---------- */
 function viewWho(){
@@ -373,20 +412,21 @@ function viewWho(){
   const hasDays=all.some(s=>s.days&&s.days.length),rest=all.filter(s=>!todayOk(s));
   const staff=S.whoAll?all:all.filter(todayOk);
   const busyBy={};for(const r of Object.values(S.runs)){if(isAct(r)&&r.empId)busyBy[r.empId]=r.name}
-  return `<div class="who-h"><h1>¿QUIÉN SOS?</h1><p class="note" style="margin-top:8px">Tocá tu nombre y poné tu PIN. Tu ingreso queda marcado con la hora.</p></div>
+  return `${S.me?`<div style="margin-bottom:6px"><button class="mini" data-act="unpick">‹ VOLVER</button></div>`:''}<div class="who-h"><h1>${S.me?'SUMAR PERSONA':'¿QUIÉN SOS?'}</h1><p class="note" style="margin-top:8px">${S.me?'Tocá tu nombre y poné tu PIN. Los que ya están adentro entran directo.':'Tocá tu nombre y poné tu PIN. Tu ingreso queda marcado con la hora.'}</p></div>
   <div class="tiles" style="max-width:1000px;margin:0 auto">${staff.map(s=>{const o=attOpen(s.id);return `<button class="tile big" data-act="who" data-e="${esc(s.id)}"><span class="av" style="background:${esc(s.color)}">${esc(initials(s.name))}</span>${esc(s.name)}${busyBy[s.id]?`<small>haciendo: ${esc(busyBy[s.id])}</small>`:o?`<small>en el local desde ${hhmm(o.i)}</small>`:''}</button>`}).join('')}</div>${rest.length?`<div style="text-align:center;margin-top:18px"><button class="mini" data-act="whoall">${S.whoAll?'OCULTAR OTRAS PERSONAS':'+ VER MÁS PERSONAS'}</button></div>`:''}`;
 }
 
 /* ---------- pantalla: HOY (con sesión) ---------- */
 function viewHoy(){
-  const all=dayItems(),turnos=S.cfg.turnos||[];
+  const all=dayItems(),turnos=(S.cfg.turnos||[]).filter(t=>!t.off);
+  if(S.turno!=='all'&&!turnoOn(S.turno))S.turno='all';
   const sel=S.turno==='all'?all:all.filter(i=>i.turno===S.turno);
   const active=sel.filter(i=>isAct(i.run));
   const pend=sel.filter(i=>stOf(i)==='pendiente');
   const done=sel.filter(i=>['hecha','omitida','anulada'].includes(stOf(i)));
   const cnt=id=>{const a=id==='all'?all:all.filter(i=>i.turno===id);return a.filter(i=>stOf(i)==='pendiente'||isAct(i.run)).length};
   const tabs=`<div class="turnos"><button class="tb ${S.turno==='all'?'on':''}" data-act="turno" data-v="all">TODO EL DÍA <em>${cnt('all')}</em></button>`+turnos.map(t=>`<button class="tb ${S.turno===t.id?'on':''}" data-act="turno" data-v="${esc(t.id)}">${esc(t.nombre.toUpperCase())} ${t.hora?`<small>${esc(t.hora)}</small>`:''}<em>${cnt(t.id)}</em></button>`).join('')+`</div>`;
-  const bar=`<div class="mebar"><div><b class="nm">${esc(S.me.name)}</b><small>${att0(S.me.id)?'Ingresaste a las '+hhmm(att0(S.me.id).i):''}</small></div><span class="sp"></span><button class="mini" data-act="swap">CAMBIAR PERSONA</button><button class="mini" data-act="out">TERMINÉ MI TURNO</button></div>`;
+  const bar=`<div class="mebar" style="border-left-color:${esc((staffBy(S.me.id)||{}).color||'var(--y)')}"><div><b class="nm">${esc(S.me.name)}</b><small>${att0(S.me.id)?'Ingresaste a las '+hhmm(att0(S.me.id).i):''}</small></div><span class="sp"></span><button class="mini" data-act="out">TERMINÉ MI TURNO</button></div>`;
   const quick=`<div class="row" style="margin-bottom:6px"><button class="btn big" data-act="rec">RECIBÍ MERCADERÍA</button><button class="btn big ghost" data-act="extra">VER MÁS TAREAS</button></div>`;
   let main='';
   if(!all.length)main=`<div class="empty">No hay tareas programadas para hoy.<br>Si hay algo para hacer, usá <b>VER MÁS TAREAS</b>.</div>`;
@@ -521,12 +561,12 @@ function mTinfo(m){
   return `<div class="sheet"><h2>${esc(shortOf(t))}</h2><p class="q" style="text-align:left;color:var(--fg)">${esc(t.name||'')}</p>
   <div class="chips">${t.station?`<span class="chip">${esc(t.station)}</span>`:''}${t.est?`<span class="chip y">~${esc(t.est)} min</span>`:''}${t.unit?`<span class="chip">${esc(UNITS[t.unit]||t.unit)}</span>`:''}</div>
   ${steps.length?`<div><div class="lbl" style="margin-bottom:6px">PASOS</div><ol style="margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px">${steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}
-  <div class="row"><button class="btn ghost" data-act="mclose">VOLVER</button><button class="btn" data-act="tgo" data-id="${esc(m.id)}">ARRANCAR</button></div>
+  <div class="row"><button class="btn ghost" data-act="mclose">VOLVER</button><button class="btn" data-act="tgo" data-id="${esc(m.id)}">ARRANCAR${S.me?' · '+esc(S.me.name.toUpperCase()):''}</button></div>
   <button class="linkb" data-act="tskip" data-id="${esc(m.id)}" style="align-self:center">No puedo hacerla</button></div>`;
 }
 function mExtra(m){
   const wd=dObj(S.date).getDay();
-  const others=(S.cfg.tasks||[]).filter(t=>t.active!==false&&!(t.days||[]).includes(wd)&&!S.runs[t.id]);
+  const others=(S.cfg.tasks||[]).filter(t=>t.active!==false&&turnoOn(t.turno)&&!(t.days||[]).includes(wd)&&!S.runs[t.id]);
   return `<div class="sheet"><h2>MÁS TAREAS</h2><p class="q">Tareas de la lista que hoy no estaban programadas.</p>
   ${others.length?`<div class="chipsb">${others.map(t=>`<button class="chipb t" data-act="extrapick" data-id="${esc(t.id)}">${esc(shortOf(t))}</button>`).join('')}</div>`:'<p class="note">No hay otras tareas en la lista.</p>'}
   <button class="btn ghost sm" data-act="mclose">CANCELAR</button></div>`;
@@ -602,12 +642,12 @@ function afterLogin(s){
   if(!last||last.o){segs.push({i:T(),o:null});putAtt(s.id,segs);toast('Ingreso registrado a las '+hhmm(T()))}
   logEv('login');
   const mine=Object.values(S.runs).find(r=>r.empId===s.id&&isAct(r));S.cur=mine?mine.taskId:null;
-  S.turno='all';S.whoAll=false;armSess();render();
+  S.turno='all';S.whoAll=false;S.picking=false;armSess();render();
 }
 function doLogout(){
   const a=S.att[S.me.id],segs=(a&&a.segs)?a.segs.map(x=>Object.assign({},x)):[];
   const last=segs[segs.length-1];if(last&&!last.o){last.o=T();putAtt(S.me.id,segs)}
-  logEv('logout');toast('Egreso registrado a las '+hhmm(T())+'. ¡Gracias, '+S.me.name+'!');S.me=null;S.cur=null;render();
+  logEv('logout');toast('Egreso registrado a las '+hhmm(T())+'. ¡Gracias, '+S.me.name+'!');S.me=null;S.cur=null;S.picking=false;render();
 }
 function baseRun(id,t){
   return{taskId:id,name:id===t.id?t.name:t.name+' · tanda '+id.split('~')[1],turno:t.turno,est:t.est||0,unit:t.unit||'',inUnit:t.inUnit||t.unit||'',station:t.station||'',extra:false};
@@ -621,7 +661,7 @@ function startRun(id,qIn){
   const t=cfgTask(id);if(!t||!S.me)return;
   const now=T();
   const rec=Object.assign(baseRun(id,t),{extra:!(t.days||[]).includes(dObj(S.date).getDay()),status:'en_curso',empId:S.me.id,empName:S.me.name,startedAt:now,endedAt:null,pausedMs:0,pauseAt:null,pLog:[],steps:t.steps||[],stepAt:[],qIn:qIn||null,perceived:null,qty:null,tags:[],flags:[],photoOut:'',skipReason:'',rev:''},stamp());
-  patchRun(id,rec);S.cur=id;logEv('start',{task:id,qIn:qIn||0});
+  patchRun(id,rec);S.cur=id;logEv('start',{task:id,qIn:qIn||0});armSess();
 }
 function nextAfter(id){const a=dayItems().filter(i=>stOf(i)==='pendiente'&&i.id!==id&&!i.extra);return a[0]?a[0].id:null}
 function computeFlags(r,t,qty,photo){
@@ -663,6 +703,7 @@ document.addEventListener('click',async ev=>{
     case 'whoall':S.whoAll=!S.whoAll;render();break;
     case 'who':{
       const s=staffBy(d.e);if(!s)break;
+      if(S.me&&attOpen(s.id)){focusOn(s);break}
       if(!s.pinHash){toast('Todavía no tenés PIN. Pedíselo a Ivan.');break}
       openModal({type:'epin',empId:s.id,pin:'',then:'login'});break}
     case 'epin':{
@@ -678,6 +719,9 @@ document.addEventListener('click',async ev=>{
       }
       break}
     case 'swap':S.me=null;S.cur=null;render();break;
+    case 'focus':{const s=staffBy(d.e);if(s&&S.me)focusOn(s);break}
+    case 'join':S.picking=true;render();break;
+    case 'unpick':S.picking=false;render();break;
     case 'out':{if(myActive()){toast('Tenés una tarea en curso. Terminala antes de irte.');S.cur=myActive().taskId;render();break}openModal({type:'out'});break}
     case 'outok':closeModal();doLogout();break;
     case 'home':S.cur=null;render();break;
@@ -698,7 +742,7 @@ document.addEventListener('click',async ev=>{
     case 'pauseok':{const id=m.id,r=S.runs[id];closeModal();doPause(id,d.v);break}
     case 'resume':{
       const r=S.runs[d.id];if(!r)break;const now=T();const pl=(r.pLog||[]).map(x=>Object.assign({},x));if(pl.length&&!pl[pl.length-1].b)pl[pl.length-1].b=now;
-      patchRun(d.id,{status:'en_curso',pausedMs:(r.pausedMs||0)+(now-(r.pauseAt||now)),pauseAt:null,pLog:pl});break}
+      patchRun(d.id,{status:'en_curso',pausedMs:(r.pausedMs||0)+(now-(r.pauseAt||now)),pauseAt:null,pLog:pl});armSess();break}
     case 'finish':{const r=S.runs[d.id];if(!r)break;openModal({type:'finish',id:d.id,openedAt:T(),perceived:null,qty:'',tags:[],photo:'',thumb:'',photoBusy:false,photoErr:''});break}
     case 'pset':m.perceived=+d.v;renderModal();break;
     case 'pstep':{const cur=m.perceived==null?10:m.perceived;m.perceived=Math.max(1,cur+(+d.d));renderModal();break}
@@ -753,7 +797,7 @@ document.addEventListener('input',ev=>{
 /* ---------- bloqueo de sesión ---------- */
 let lockT=null,sessT=null;
 function armLock(){clearTimeout(lockT);lockT=setTimeout(()=>{if(S.unlocked){S.unlocked=false;if(S.view!=='hoy'){S.view='hoy';render()}}},4*60e3)}
-function armSess(){clearTimeout(sessT);if(!S.me)return;const ms=myActive()?20*60e3:5*60e3;sessT=setTimeout(()=>{if(S.me){S.me=null;S.cur=null;if(S.modal&&S.modal.type!=='pin')S.modal=null;renderModal();render()}},ms)}
+function armSess(){clearTimeout(sessT);if(!S.me)return;const ms=Object.values(S.runs).some(isAct)?20*60e3:5*60e3;sessT=setTimeout(()=>{if(S.me){S.me=null;S.cur=null;S.picking=false;if(S.modal&&S.modal.type!=='pin')S.modal=null;renderModal();render()}},ms)}
 document.addEventListener('pointerdown',()=>{if(S.unlocked)armLock();if(S.me)armSess();wake()},{passive:true});
 
 /* ---------- pantalla encendida ---------- */
@@ -974,14 +1018,14 @@ function viewAjustes(){
   let b='';
   if(S.adminTab==='tareas'){
     const ts=[...(S.cfg.tasks||[])].sort((a,z)=>turnoIdx(a.turno)-turnoIdx(z.turno)||(a.order||0)-(z.order||0));
-    b=`<div class="toolbar"><button class="mini on" data-act="tnew">+ NUEVA TAREA</button></div><div class="tblw">${ts.map(t=>`<div class="listrow"><div class="g"><b style="${t.active===false?'opacity:.4':''}">${esc(shortOf(t))}</b><small>${esc(t.name)} · ${esc(((S.cfg.turnos||[]).find(x=>x.id===t.turno)||{}).nombre||'')} · ${t.est||0} min${t.unit?' · sale en '+esc(UNITS[t.unit]||t.unit):''}${t.inLabel?' · pide cantidad al arrancar':''}${(t.steps||[]).length?' · '+t.steps.length+' pasos':''}${t.photo==='out'?' · foto':''} · ${DORDER.filter(d=>(t.days||[]).includes(d)).map(d=>DL[d]).join(' ')||'sin días'}</small></div><button class="tog ${t.active===false?'':'on'}" data-act="tact" data-id="${esc(t.id)}" aria-label="Activa"></button><button class="mini" data-act="tedit" data-id="${esc(t.id)}">EDITAR</button></div>`).join('')}</div>`;
+    b=`<div class="toolbar"><button class="mini on" data-act="tnew">+ NUEVA TAREA</button></div><div class="tblw">${ts.map(t=>`<div class="listrow"><div class="g"><b style="${t.active===false||!turnoOn(t.turno)?'opacity:.4':''}">${esc(shortOf(t))}</b><small>${esc(t.name)} · ${esc(((S.cfg.turnos||[]).find(x=>x.id===t.turno)||{}).nombre||'')}${turnoOn(t.turno)?'':' (apagado)'} · ${t.est||0} min${t.unit?' · sale en '+esc(UNITS[t.unit]||t.unit):''}${t.inLabel?' · pide cantidad al arrancar':''}${(t.steps||[]).length?' · '+t.steps.length+' pasos':''}${t.photo==='out'?' · foto':''} · ${DORDER.filter(d=>(t.days||[]).includes(d)).map(d=>DL[d]).join(' ')||'sin días'}</small></div><button class="tog ${t.active===false?'':'on'}" data-act="tact" data-id="${esc(t.id)}" aria-label="Activa"></button><button class="mini" data-act="tedit" data-id="${esc(t.id)}">EDITAR</button></div>`).join('')}</div>`;
   }else if(S.adminTab==='equipo'){
     b=`<div class="toolbar"><button class="mini on" data-act="snew">+ SUMAR PERSONA</button></div><div class="tblw">${(S.cfg.staff||[]).map(s=>`<div class="listrow"><span class="av" style="background:${esc(s.color)}">${esc(initials(s.name))}</span><div class="g"><b style="${s.active===false?'opacity:.4':''}">${esc(s.name)}</b><small>${s.pinHash?'PIN personal cargado':'<span class="neg">sin PIN: no puede entrar</span>'} · ${(s.days&&s.days.length)?DORDER.filter(d=>s.days.includes(d)).map(d=>DL[d]).join(' '):'todos los días'}</small></div><button class="mini" data-act="spin" data-id="${esc(s.id)}">${s.pinHash?'CAMBIAR PIN':'PONER PIN'}</button><button class="tog ${s.active===false?'':'on'}" data-act="sact" data-id="${esc(s.id)}" aria-label="Activo"></button><button class="mini" data-act="sedit" data-id="${esc(s.id)}">EDITAR</button></div>`).join('')}</div>`;
   }else if(S.adminTab==='recepcion'){
     b=`<div class="panel"><h4>MERCADERÍA QUE SE PUEDE RECIBIR</h4><div class="toolbar"><button class="mini on" data-act="inew">+ NUEVO ÍTEM</button></div><div class="tblw">${(S.cfg.items||[]).map(i=>`<div class="listrow"><div class="g"><b>${esc(i.name)}</b><small>${esc(UNITS[i.unit]||i.unit)}${i.max?' · alerta si pasa de '+num(i.max):''}</small></div><button class="mini" data-act="iedit" data-id="${esc(i.id)}">EDITAR</button></div>`).join('')}</div></div>
     <div class="panel"><h4>PROVEEDORES (UNO POR LÍNEA)</h4><textarea id="f_provs" rows="6" style="width:100%">${esc((S.cfg.proveedores||[]).join('\n'))}</textarea><div style="margin-top:12px;max-width:260px"><button class="btn sm" data-act="saveprovs">GUARDAR PROVEEDORES</button></div></div>`;
   }else{
-    b=`<div class="panel"><h4>TURNOS</h4><div class="frm">${(S.cfg.turnos||[]).map((t,i)=>`<label>Nombre<input data-tn="${i}" value="${esc(t.nombre)}"></label><label>Horario (texto)<input data-th="${i}" value="${esc(t.hora||'')}"></label>`).join('')}</div><div style="margin-top:12px;max-width:260px"><button class="btn sm" data-act="saveturnos">GUARDAR TURNOS</button></div></div>
+    b=`<div class="panel"><h4>TURNOS</h4><div class="frm">${(S.cfg.turnos||[]).map((t,i)=>`<label>Nombre<input data-tn="${i}" value="${esc(t.nombre)}"></label><label>Horario (texto)<input data-th="${i}" value="${esc(t.hora||'')}"></label><div class="listrow" style="grid-column:1/-1;padding-inline:0"><div class="g"><b>Usar este turno</b><small>${t.off?'Apagado: sus tareas no aparecen en HOY':'Prendido: sus tareas aparecen en HOY'}</small></div><button class="tog ${t.off?'':'on'}" data-act="tturno" data-i="${i}" aria-label="Usar este turno"></button></div>`).join('')}</div><div style="margin-top:12px;max-width:260px"><button class="btn sm" data-act="saveturnos">GUARDAR TURNOS</button></div></div>
     <div class="panel"><h4>ESTA TABLET</h4><div class="listrow" style="padding-inline:0"><div class="g"><b>Pantalla siempre prendida</b><small>Para que no se apague mientras cocinan</small></div><button class="tog ${lsGet('sv_wake','1')==='1'?'on':''}" data-act="wake" aria-label="Pantalla prendida"></button></div><p class="note" style="margin-top:10px">Hora: ${S.clk==='srv'?'verificada con el servidor':'<b class="neg">NO verificada: se usa el reloj de la tablet</b>'}${Math.abs(skewS())>60?' · el reloj de la tablet está corrido '+skewS()+' s':''}. Fotos: ${S.as?'disponibles':'<b class="neg">no disponibles en esta pantalla</b>'}.</p></div>
     <div class="panel"><h4>SEGURIDAD</h4><div style="max-width:260px"><button class="btn sm" data-act="pinchange">CAMBIAR MI PIN (IVAN)</button></div></div>`;
   }
@@ -1022,6 +1066,7 @@ function readTedit(){
   t.photo='';t.steps=$('#f_steps').value.split('\n').map(x=>x.trim()).filter(Boolean);t.inLabel=$('#f_inl').value.trim();t.inUnit=$('#f_inu').value;
   t.yMin=pnum($('#f_ymin').value)/100;t.yMax=pnum($('#f_ymax').value)/100;t.outKg=pnum($('#f_outkg').value);t.max=pnum($('#f_max').value);
 }
+function readTurnos(){const tn=[...document.querySelectorAll('[data-tn]')],th2=[...document.querySelectorAll('[data-th]')];return S.cfg.turnos.map((t,i)=>Object.assign({},t,{nombre:(tn[i]&&tn[i].value.trim())||t.nombre,hora:th2[i]?th2[i].value.trim():(t.hora||'')}))}
 function adminAct(a,d,b){
   const m=S.modal;
   switch(a){
@@ -1061,8 +1106,8 @@ function adminAct(a,d,b){
     case 'isave':{const i=m.i;i.name=$('#f_iname').value.trim();i.unit=$('#f_iunit').value;i.max=pnum($('#f_imax').value);if(!i.name){toast('Falta el nombre');break}
       const list=m.isNew?[...(S.cfg.items||[]),i]:(S.cfg.items||[]).map(x=>x.id===i.id?i:x);closeModal();saveCfg({items:list},'Guardado');break}
     case 'saveprovs':saveCfg({proveedores:$('#f_provs').value.split('\n').map(x=>x.trim()).filter(Boolean)},'Proveedores guardados');break;
-    case 'saveturnos':{const tn=[...document.querySelectorAll('[data-tn]')],th2=[...document.querySelectorAll('[data-th]')];
-      saveCfg({turnos:S.cfg.turnos.map((t,i)=>Object.assign({},t,{nombre:tn[i].value.trim()||t.nombre,hora:th2[i].value.trim()}))},'Turnos guardados');break}
+    case 'saveturnos':saveCfg({turnos:readTurnos()},'Turnos guardados');break;
+    case 'tturno':{const k=+d.i;saveCfg({turnos:readTurnos().map((t,i)=>i===k?Object.assign({},t,{off:!t.off}):t)},'Turno '+(S.cfg.turnos[k].off?'apagado':'prendido'));break}
     case 'wake':{lsSet('sv_wake',lsGet('sv_wake','1')==='1'?'0':'1');if(lsGet('sv_wake')==='0'&&wl){wl.release();wl=null}else wake();render();break}
     case 'pinchange':openModal({type:'pinset',pin:''});break;
   }
