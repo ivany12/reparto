@@ -155,24 +155,13 @@ td.nm{white-space:normal;min-width:180px;font-weight:600}
 .tog.on{background:var(--y)}.tog.on::after{left:28px;background:#000}
 
 /* v2: control */
-.mebar{display:flex;align-items:center;gap:12px;background:var(--s1);border:2px solid var(--line);border-radius:var(--r);padding:10px 14px;margin-bottom:14px;flex-wrap:wrap}
-.mebar .nm{font-size:20px}.mebar small{display:block;color:var(--mut);font-size:13px}.mebar .sp{flex:1}
 .who-h{text-align:center;margin:8px 0 20px}.who-h h1{font-family:var(--hv);font-size:60px;font-weight:400;color:var(--y);line-height:1}
 .tile.big{min-height:170px;font-size:21px}.tile.big .av{width:74px;height:74px;font-size:36px}
 .btn.big{min-height:84px;font-size:28px}
 .tarea{max-width:920px;margin:0 auto;padding-bottom:max(40px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px}
 .thead{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
-.thead h1{font-family:var(--hv);font-size:42px;font-weight:400;line-height:1.05;margin-top:4px}
+.thead h1{font-family:var(--hv);font-size:clamp(44px,5.4vw,72px);font-weight:400;line-height:1.02;margin-top:4px;overflow-wrap:anywhere}
 .tm.big{font-size:104px}
-.steps{display:flex;flex-direction:column;gap:10px}
-.step{display:flex;align-items:center;gap:14px;background:var(--s1);border:2px solid var(--line);border-radius:18px;padding:12px 16px;min-height:78px}
-.step .n{width:46px;height:46px;border-radius:50%;background:var(--s3);display:grid;place-items:center;font-family:var(--hv);font-size:24px;flex:none}
-.step .tx{flex:1;font-size:21px;font-weight:600;line-height:1.2}
-.step.cur{border-color:var(--y);background:#171200}.step.cur .n{background:var(--y);color:#000}
-.step.done{opacity:.72}.step.done .n{background:var(--ok);color:#000}
-.step.lock{opacity:.42}
-.step .btn{width:auto;min-width:170px}
-.step .du{font-family:var(--hv);color:var(--mut);font-size:22px}
 .thumb{width:100%;max-width:240px;border-radius:14px;border:2px solid var(--line);display:block}
 .flag{display:inline-block;background:#3a1511;color:#ff8a80;border-radius:99px;padding:3px 11px;font-size:12.5px;margin:2px 6px 2px 0}
 .badge{font-style:normal;background:var(--bad);color:#fff;border-radius:99px;padding:1px 9px;font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;margin-left:4px}
@@ -197,7 +186,6 @@ textarea{width:100%;resize:vertical}
 .dchip.on{border-color:var(--y);background:#1d1700}
 .dchip:active{transform:scale(.98)}
 .dchip.add{flex:0 0 auto;min-height:62px;padding:0 22px;justify-content:center;border-style:dashed;font-family:var(--hv);font-size:18px;letter-spacing:.04em;color:var(--y2)}
-.mebar{border-left-width:8px}
 /* v4: tablero semanal de tareas (AJUSTES > TAREAS) */
 .tboard{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start}
 .tlib{background:var(--s1);border:2px solid var(--line);border-radius:var(--r);padding:12px;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -233,6 +221,27 @@ textarea{width:100%;resize:vertical}
 .tgh .dp{display:none}
 body.dragging,body.dragging *{cursor:grabbing!important}
 @media(max-width:1100px){.tboard{grid-template-columns:minmax(0,1fr)}.tlib{position:static;max-height:44vh}}
+/* v5: home del empleado — la tarea que toca, grande */
+.hero{background:#1a1400;border:3px solid var(--y);border-left-width:14px;border-radius:28px;padding:clamp(18px,3vw,34px);display:flex;flex-direction:column;gap:14px;margin-bottom:14px;min-width:0}
+.hero.run{animation:pulse 2.4s infinite}
+.hero.pause{border-color:var(--warn);background:#1a1100}
+.hero.fin{border-color:var(--ok);background:#0d1f14;text-align:center;align-items:center;padding-block:clamp(28px,5vw,56px)}
+.hk{font-family:var(--hv);font-size:18px;letter-spacing:.14em;color:var(--y2);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.hk .chip{font-family:'Segoe UI',system-ui,sans-serif;letter-spacing:0;font-size:14px}
+.hn{font-family:var(--hv);font-weight:400;font-size:clamp(48px,7.4vw,104px);line-height:.98;letter-spacing:.01em;text-wrap:balance;overflow-wrap:anywhere}
+.hs{color:var(--mut);font-size:clamp(15px,1.5vw,19px);line-height:1.3}
+.hero .tm{font-size:clamp(64px,8vw,120px)}
+.btn.xl{min-height:clamp(88px,11vh,128px);font-size:clamp(30px,3.6vw,50px);border-radius:22px}
+.qa{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.qa .btn{width:auto;min-height:48px;padding:0 18px;font-size:16px;border-radius:14px}
+.qa .sp{flex:1}
+.queue{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.qrow{display:flex;align-items:center;gap:12px;text-align:left;background:var(--s1);border:2px solid var(--line);border-radius:16px;padding:10px 14px;min-height:64px;min-width:0;color:inherit}
+.qrow:active{transform:scale(.98);border-color:var(--y)}
+.qrow .qn{width:34px;height:34px;border-radius:50%;background:var(--s3);color:var(--mut);display:grid;place-items:center;font-family:var(--hv);font-size:18px;flex:none}
+.qrow b{flex:1;min-width:0;font-size:19px;line-height:1.15;overflow-wrap:anywhere}
+.qf{display:flex;flex-direction:column;gap:10px}
+.qq{font-size:22px;font-weight:700;line-height:1.25;text-align:center;text-wrap:balance}
 </style>
 
 </head><body>
@@ -256,9 +265,10 @@ const DL=['D','L','M','X','J','V','S'];
 const MESES=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
 const DORDER=[1,2,3,4,5,6,0];
 const COLORS=['#F1BB00','#FF8A3D','#4ADE80','#4FC3F7','#B388FF','#FF6F91','#FFFFFF','#A7E22E'];
-const UNITS={kg:'kg',L:'litros',u:'unidades',porc:'porciones',pan:'panes'};
-const STEP={kg:0.5,L:0.5,u:1,porc:1,pan:1};
-const PERC=[5,10,15,20,25,30,40,45,60,75,90,120];
+const UNITS={kg:'kg',L:'litros',u:'unidades',porc:'porciones',pan:'panes',bolsa:'bolsas',mam:'mamaderas'};
+const STEP={kg:0.5,L:0.5,u:1,porc:1,pan:1,bolsa:1,mam:1};
+/* lo que se cargó en una tarea terminada, en texto: lo que salió + las respuestas extra */
+const outTxt=r=>{const a=[];if(r&&r.qty>0)a.push((num(r.qty)+' '+(UNITS[r.unit]||r.unit||'')).trim());((r&&r.ans)||[]).forEach(x=>{if(x&&x.v!=null)a.push((num(x.v)+' '+(x.u||'')).trim())});return a};
 const PAUSE_R=['Baño / descanso','Falta un insumo','Me pidieron otra cosa','Falla de un equipo'];
 const SKIP_R=['Falta un insumo','Falla de un equipo','No alcanzó el tiempo','Ivan me dijo que no'];
 const FLAGS={rend_bajo:'Salió mucho menos de lo esperable',rend_alto:'Salió más de lo que entró (imposible)',cant_alta:'Cantidad más alta de lo normal',sin_foto:'Sin foto',pasos_rapidos:'Pasos tildados demasiado rápido',reloj_local:'Hora no verificada con el servidor',omitida:'Tarea omitida',muy_rapida:'Mucho más rápida que lo habitual',muy_lenta:'Mucho más lenta que lo habitual'};
@@ -456,40 +466,47 @@ function viewHoy(){
   const all=dayItems(),turnos=(S.cfg.turnos||[]).filter(t=>!t.off);
   if(S.turno!=='all'&&!turnoOn(S.turno))S.turno='all';
   const sel=S.turno==='all'?all:all.filter(i=>i.turno===S.turno);
-  const active=sel.filter(i=>isAct(i.run));
+  const mineIt=all.find(i=>i.run&&isAct(i.run)&&i.run.empId===S.me.id)||null;
   const pend=sel.filter(i=>stOf(i)==='pendiente');
+  const others=sel.filter(i=>i.run&&isAct(i.run)&&i.run.empId!==S.me.id);
   const done=sel.filter(i=>['hecha','omitida','anulada'].includes(stOf(i)));
+  const next=mineIt?null:(pend[0]||null),rest=mineIt?pend:pend.slice(1);
+  const color=(staffBy(S.me.id)||{}).color||'var(--y)';
   const cnt=id=>{const a=id==='all'?all:all.filter(i=>i.turno===id);return a.filter(i=>stOf(i)==='pendiente'||isAct(i.run)).length};
-  const tabs=`<div class="turnos"><button class="tb ${S.turno==='all'?'on':''}" data-act="turno" data-v="all">TODO EL DÍA <em>${cnt('all')}</em></button>`+turnos.map(t=>`<button class="tb ${S.turno===t.id?'on':''}" data-act="turno" data-v="${esc(t.id)}">${esc(t.nombre.toUpperCase())} ${t.hora?`<small>${esc(t.hora)}</small>`:''}<em>${cnt(t.id)}</em></button>`).join('')+`</div>`;
-  const bar=`<div class="mebar" style="border-left-color:${esc((staffBy(S.me.id)||{}).color||'var(--y)')}"><div><b class="nm">${esc(S.me.name)}</b><small>${att0(S.me.id)?'Ingresaste a las '+hhmm(att0(S.me.id).i):''}</small></div><span class="sp"></span><button class="mini" data-act="out">TERMINÉ MI TURNO</button></div>`;
-  const quick=`<div class="row" style="margin-bottom:6px"><button class="btn big" data-act="rec">RECIBÍ MERCADERÍA</button><button class="btn big ghost" data-act="extra">VER MÁS TAREAS</button></div>`;
-  let main='';
-  if(!all.length)main=`<div class="empty">No hay tareas programadas para hoy.<br>Si hay algo para hacer, usá <b>VER MÁS TAREAS</b>.</div>`;
-  else{
-    if(active.length)main+=`<div class="sec">EN CURSO</div><div class="grid">${active.map(card).join('')}</div>`;
-    if(pend.length)main+=`<div class="sec">POR HACER</div><div class="grid">${pend.map(card).join('')}</div>`;
-    else if(!active.length)main+=`<div class="empty" style="margin-top:14px"><span class="hv" style="font-size:30px;color:var(--ok)">¡TODO LISTO!</span><br>No quedan tareas pendientes${S.turno==='all'?'':' en este turno'}.</div>`;
-    if(done.length)main+=`<div class="sec">HECHAS</div><div class="grid">${done.map(card).join('')}</div>`;
+  /* las solapas de turno solo si hay más de un turno prendido */
+  const tabs=turnos.length>1?`<div class="turnos"><button class="tb ${S.turno==='all'?'on':''}" data-act="turno" data-v="all">TODO EL DÍA <em>${cnt('all')}</em></button>`+turnos.map(t=>`<button class="tb ${S.turno===t.id?'on':''}" data-act="turno" data-v="${esc(t.id)}">${esc(t.nombre.toUpperCase())} ${t.hora?`<small>${esc(t.hora)}</small>`:''}<em>${cnt(t.id)}</em></button>`).join('')+`</div>`:'';
+  let hero='';
+  if(!all.length)hero=`<div class="empty">No hay tareas programadas para hoy.<br>Si hay algo para hacer, usá <b>OTRAS TAREAS</b>.</div>`;
+  else if(mineIt){
+    const r=mineIt.run,paused=r.status==='pausada';
+    hero=`<section class="hero ${paused?'pause':'run'}" style="border-left-color:${esc(color)}"><div class="hk">${paused?'EN PAUSA':'EN CURSO'} · ${esc(S.me.name.toUpperCase())}</div><h2 class="hn">${esc(mineIt.short||mineIt.name)}</h2><div class="tm" data-tm="${esc(mineIt.id)}">0:00</div><button class="btn xl" data-act="open" data-id="${esc(mineIt.id)}">${paused?'SEGUIR CON ESTA':'IR A MI TAREA'}</button></section>`;
+  }else if(next){
+    const full=next.name&&next.name!==next.short?next.name:'';
+    hero=`<section class="hero" style="border-left-color:${esc(color)}"><div class="hk">TE TOCA AHORA${next.est?`<span class="chip y">~${esc(next.est)} min</span>`:''}${next.extra?'<span class="chip x">EXTRA</span>':''}</div><h2 class="hn">${esc(next.short||next.name)}</h2>${full?`<p class="hs">${esc(full)}</p>`:''}<button class="btn xl" data-act="start" data-id="${esc(next.id)}">ARRANCAR · ${esc(S.me.name.toUpperCase())}</button><button class="linkb" data-act="tskip" data-id="${esc(next.id)}" style="align-self:center">No puedo hacerla</button></section>`;
+  }else{
+    hero=`<section class="hero fin"><h2 class="hn" style="color:var(--ok)">${others.length?'YA NO QUEDAN LIBRES':'¡TODO LISTO!'}</h2><p class="hs">${others.length?'Las que faltan las están haciendo otras personas.':'No quedan tareas pendientes'+(S.turno==='all'?'':' en este turno')+'.'}</p></section>`;
   }
-  return `<div class="wrap"><main>${bar}${quick}${tabs}${main}</main><aside>${sidePanel(all)}</aside></div>`;
+  /* lo secundario va chico: mercadería, otras tareas y terminar el turno */
+  const actions=`<div class="qa"><button class="btn ghost" data-act="rec">RECIBÍ MERCADERÍA</button><button class="btn ghost" data-act="extra">OTRAS TAREAS</button><span class="sp"></span><button class="btn line" data-act="out">TERMINÉ MI TURNO</button></div>`;
+  const queue=rest.length?`<div class="sec">${mineIt?'SIGUEN':'DESPUÉS'} · ${rest.length}</div><div class="queue">${rest.map((it,i)=>`<button class="qrow" data-act="tinfo" data-id="${esc(it.id)}"><span class="qn">${i+(mineIt?1:2)}</span><b>${esc(it.short||it.name)}</b>${it.est?`<span class="chip y">~${esc(it.est)} min</span>`:''}${it.extra?'<span class="chip x">EXTRA</span>':''}</button>`).join('')}</div>`:'';
+  const oth=others.length?`<div class="sec">LAS ESTÁN HACIENDO</div><div class="grid">${others.map(card).join('')}</div>`:'';
+  const dn=done.length?`<div class="sec">HECHAS · ${done.length}</div><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">${done.map(card).join('')}</div>`:'';
+  return `<div class="wrap"><main>${tabs}${hero}${actions}${queue}${oth}${dn}</main><aside>${sidePanel(all)}</aside></div>`;
 }
 function card(it){
   const r=it.run,st=stOf(it);
-  const meta=`<div class="chips">${it.station?`<span class="chip">${esc(it.station)}</span>`:''}${it.est?`<span class="chip y">~${esc(it.est)} min</span>`:''}${it.unit?`<span class="chip">${esc(UNITS[it.unit]||it.unit)}</span>`:''}${it.extra?'<span class="chip x">EXTRA</span>':''}</div>`;
   const who=r&&r.empName?`<div class="who">${avatar(r.empId,r.empName)}<span>${esc(r.empName)}</span></div>`:'';
   if(st==='en_curso'||st==='pausada'){
     const mine=S.me&&r.empId===S.me.id;
     return `<div class="card ${st==='en_curso'?'run':'pause'}"><h3>${esc(it.short||it.name)}</h3>${who}<div class="tm" data-tm="${esc(it.id)}">0:00</div><div class="est">${st==='pausada'?'EN PAUSA · ':''}${it.est?'estimado '+esc(it.est)+' min':''}</div>${mine?`<button class="btn" data-act="open" data-id="${esc(it.id)}">SEGUIR CON ESTA</button>`:`<div class="est">La está haciendo ${esc(r.empName||'otra persona')}.</div>`}</div>`;
   }
   if(st==='hecha'){
-    const ms=elapsed(r);
-    return `<div class="card done"><div class="who"><span class="ck">✓</span><h3>${esc(it.short||it.name)}</h3></div><div class="est">${esc(r.empName||'')} · ${fmtDur(ms/60000)}${r.qty?' · '+num(r.qty)+' '+esc(UNITS[it.unit]||''):''}</div><button class="linkb" data-act="tanda" data-id="${esc(baseId(it.id))}">Hacer otra tanda</button></div>`;
+    const ms=elapsed(r),sm=outTxt(r);
+    return `<div class="card done"><div class="who"><span class="ck">✓</span><h3>${esc(it.short||it.name)}</h3></div><div class="est">${esc(r.empName||'')} · ${fmtDur(ms/60000)}${sm.length?' · '+esc(sm.join(' · ')):''}</div><button class="linkb" data-act="tanda" data-id="${esc(baseId(it.id))}">Hacer otra tanda</button></div>`;
   }
   if(st==='anulada')return `<div class="card skip"><h3>${esc(it.short||it.name)}</h3><div class="est">Anulada por Ivan</div></div>`;
-  if(st==='omitida'){
-     return `<div class="card skip"><h3>${esc(it.short||it.name)}</h3><div class="est">Omitida · ${esc(r.skipReason||'')} · ${esc(r.empName||'')}</div></div>`;
-  }
-  return `<button class="card tap" data-act="tinfo" data-id="${esc(it.id)}"><h3>${esc(it.short||it.name)}</h3>${it.est||it.extra?`<div class="chips">${it.est?`<span class="chip y">~${esc(it.est)} min</span>`:''}${it.extra?'<span class="chip x">EXTRA</span>':''}</div>`:''}</button>`;
+  if(st==='omitida')return `<div class="card skip"><h3>${esc(it.short||it.name)}</h3><div class="est">Omitida · ${esc(r.skipReason||'')} · ${esc(r.empName||'')}</div></div>`;
+  return `<button class="card tap" data-act="tinfo" data-id="${esc(it.id)}"><h3>${esc(it.short||it.name)}</h3></button>`;
 }
 function sidePanel(all){
   const tot=all.length,dn=all.filter(i=>stOf(i)==='hecha').length,om=all.filter(i=>stOf(i)==='omitida'||stOf(i)==='anulada').length;
@@ -504,20 +521,15 @@ function sidePanel(all){
 
 /* ---------- pantalla: tarea en curso ---------- */
 function viewTarea(r){
-  const steps=r.steps||[],sa=r.stepAt||[],nd=sa.length,paused=r.status==='pausada';
-  const stepsHtml=steps.map((s,i)=>{
-    const done=i<nd,cur=i===nd&&!paused;
-    const dur=done?fmtClock(sa[i]-(i?sa[i-1]:r.startedAt)):'';
-    return `<div class="step ${done?'done':cur?'cur':'lock'}"><span class="n">${done?'✓':i+1}</span><div class="tx">${esc(s)}</div>${done?`<span class="du">${dur}</span>`:cur?`<button class="btn" data-act="step" data-i="${i}">HECHO</button>`:''}</div>`}).join('');
-  const canFin=!paused&&nd>=steps.length;
-  const lastP=(r.pLog||[]).slice(-1)[0];
+  const paused=r.status==='pausada',lastP=(r.pLog||[]).slice(-1)[0],t=cfgTask(r.taskId)||{};
+  const sh=(shortOf(t)||r.name)+(String(r.taskId).includes('~')?' · tanda '+String(r.taskId).split('~')[1]:'');
   return `<div class="tarea">
-    <div class="thead"><div><div class="lbl">${paused?'EN PAUSA':'EN CURSO'}${r.station?' · '+esc(r.station.toUpperCase()):''}</div><h1>${esc(r.name)}</h1>
+    <div class="thead"><div><div class="lbl">${paused?'EN PAUSA':'EN CURSO'} · ${esc((r.empName||'').toUpperCase())}${r.station?' · '+esc(r.station.toUpperCase()):''}</div><h1>${esc(sh)}</h1>
+      ${r.name&&r.name!==sh?`<p class="hs" style="margin-top:6px">${esc(r.name)}</p>`:''}
       <div class="chips" style="margin-top:8px">${r.est?`<span class="chip y">estimado ~${esc(r.est)} min</span>`:''}${r.qIn?`<span class="chip">cargaste: ${num(r.qIn)} ${esc(UNITS[r.inUnit||r.unit]||'')}</span>`:''}</div></div>
       <div style="text-align:right"><div class="tm big" data-tm="${esc(r.taskId)}">0:00</div>${paused?`<div class="est">PAUSADA${lastP?' · '+esc(lastP.r):''}</div>`:''}</div></div>
-    ${steps.length?`<div class="steps">${stepsHtml}</div>`:'<div class="empty">Esta tarea no tiene pasos. Cuando termines, tocá TERMINAR.</div>'}
-    <div class="row" style="margin-top:6px">${paused?`<button class="btn big" data-act="resume" data-id="${esc(r.taskId)}">SEGUIR</button>`:`<button class="btn ghost" data-act="pause" data-id="${esc(r.taskId)}">PAUSAR</button>`}<button class="btn ghost" data-act="recfrom" data-id="${esc(r.taskId)}">LLEGÓ MERCADERÍA</button><button class="btn ok" data-act="finish" data-id="${esc(r.taskId)}" ${canFin?'':'disabled'}>TERMINAR</button></div>
-    ${!canFin&&!paused?`<p class="note" style="text-align:center">Marcá todos los pasos para poder terminar.</p>`:''}
+    ${paused?`<button class="btn xl" data-act="resume" data-id="${esc(r.taskId)}">SEGUIR</button>`:`<button class="btn ok xl" data-act="finish" data-id="${esc(r.taskId)}">TERMINAR</button>`}
+    <div class="row">${paused?'':`<button class="btn ghost" data-act="pause" data-id="${esc(r.taskId)}">PAUSAR</button>`}<button class="btn ghost" data-act="recfrom" data-id="${esc(r.taskId)}">LLEGÓ MERCADERÍA</button></div>
     <button class="linkb" data-act="home" style="align-self:center">Ver el resto de las tareas</button>
   </div>`;
 }
@@ -548,14 +560,16 @@ function renderModal(){
 }
 function mEpin(m){
   const s=staffBy(m.empId)||{name:''};
-  const title=m.then==='finish'?'CONFIRMÁ CON TU PIN':'PIN DE '+s.name.toUpperCase();
-  return `<div class="sheet" style="width:min(420px,100%)"><h2 style="text-align:center">${esc(title)}</h2>${m.then==='finish'?`<p class="q" style="text-align:center">${esc(s.name)}, esto queda registrado a tu nombre.</p>`:''}${dotsHtml(m.pin,m.bad)}${padHtml('epin')}</div>`;
+  return `<div class="sheet" style="width:min(420px,100%)"><h2 style="text-align:center">${esc('PIN DE '+s.name.toUpperCase())}</h2>${dotsHtml(m.pin,m.bad)}${padHtml('epin')}</div>`;
+}
+/* un campo numérico grande con − y +: k='q' es la cantidad principal, 0,1,2… son las respuestas extra */
+function numField(label,unitTxt,k,val,step,auto){
+  return `<div class="qf"><p class="qq">${esc(label)}</p><div class="row" style="align-items:center"><button class="btn ghost" style="flex:none;width:72px;font-size:34px" data-act="qstep" data-k="${k}" data-d="-1">−</button><input ${k==='q'?'id="qty" ':''}data-q="${k}" inputmode="${step<1?'decimal':'numeric'}" placeholder="0" value="${esc(val)}" style="text-align:center;font-size:34px;font-weight:700;height:78px" ${auto?'autofocus':''}><button class="btn ghost" style="flex:none;width:72px;font-size:34px" data-act="qstep" data-k="${k}" data-d="1">+</button></div>${unitTxt?`<p class="note" style="text-align:center">${esc(unitTxt)}</p>`:''}</div>`;
 }
 function mStart(m){
-  const t=cfgTask(m.id)||{};
-  return `<div class="sheet"><h2>${esc(t.name||'')}</h2><p class="q">${esc(t.inLabel||'¿Cuánto vas a procesar?')}</p>
-  <div class="row" style="align-items:center"><button class="btn ghost" style="flex:none;width:72px;font-size:34px" data-act="qstep" data-d="-1">−</button><input id="qty" inputmode="decimal" placeholder="0" value="${esc(m.qty)}" style="text-align:center;font-size:30px;font-weight:700" autofocus><button class="btn ghost" style="flex:none;width:72px;font-size:34px" data-act="qstep" data-d="1">+</button></div>
-  <p class="note" style="text-align:center">${esc(UNITS[t.inUnit||t.unit]||'')} · se registra con tu nombre y no se puede cambiar después.</p>
+  const t=cfgTask(m.id)||{},u=t.inUnit||t.unit;
+  return `<div class="sheet"><h2>${esc(shortOf(t))}</h2>${numField(t.inLabel||'¿Cuánto vas a procesar?',UNITS[u]||u||'','q',m.qty,STEP[u]||1,true)}
+  <p class="note" style="text-align:center">Se registra con tu nombre y no se puede cambiar después.</p>
   <div class="row"><button class="btn ghost" data-act="mclose">CANCELAR</button><button class="btn" data-act="startok">ARRANCAR</button></div></div>`;
 }
 function mPausa(m){
@@ -568,23 +582,22 @@ function photoBlock(m,need){
   <button class="btn ghost sm" style="margin-top:8px" data-act="cam">${m.photo?'SACAR OTRA':'SACAR FOTO'}</button></div>`;
 }
 function mFinish(m){
-  const r=S.runs[m.id]||{},t=cfgTask(m.id)||{},unit=t.unit;
-  return `<div class="sheet"><h2>${esc(r.name||'')}</h2>
-  ${unit?`<div><div class="lbl" style="margin-bottom:8px">¿CUÁNTO SALIÓ? (${esc((UNITS[unit]||unit).toUpperCase())})</div><div class="row" style="align-items:center"><button class="btn ghost" style="flex:none;width:72px;font-size:34px" data-act="qstep" data-d="-1">−</button><input id="qty" inputmode="decimal" placeholder="0" value="${esc(m.qty)}" style="text-align:center;font-size:30px;font-weight:700"><button class="btn ghost" style="flex:none;width:72px;font-size:34px" data-act="qstep" data-d="1">+</button></div></div>`:''}
-  <div><div class="lbl" style="margin-bottom:8px">¿CUÁNTO CREÉS QUE TARDASTE?</div>
-  <div class="bignum"><button data-act="pstep" data-d="-5">−</button><div><b>${m.perceived==null?'–':m.perceived}</b><small>minutos</small></div><button data-act="pstep" data-d="5">+</button></div>
-  <div class="chipsb" style="margin-top:10px">${PERC.map(c=>`<button class="chipb ${m.perceived===c?'on':''}" data-act="pset" data-v="${c}">${c}</button>`).join('')}</div></div>
-  <div><div class="lbl" style="margin-bottom:8px">¿PASÓ ALGO? (OPCIONAL)</div><div class="chipsb">${(S.cfg.tags||[]).map(x=>`<button class="chipb t tb2 ${m.tags.includes(x)?'on':''}" data-act="tag" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
-  <div class="row"><button class="btn ghost" data-act="mclose">VOLVER</button><button class="btn ok" data-act="finok" ${m.perceived==null||m.photoBusy?'disabled':''}>LISTO ✓</button></div></div>`;
+  const r=S.runs[m.id]||{},t=cfgTask(m.id)||{},unit=t.unit,asks=t.asks||[];
+  const sh=(shortOf(t)||r.name||'')+(String(m.id).includes('~')?' · tanda '+String(m.id).split('~')[1]:'');
+  const blocks=[];
+  if(unit)blocks.push(numField(t.outLabel||'¿Cuánto salió?',UNITS[unit]||unit,'q',m.qty,STEP[unit]||1,true));
+  asks.forEach((a,i)=>blocks.push(numField(a.label,a.unit||'',String(i),m.ans[i]==null?'':m.ans[i],1,!unit&&i===0)));
+  const tags=(S.cfg.tags||[]);
+  return `<div class="sheet"><h2>${esc(sh)}</h2>${blocks.length?'':'<p class="qq">¿Terminaste?</p>'}${blocks.join('')}
+  ${tags.length?`<div><div class="lbl" style="margin-bottom:8px">¿PASÓ ALGO? (OPCIONAL)</div><div class="chipsb">${tags.map(x=>`<button class="chipb t tb2 ${m.tags.includes(x)?'on':''}" data-act="tag" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`:''}
+  <div class="row"><button class="btn ghost" data-act="mclose">VOLVER</button><button class="btn ok" data-act="finok">LISTO ✓</button></div></div>`;
 }
 function mResult(m){
-  const r=S.runs[m.id]||{},real=elapsed(r)/60000,perc=r.perceived;
-  let pill='',cls='pill';
-  if(perc!=null&&real>0){const d=(perc-real)/real;if(Math.abs(d)<=0.15){pill='Justo: tu cálculo fue muy cerca';cls+=' ok'}else if(d<0){pill=`Te pareció menos: tardaste ${fmtDur(real-perc)} más de lo que creías`;cls+=' warn'}else{pill=`Te pareció más: tardaste ${fmtDur(perc-real)} menos de lo que creías`;cls+=' ok'}}
+  const r=S.runs[m.id]||{},real=elapsed(r)/60000,sm=outTxt(r);
   let vs='';if(r.est){const d=(real-r.est)/r.est;vs=`Estimado ${r.est} min · `+(Math.abs(d)<0.05?'clavado':Math.round(Math.abs(d)*100)+'% '+(d>0?'más lento':'más rápido'))}
   const nx=m.nextId?cfgTask(m.nextId):null;
-  return `<div class="sheet"><div class="res"><div class="lbl">${esc(r.name||'')}</div><div class="big">${fmtDur(real)}</div><div><span class="${cls}">${esc(pill)}</span></div><p class="est">${esc(vs)}</p><p class="note">Registrado a nombre de ${esc(r.empName||'')}. No se puede deshacer.</p></div>
-  ${nx?`<button class="btn" data-act="startnext" data-id="${esc(nx.id)}">SEGUIR CON: ${esc(nx.name.toUpperCase())}</button>`:''}
+  return `<div class="sheet"><div class="res"><div class="lbl">${esc(r.name||'')}</div><div class="big">${fmtDur(real)}</div>${sm.length?`<p style="font-size:20px;font-weight:700">${esc(sm.join(' · '))}</p>`:''}<p class="est">${esc(vs)}</p><p class="note">Registrado a nombre de ${esc(r.empName||'')}. No se puede deshacer.</p></div>
+  ${nx?`<button class="btn" data-act="startnext" data-id="${esc(nx.id)}">SEGUIR CON: ${esc(shortOf(nx).toUpperCase())}</button>`:''}
   <button class="btn ${nx?'line':''}" data-act="mclose">${nx?'VOLVER A LA LISTA':'LISTO'}</button></div>`;
 }
 function mSkip(m){
@@ -592,10 +605,9 @@ function mSkip(m){
   return `<div class="sheet"><h2>NO PUEDO HACERLA</h2><p class="q">${esc(t?t.name:'')}</p><p class="note">Queda registrado a tu nombre y Ivan lo revisa.</p><div class="chipsb">${SKIP_R.map(x=>`<button class="chipb t" data-act="skipok" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div><button class="btn ghost sm" data-act="mclose">CANCELAR</button></div>`;
 }
 function mTinfo(m){
-  const t=cfgTask(m.id)||{},steps=t.steps||[];
-  return `<div class="sheet"><h2>${esc(shortOf(t))}</h2><p class="q" style="text-align:left;color:var(--fg)">${esc(t.name||'')}</p>
-  <div class="chips">${t.station?`<span class="chip">${esc(t.station)}</span>`:''}${t.est?`<span class="chip y">~${esc(t.est)} min</span>`:''}${t.unit?`<span class="chip">${esc(UNITS[t.unit]||t.unit)}</span>`:''}</div>
-  ${steps.length?`<div><div class="lbl" style="margin-bottom:6px">PASOS</div><ol style="margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px">${steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}
+  const t=cfgTask(m.id)||{};
+  return `<div class="sheet"><h2>${esc(shortOf(t))}</h2>${t.name&&t.name!==shortOf(t)?`<p class="q" style="text-align:left;color:var(--ink)">${esc(t.name)}</p>`:''}
+  <div class="chips">${t.station?`<span class="chip">${esc(t.station)}</span>`:''}${t.est?`<span class="chip y">~${esc(t.est)} min</span>`:''}</div>
   <div class="row"><button class="btn ghost" data-act="mclose">VOLVER</button><button class="btn" data-act="tgo" data-id="${esc(m.id)}">ARRANCAR${S.me?' · '+esc(S.me.name.toUpperCase()):''}</button></div>
   <button class="linkb" data-act="tskip" data-id="${esc(m.id)}" style="align-self:center">No puedo hacerla</button></div>`;
 }
@@ -607,7 +619,7 @@ function mExtra(m){
   <button class="btn ghost sm" data-act="mclose">CANCELAR</button></div>`;
 }
 function mOut(m){
-  return `<div class="sheet"><h2>TERMINÁS TU TURNO</h2><p class="q">Se marca tu egreso a las ${hhmm(T())}. Para volver a entrar tenés que poner tu PIN otra vez.</p><div class="row"><button class="btn ghost" data-act="mclose">TODAVÍA NO</button><button class="btn" data-act="outok">SÍ, ME VOY</button></div></div>`;
+  return `<div class="sheet"><h2>${esc(S.me?S.me.name.toUpperCase()+', ':'')}¿TERMINÁS TU TURNO?</h2><p class="q">Se marca tu egreso a las ${hhmm(T())}. Para volver a entrar tenés que poner tu PIN otra vez.</p><div class="row"><button class="btn ghost" data-act="mclose">TODAVÍA NO</button><button class="btn" data-act="outok">SÍ, ME VOY</button></div></div>`;
 }
 function mPhoto(m){return `<div class="sheet wide"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAACAkQBADs=" data-blob="${esc(m.id)}" alt="" style="width:100%;border-radius:14px"><button class="btn" data-act="mclose">CERRAR</button></div>`}
 function mPin(m){
@@ -695,22 +707,22 @@ function startFlow(id){
 function startRun(id,qIn){
   const t=cfgTask(id);if(!t||!S.me)return;
   const now=T();
-  const rec=Object.assign(baseRun(id,t),{extra:!(t.days||[]).includes(dObj(S.date).getDay()),status:'en_curso',empId:S.me.id,empName:S.me.name,startedAt:now,endedAt:null,pausedMs:0,pauseAt:null,pLog:[],steps:t.steps||[],stepAt:[],qIn:qIn||null,perceived:null,qty:null,tags:[],flags:[],photoOut:'',skipReason:'',rev:''},stamp());
+  const rec=Object.assign(baseRun(id,t),{extra:!(t.days||[]).includes(dObj(S.date).getDay()),status:'en_curso',empId:S.me.id,empName:S.me.name,startedAt:now,endedAt:null,pausedMs:0,pauseAt:null,pLog:[],qIn:qIn||null,qty:null,ans:[],tags:[],flags:[],photoOut:'',skipReason:'',rev:''},stamp());
   patchRun(id,rec);S.cur=id;logEv('start',{task:id,qIn:qIn||0});armSess();
 }
 function nextAfter(id){const a=dayItems().filter(i=>stOf(i)==='pendiente'&&i.id!==id&&!i.extra);return a[0]?a[0].id:null}
-function computeFlags(r,t,qty,photo){
+function computeFlags(r,t,qty){
   const f=[];
   if(r.qIn>0&&qty>0&&t.yMax){const ratio=qty*(t.outKg||1)/r.qIn;if(ratio<(t.yMin||0))f.push('rend_bajo');if(ratio>t.yMax)f.push('rend_alto')}
   if(t.max&&qty>t.max)f.push('cant_alta');
-  let prev=r.startedAt;for(const x of (r.stepAt||[])){if(x-prev<6000){f.push('pasos_rapidos');break}prev=x}
   if(S.clk!=='srv')f.push('reloj_local');
   return f;
 }
 function doFinish(p){
   const r=S.runs[p.id];if(!r)return;const t=cfgTask(p.id)||{};
-  const flags=computeFlags(r,t,p.qty,p.photo);
-  patchRun(p.id,{status:'hecha',endedAt:p.openedAt,pauseAt:null,perceived:p.perceived,qty:isNaN(p.qty)?null:p.qty,tags:p.tags,photoOut:p.photo||'',flags,fin:T()});
+  const flags=computeFlags(r,t,p.qty);
+  const ans=(t.asks||[]).map((a,i)=>({q:a.label,u:a.unit||'',v:p.ans[i]}));
+  patchRun(p.id,{status:'hecha',endedAt:p.openedAt,pauseAt:null,qty:isNaN(p.qty)?null:p.qty,ans,tags:p.tags,flags,fin:T()});
   logEv('finish',{task:p.id,q:isNaN(p.qty)?0:p.qty});
   const nxt=nextAfter(p.id);S.cur=null;
   openModal({type:'result',id:p.id,nextId:nxt});
@@ -748,8 +760,8 @@ document.addEventListener('click',async ev=>{
         if(T()<f.until){toast('Demasiados intentos. Esperá unos segundos.');m.pin='';renderModal();break}
         const h=await sha('emp:'+m.empId+':'+m.pin);
         if(s&&s.pinHash&&h===s.pinHash){
-          S.fails[m.empId]={n:0,until:0};const then=m.then,pl=m.payload;closeModal();
-          if(then==='login')afterLogin(s);else if(then==='finish')doFinish(pl);
+          S.fails[m.empId]={n:0,until:0};const then=m.then;closeModal();
+          if(then==='login')afterLogin(s);
         }else{f.n++;if(f.n>=3){f.until=T()+30000;f.n=0}S.fails[m.empId]=f;logEv('pin_fail',{who:m.empId});m.pin='';m.bad=true;renderModal()}
       }
       break}
@@ -766,31 +778,32 @@ document.addEventListener('click',async ev=>{
     case 'tgo':closeModal();startFlow(d.id);break;
     case 'tskip':openModal({type:'skip',id:d.id});break;
     case 'startok':{
-      const q=parseFloat(String(m.qty).replace(',','.'));if(!(q>0)){toast('Poné cuánto vas a procesar');break}
+      const q=parseFloat(String(m.qty).replace(',','.'));if(!(q>0)){toast('Poné la cantidad para arrancar');break}
       const id=m.id;closeModal();startRun(id,q);break}
     case 'startnext':{const id=d.id;closeModal();startFlow(id);break}
     case 'tanda':{let n=2;while(S.runs[d.id+'~'+n])n++;startFlow(d.id+'~'+n);break}
-    case 'step':{
-      const r=S.runs[S.cur];if(!r||r.status!=='en_curso')break;const sa=r.stepAt||[];if(+d.i!==sa.length)break;
-      patchRun(S.cur,{stepAt:[...sa,T()]});break}
     case 'pause':openModal({type:'pausa',id:d.id});break;
     case 'pauseok':{const id=m.id,r=S.runs[id];closeModal();doPause(id,d.v);break}
     case 'resume':{
       const r=S.runs[d.id];if(!r)break;const now=T();const pl=(r.pLog||[]).map(x=>Object.assign({},x));if(pl.length&&!pl[pl.length-1].b)pl[pl.length-1].b=now;
       patchRun(d.id,{status:'en_curso',pausedMs:(r.pausedMs||0)+(now-(r.pauseAt||now)),pauseAt:null,pLog:pl});armSess();break}
-    case 'finish':{const r=S.runs[d.id];if(!r)break;openModal({type:'finish',id:d.id,openedAt:T(),perceived:null,qty:'',tags:[],photo:'',thumb:'',photoBusy:false,photoErr:''});break}
-    case 'pset':m.perceived=+d.v;renderModal();break;
-    case 'pstep':{const cur=m.perceived==null?10:m.perceived;m.perceived=Math.max(1,cur+(+d.d));renderModal();break}
+    case 'finish':{const r=S.runs[d.id];if(!r)break;openModal({type:'finish',id:d.id,openedAt:T(),qty:'',ans:[],tags:[],focus:true});break}
     case 'qstep':{
-      let unit='';if(m.type==='rec')unit=m.item.unit;else{const t=cfgTask(m.id)||{};unit=m.type==='start'?(t.inUnit||t.unit):t.unit}
-      const st=STEP[unit]||1;const cur=parseFloat(String(m.qty).replace(',','.'))||0;m.qty=String(Math.max(0,Math.round((cur+(+d.d)*st)*100)/100));renderModal();break}
+      const bump=(v,st)=>String(Math.max(0,Math.round(((parseFloat(String(v==null?'':v).replace(',','.'))||0)+(+d.d)*st)*100)/100));
+      if(m.type==='rec')m.qty=bump(m.qty,STEP[m.item.unit]||1);
+      else{const t=cfgTask(m.id)||{};
+        if(m.type==='finish'&&d.k!==undefined&&d.k!=='q')m.ans[+d.k]=bump(m.ans[+d.k],1);
+        else m.qty=bump(m.qty,STEP[m.type==='start'?(t.inUnit||t.unit):t.unit]||1)}
+      renderModal();break}
     case 'tag':{const i=m.tags.indexOf(d.v);i>=0?m.tags.splice(i,1):m.tags.push(d.v);renderModal();break}
     case 'cam':{S.camCtx=m.type;$('#cam').click();break}
     case 'finok':{
-      const t=cfgTask(m.id)||{};const q=parseFloat(String(m.qty).replace(',','.'));
-      if(t.unit&&!(q>0)){toast('Poné cuánto salió');break}
-      const pl={id:m.id,openedAt:m.openedAt,perceived:m.perceived,qty:q,tags:m.tags,photo:m.photo};
-      openModal({type:'epin',empId:S.me.id,pin:'',then:'finish',payload:pl});break}
+      const t=cfgTask(m.id)||{},asks=t.asks||[];const q=parseFloat(String(m.qty).replace(',','.'));
+      if(t.unit&&!(q>0)){toast('Poné '+((t.outLabel||'cuánto salió').replace(/[¿?]/g,'').toLowerCase()));break}
+      const ans=[];let miss=null;
+      asks.forEach((a,i)=>{const v=parseFloat(String(m.ans[i]==null?'':m.ans[i]).replace(',','.'));if(!(v>0)&&!miss)miss=a.label;ans.push(v)});
+      if(miss){toast('Falta responder: '+miss);break}
+      doFinish({id:m.id,openedAt:m.openedAt,qty:q,ans,tags:m.tags});break}
     case 'skip':openModal({type:'skip',id:d.id});break;
     case 'skipok':{const t=cfgTask(m.id);const id=m.id;closeModal();patchRun(id,Object.assign(baseRun(id,t),{status:'omitida',skipReason:d.v,empId:S.me.id,empName:S.me.name,flags:['omitida'],rev:''},stamp()));logEv('skip',{task:id,why:d.v});break}
     case 'extra':openModal({type:'extra'});break;
@@ -827,6 +840,7 @@ function doPause(id,why){
 document.addEventListener('input',ev=>{
   const m=S.modal;if(!m)return;
   if(ev.target.id==='qty')m.qty=ev.target.value;
+  else if(ev.target.dataset&&ev.target.dataset.q!==undefined&&m.ans)m.ans[+ev.target.dataset.q]=ev.target.value;
 });
 
 /* ---------- arrastrar tareas a los días (AJUSTES > TAREAS) ---------- */
@@ -905,13 +919,10 @@ function compute(){
   const tasks=Object.values(by).map(o=>{
     const m=o.runs.map(rmin),cfgT=(S.cfg.tasks||[]).find(t=>t.id===o.key);
     const est=cfgT?cfgT.est:(o.runs[o.runs.length-1].est||0);
-    const withP=o.runs.filter(r=>r.perceived!=null);
     const withQ=o.runs.filter(r=>r.qty>0);
     const ys=o.runs.map(yieldOf).filter(x=>x!=null);
     const sorted=[...o.runs].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.startedAt-b.startedAt));
     return{key:o.key,name:o.name,n:m.length,avg:mean(m),med:median(m),best:Math.min(...m),worst:Math.max(...m),est,dev:est?median(m)/est-1:null,
-      perc:withP.length?mean(withP.map(r=>r.perceived)):null,
-      bias:withP.length?withP.reduce((a,r)=>a+r.perceived,0)/withP.reduce((a,r)=>a+rmin(r),0)-1:null,
       rate:withQ.length?withQ.reduce((a,r)=>a+rmin(r),0)/withQ.reduce((a,r)=>a+r.qty,0):null,unit:(o.runs[0].unit||''),
       yld:ys.length?mean(ys):null,
       spark:sorted.slice(-14).map(rmin),runs:sorted,cfg:!!cfgT}
@@ -924,14 +935,12 @@ function compute(){
   const totMin=done.reduce((a,r)=>a+rmin(r),0);
   const withEst=done.filter(r=>r.est>0);
   const pace=withEst.length?withEst.reduce((a,r)=>a+rmin(r),0)/withEst.reduce((a,r)=>a+r.est,0)-1:null;
-  const wp=done.filter(r=>r.perceived!=null);
-  const bias=wp.length?wp.reduce((a,r)=>a+r.perceived,0)/wp.reduce((a,r)=>a+rmin(r),0)-1:null;
-  const emps=Object.values(emp).map(o=>{const we=o.runs.filter(r=>r.est>0),wp2=o.runs.filter(r=>r.perceived!=null);
-    return{name:o.name,id:o.id,n:o.runs.length,min:o.runs.reduce((a,r)=>a+rmin(r),0),pace:we.length?we.reduce((a,r)=>a+rmin(r),0)/we.reduce((a,r)=>a+r.est,0)-1:null,bias:wp2.length?wp2.reduce((a,r)=>a+r.perceived,0)/wp2.reduce((a,r)=>a+rmin(r),0)-1:null,
+  const emps=Object.values(emp).map(o=>{const we=o.runs.filter(r=>r.est>0);
+    return{name:o.name,id:o.id,n:o.runs.length,min:o.runs.reduce((a,r)=>a+rmin(r),0),pace:we.length?we.reduce((a,r)=>a+rmin(r),0)/we.reduce((a,r)=>a+r.est,0)-1:null,
       tags:o.runs.reduce((a,r)=>a+(r.tags||[]).length,0),flags:o.runs.reduce((a,r)=>a+((r.flags||[]).length?1:0),0)}});
   const tagc={};runs.forEach(r=>(r.tags||[]).forEach(t=>{tagc[t]=(tagc[t]||0)+1}));
   const skipped={};runs.filter(r=>r.status==='omitida').forEach(r=>{const k=r.name+' · '+(r.skipReason||'');skipped[k]=(skipped[k]||0)+1});
-  return{done,tasks,emps,wd,planned,sd,totMin,pace,bias,tagc,skipped,ndays:dayset.length};
+  return{done,tasks,emps,wd,planned,sd,totMin,pace,tagc,skipped,ndays:dayset.length};
 }
 function spark(v){if(v.length<2)return '';const w=88,h=26,mx=Math.max(...v),mn=Math.min(...v),p=v.map((x,i)=>[i*(w/(v.length-1)),h-3-(mx===mn?h/2:(x-mn)/(mx-mn)*(h-6))]);return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="#F1BB00" stroke-width="2.4" stroke-linejoin="round" points="${p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}"/></svg>`}
 const STABS=[['tareas','TAREAS'],['equipo','EQUIPO'],['rend','RENDIMIENTO'],['recep','RECEPCIÓN'],['asist','ASISTENCIA'],['semana','SEMANA'],['incid','INCIDENCIAS']];
@@ -942,7 +951,7 @@ function viewStats(){
   if(st.err)return `<main>${head}<div class="empty">No pude leer los datos (${esc(st.err)}).</div></main>`;
   if(!st.runs.length&&!st.recs.length&&!st.atts.length)return `<main>${head}<div class="empty">Todavía no hay nada registrado en este período.<br>Apenas el equipo empiece a usar la tablet, acá aparece todo.</div></main>`;
   const c=compute(),pc=c.planned?c.sd/c.planned:null;
-  const kp=`<div class="kpis"><div class="kpi"><b>${c.done.length}</b><small>tareas hechas en ${c.ndays} días</small></div><div class="kpi"><b>${pc==null?'–':Math.round(pc*100)+'%'}</b><small>cumplimiento de lo programado</small></div><div class="kpi"><b>${fmtDur(c.totMin)}</b><small>tiempo trabajado en tareas</small></div><div class="kpi"><b>${fmtPct(c.pace)}</b><small>vs. lo estimado (+ = más lento)</small></div><div class="kpi"><b>${fmtPct(c.bias)}</b><small>lo que creen vs. lo real (− = subestiman)</small></div></div>`;
+  const kp=`<div class="kpis"><div class="kpi"><b>${c.done.length}</b><small>tareas hechas en ${c.ndays} días</small></div><div class="kpi"><b>${pc==null?'–':Math.round(pc*100)+'%'}</b><small>cumplimiento de lo programado</small></div><div class="kpi"><b>${fmtDur(c.totMin)}</b><small>tiempo trabajado en tareas</small></div><div class="kpi"><b>${fmtPct(c.pace)}</b><small>vs. lo estimado (+ = más lento)</small></div></div>`;
   let body='';
   const tb=S.statsTab;
   if(tb==='tareas')body=tablaTareas(c);
@@ -958,11 +967,11 @@ function th(k,l){return `<th data-act="sort" data-k="${k}">${l}${S.sort.k===k?(S
 function tablaTareas(c){
   const {k,d}=S.sort;const rows=[...c.tasks].sort((a,b)=>{const x=a[k],y=b[k];if(typeof x==='string')return d*x.localeCompare(y);return d*((x==null?-1e9:x)-(y==null?-1e9:y))});
   const cl=v=>v==null?'':v>0.15?'neg':v<-0.15?'pos':'neu';
-  return `<div class="tblw"><table><thead><tr>${th('name','TAREA')}${th('n','VECES')}${th('avg','PROM.')}${th('med','MEDIANA')}${th('best','MEJOR')}${th('worst','PEOR')}${th('est','ESTIMADO')}${th('dev','DESVÍO')}${th('perc','CREEN')}${th('bias','SESGO')}${th('rate','MIN POR UNIDAD')}${th('yld','REND.')}<th>TENDENCIA</th></tr></thead><tbody>${rows.map(t=>`<tr data-act="tdet" data-k="${esc(t.key)}"><td class="nm">${esc(t.name)}</td><td>${t.n}</td><td>${fmtDur(t.avg)}</td><td>${fmtDur(t.med)}</td><td>${fmtDur(t.best)}</td><td>${fmtDur(t.worst)}</td><td>${t.est?t.est+' min':'–'}</td><td class="${cl(t.dev)}">${fmtPct(t.dev)}</td><td>${t.perc==null?'–':fmtDur(t.perc)}</td><td class="${t.bias==null?'':t.bias<-0.15?'neg':t.bias>0.15?'neu':'pos'}">${fmtPct(t.bias)}</td><td>${t.rate==null?'–':num(t.rate)+' / '+esc(t.unit)}</td><td>${t.yld==null?'–':Math.round(t.yld*100)+'%'}</td><td>${spark(t.spark)}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:10px">Tocá una tarea para ver el detalle. DESVÍO compara la mediana con el estimado. SESGO: cuánto menos/más tiempo creen que tardaron. REND.: lo que salió sobre lo que entró. Las tareas anuladas en Revisión no cuentan.</p>`;
+  return `<div class="tblw"><table><thead><tr>${th('name','TAREA')}${th('n','VECES')}${th('avg','PROM.')}${th('med','MEDIANA')}${th('best','MEJOR')}${th('worst','PEOR')}${th('est','ESTIMADO')}${th('dev','DESVÍO')}${th('rate','MIN POR UNIDAD')}${th('yld','REND.')}<th>TENDENCIA</th></tr></thead><tbody>${rows.map(t=>`<tr data-act="tdet" data-k="${esc(t.key)}"><td class="nm">${esc(t.name)}</td><td>${t.n}</td><td>${fmtDur(t.avg)}</td><td>${fmtDur(t.med)}</td><td>${fmtDur(t.best)}</td><td>${fmtDur(t.worst)}</td><td>${t.est?t.est+' min':'–'}</td><td class="${cl(t.dev)}">${fmtPct(t.dev)}</td><td>${t.rate==null?'–':num(t.rate)+' / '+esc(t.unit)}</td><td>${t.yld==null?'–':Math.round(t.yld*100)+'%'}</td><td>${spark(t.spark)}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:10px">Tocá una tarea para ver el detalle. DESVÍO compara la mediana con el estimado. REND.: lo que salió sobre lo que entró. Las tareas anuladas en Revisión no cuentan.</p>`;
 }
 function tablaEquipo(c){
   const rows=[...c.emps].sort((a,b)=>b.n-a.n);
-  return `<div class="tblw"><table><thead><tr><th>PERSONA</th><th>TAREAS</th><th>TIEMPO</th><th>RITMO VS ESTIMADO</th><th>SESGO</th><th>INCIDENCIAS</th><th>CON ALERTAS</th></tr></thead><tbody>${rows.map(e=>`<tr><td class="nm"><span style="display:inline-flex;gap:10px;align-items:center">${avatar(e.id,e.name)}${esc(e.name)}</span></td><td>${e.n}</td><td>${fmtDur(e.min)}</td><td>${fmtPct(e.pace)}</td><td>${fmtPct(e.bias)}</td><td>${e.tags}</td><td class="${e.flags?'neu':''}">${e.flags}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:10px">RITMO: tiempo real contra lo estimado en las mismas tareas (− = más rápido). CON ALERTAS: tareas con algún control marcado (rendimiento raro, sin foto, pasos muy rápidos).</p>`;
+  return `<div class="tblw"><table><thead><tr><th>PERSONA</th><th>TAREAS</th><th>TIEMPO</th><th>RITMO VS ESTIMADO</th><th>INCIDENCIAS</th><th>CON ALERTAS</th></tr></thead><tbody>${rows.map(e=>`<tr><td class="nm"><span style="display:inline-flex;gap:10px;align-items:center">${avatar(e.id,e.name)}${esc(e.name)}</span></td><td>${e.n}</td><td>${fmtDur(e.min)}</td><td>${fmtPct(e.pace)}</td><td>${e.tags}</td><td class="${e.flags?'neu':''}">${e.flags}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:10px">RITMO: tiempo real contra lo estimado en las mismas tareas (− = más rápido). CON ALERTAS: tareas con algún control marcado (rendimiento raro, cantidad muy alta, hora no verificada).</p>`;
 }
 function vistaRend(c){
   const ts=c.tasks.filter(t=>t.yld!=null);
@@ -1013,18 +1022,18 @@ function mTdet(m){
   <div class="kpis" style="margin:0"><div class="kpi"><b>${t.n}</b><small>veces</small></div><div class="kpi"><b>${fmtDur(t.med)}</b><small>mediana</small></div><div class="kpi"><b>${fmtDur(t.best)}</b><small>mejor</small></div><div class="kpi"><b>${fmtDur(t.worst)}</b><small>peor</small></div><div class="kpi"><b>${t.est?t.est+' min':'–'}</b><small>estimado actual</small></div></div>
   <div><div class="lbl" style="margin-bottom:6px">ÚLTIMAS ${last.length} VECES (línea blanca = estimado)</div><svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:150px">${bars}${el}</svg></div>
   <div class="tblw"><table><thead><tr><th>PERSONA</th><th>VECES</th><th>PROMEDIO</th><th>MEJOR</th></tr></thead><tbody>${Object.entries(byE).map(([n,v])=>`<tr><td class="nm">${esc(n)}</td><td>${v.length}</td><td>${fmtDur(mean(v))}</td><td>${fmtDur(Math.min(...v))}</td></tr>`).join('')}</tbody></table></div>
-  <div class="tblw"><table><thead><tr><th>FECHA</th><th>PERSONA</th><th>REAL</th><th>CREYÓ</th><th>ENTRÓ</th><th>SALIÓ</th><th>REND.</th><th>PASOS</th></tr></thead><tbody>${[...t.runs].reverse().slice(0,15).map(r=>{const y=yieldOf(r);const sa=r.stepAt||[];return `<tr><td>${esc(r.date)}</td><td>${esc(r.empName||'')}</td><td>${fmtDur(rmin(r))}</td><td>${r.perceived==null?'–':r.perceived+' min'}</td><td>${r.qIn?num(r.qIn):'–'}</td><td>${r.qty?num(r.qty):'–'}</td><td>${y==null?'–':Math.round(y*100)+'%'}</td><td style="white-space:normal;text-align:left;font-size:12.5px">${sa.map((x,i)=>fmtClock(x-(i?sa[i-1]:r.startedAt))).join(' · ')}</td></tr>`}).join('')}</tbody></table></div>
+  <div class="tblw"><table><thead><tr><th>FECHA</th><th>PERSONA</th><th>REAL</th><th>ENTRÓ</th><th>SALIÓ</th><th>RESPUESTAS</th><th>REND.</th></tr></thead><tbody>${[...t.runs].reverse().slice(0,15).map(r=>{const y=yieldOf(r);return `<tr><td>${esc(r.date)}</td><td>${esc(r.empName||'')}</td><td>${fmtDur(rmin(r))}</td><td>${r.qIn?num(r.qIn)+' '+esc(UNITS[r.inUnit||r.unit]||''):'–'}</td><td>${r.qty?num(r.qty)+' '+esc(UNITS[r.unit]||''):'–'}</td><td style="white-space:normal;text-align:left;font-size:12.5px">${esc((r.ans||[]).map(x=>num(x.v)+' '+(x.u||'')).join(' · '))||'–'}</td><td>${y==null?'–':Math.round(y*100)+'%'}</td></tr>`}).join('')}</tbody></table></div>
   <div class="row">${t.cfg?`<button class="btn ghost sm" data-act="useMed" data-k="${esc(t.key)}">USAR ${Math.round(t.med)} MIN COMO ESTIMADO</button>`:''}<button class="btn" data-act="mclose">CERRAR</button></div></div>`;
 }
 function q2(v){v=v==null?'':String(v);return /["\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 function csvOut(rows){return '﻿'+rows.map(r=>r.map(q2).join(';')).join('\n')}
 const cm=v=>v==null||v===''?'':String(v).replace('.',',');
 function csvText(){
-  const rows=[['fecha','dia','turno','tarea','persona','estado','inicio','fin','min_reales','min_estimados','min_percibidos','cant_entrada','cant_salida','unidad','rendimiento','min_por_unidad','pausas','incidencias','alertas','revision','foto']];
+  const rows=[['fecha','dia','turno','tarea','persona','estado','inicio','fin','min_reales','min_estimados','cant_entrada','unidad_entrada','cant_salida','unidad_salida','respuestas','rendimiento','min_por_unidad','pausas','incidencias','alertas','revision','foto']];
   const f=t=>t?hhmm(t):'';
   [...S.stats.runs].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.startedAt||0)-(b.startedAt||0)).forEach(r=>{
     const mi=r.status==='hecha'?rmin(r):'';const y=yieldOf(r);
-    rows.push([r.date,DIAS[dObj(r.date).getDay()],r.turno,r.name,r.empName,r.status,f(r.startedAt),f(r.endedAt),mi===''?'':cm(mi.toFixed(2)),r.est||'',r.perceived==null?'':r.perceived,cm(r.qIn),cm(r.qty),r.unit,y==null?'':cm(y.toFixed(3)),(mi!==''&&r.qty>0)?cm((mi/r.qty).toFixed(2)):'',(r.pLog||[]).map(p=>p.r).join(' | '),(r.tags||[]).join(' | '),(r.flags||[]).join(' | '),r.rev||'',r.photoOut||'']);
+    rows.push([r.date,DIAS[dObj(r.date).getDay()],r.turno,r.name,r.empName,r.status,f(r.startedAt),f(r.endedAt),mi===''?'':cm(mi.toFixed(2)),r.est||'',cm(r.qIn),r.qIn?(r.inUnit||r.unit):'',cm(r.qty),r.unit,(r.ans||[]).map(x=>x.q+': '+cm(x.v)+' '+(x.u||'')).join(' | '),y==null?'':cm(y.toFixed(3)),(mi!==''&&r.qty>0)?cm((mi/r.qty).toFixed(2)):'',(r.pLog||[]).map(p=>p.r).join(' | '),(r.tags||[]).join(' | '),(r.flags||[]).join(' | '),r.rev||'',r.photoOut||'']);
   });
   return csvOut(rows);
 }
@@ -1069,7 +1078,7 @@ async function loadRev(silent){
 function revCard(it){
   const r=it.r,isRun=it.grp==='runs',y=isRun?yieldOf(r):null;
   const photos=[r.photoOut,r.photo].filter(Boolean).map(p=>`<img class="rvimg" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAACAkQBADs=" data-blob="${esc(p)}" data-act="ph" data-id="${esc(p)}" alt="">`).join('');
-  const detail=isRun?(r.status==='omitida'?`Omitida: ${esc(r.skipReason||'')}`:`${fmtDur(rmin(r))} (estimado ${r.est||'–'} min) · entró ${r.qIn?num(r.qIn):'–'} · salió ${r.qty?num(r.qty):'–'} ${esc(UNITS[r.unit]||'')}${y!=null?' · rendimiento '+Math.round(y*100)+'%':''}`):`${num(r.qty||0)} ${esc(UNITS[r.unit]||r.unit)} · ${esc(r.prov||'')}`;
+  const detail=isRun?(r.status==='omitida'?`Omitida: ${esc(r.skipReason||'')}`:`${fmtDur(rmin(r))} (estimado ${r.est||'–'} min) · entró ${r.qIn?num(r.qIn)+' '+esc(UNITS[r.inUnit||r.unit]||''):'–'} · salió ${r.qty?num(r.qty)+' '+esc(UNITS[r.unit]||''):'–'}${(r.ans||[]).map(x=>' · '+esc(num(x.v)+' '+(x.u||''))).join('')}${y!=null?' · rendimiento '+Math.round(y*100)+'%':''}`):`${num(r.qty||0)} ${esc(UNITS[r.unit]||r.unit)} · ${esc(r.prov||'')}`;
   return `<div class="panel rv"><div class="rvh"><div><b>${esc(isRun?r.name:r.itemName)}</b><small>${esc(it.date)} · ${esc(r.empName||'')}${isRun?(r.startedAt?' · '+hhmm(r.startedAt):''):(r.at?' · '+hhmm(r.at):'')}</small></div><div class="rvb"><button class="mini" data-act="rv" data-v="ok" data-k="${it.grp}" data-d="${esc(it.date)}" data-id="${esc(it.id)}">APROBAR</button><button class="mini bad" data-act="rv" data-v="anulada" data-k="${it.grp}" data-d="${esc(it.date)}" data-id="${esc(it.id)}">ANULAR</button></div></div>
   <p class="note" style="margin:6px 0">${detail}</p>${it.fl.map(f=>`<span class="flag">${esc(FLAGS[f]||f)}</span>`).join('')}${photos?`<div class="rvimgs">${photos}</div>`:''}</div>`;
 }
@@ -1153,18 +1162,22 @@ function dropTask(id,from,to,copy){
 function mTedit(m){
   const t=m.t;
   const pc=v=>v?Math.round(v*100):'';
+  const uopt=(sel,empty)=>`<option value="">${empty}</option>`+Object.entries(UNITS).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${v}</option>`).join('');
   return `<div class="sheet wide"><h2>${m.isNew?'NUEVA TAREA':'EDITAR TAREA'}</h2>
   <div class="frm"><label style="grid-column:1/-1">Título corto (1 o 2 palabras: es lo que se ve en la tarjeta)<input id="f_short" value="${esc(t.short||'')}" maxlength="24" placeholder="${esc(shortOf(Object.assign({},t,{short:''})))}"></label><label style="grid-column:1/-1">Descripción (se ve al tocar la tarjeta)<input id="f_name" value="${esc(t.name)}"></label>
   <label>Turno<select id="f_turno">${(S.cfg.turnos||[]).map(x=>`<option value="${esc(x.id)}" ${x.id===t.turno?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select></label>
   <label>Estación<input id="f_station" value="${esc(t.station||'')}" placeholder="Cocina, Línea, Salón…"></label>
   <label>Estimado (minutos)<input id="f_est" inputmode="numeric" value="${esc(t.est||'')}"></label>
-  <label>Lo que sale se mide en…<select id="f_unit"><option value="">Nada</option>${Object.entries(UNITS).map(([k,v])=>`<option value="${k}" ${k===t.unit?'selected':''}>${v}</option>`).join('')}</select></label>
-  <label>Orden<input id="f_order" inputmode="numeric" value="${esc(t.order||'')}"></label>
-
-  <label style="grid-column:1/-1">Pasos (uno por línea, se tildan en orden)<textarea id="f_steps" rows="5">${esc((t.steps||[]).join('\n'))}</textarea></label>
-  <label style="grid-column:1/-1">Pregunta de cantidad al arrancar (vacío = no pregunta)<input id="f_inl" value="${esc(t.inLabel||'')}" placeholder="Ej: ¿Cuántos kg de tomate vas a cortar?"></label>
-  <label>La cantidad de entrada está en…<select id="f_inu"><option value="">Igual que la salida</option>${Object.entries(UNITS).map(([k,v])=>`<option value="${k}" ${k===t.inUnit?'selected':''}>${v}</option>`).join('')}</select></label>
-  <label>Rendimiento mínimo esperable (%)<input id="f_ymin" inputmode="numeric" value="${pc(t.yMin)}"></label>
+  <label>Orden<input id="f_order" inputmode="numeric" value="${esc(t.order||'')}"></label></div>
+  <div class="lbl">AL ARRANCAR</div>
+  <div class="frm"><label style="grid-column:1/-1">Pregunta al arrancar (vacío = no pregunta)<input id="f_inl" value="${esc(t.inLabel||'')}" placeholder="Ej: ¿Cuántos tomates vas a hacer?"></label>
+  <label>Se responde en…<select id="f_inu">${uopt(t.inUnit,'Igual que lo que sale')}</select></label></div>
+  <div class="lbl">AL TERMINAR</div>
+  <div class="frm"><label>Lo que sale se mide en…<select id="f_unit">${uopt(t.unit,'Nada (no pregunta)')}</select></label>
+  <label style="grid-column:1/-1">Pregunta de cuánto salió (vacío = "¿Cuánto salió?")<input id="f_outl" value="${esc(t.outLabel||'')}" placeholder="Ej: ¿Cuántas bolsas envasadas hiciste?"></label>
+  <label style="grid-column:1/-1">Otras preguntas al terminar (una por línea: pregunta | unidad)<textarea id="f_asks" rows="3" placeholder="¿Cuántos huevos usaste? | huevos">${esc((t.asks||[]).map(a=>a.label+(a.unit?' | '+a.unit:'')).join('\n'))}</textarea></label></div>
+  <div class="lbl">ALERTAS PARA IVAN (OPCIONAL)</div>
+  <div class="frm"><label>Rendimiento mínimo esperable (%)<input id="f_ymin" inputmode="numeric" value="${pc(t.yMin)}"></label>
   <label>Rendimiento máximo posible (%)<input id="f_ymax" inputmode="numeric" value="${pc(t.yMax)}"></label>
   <label>Kg que pesa cada unidad de salida<input id="f_outkg" inputmode="decimal" value="${esc(t.outKg||'')}" placeholder="Ej: 0,12 (medallón de 120 g)"></label>
   <label>Cantidad máxima razonable (alerta)<input id="f_max" inputmode="decimal" value="${esc(t.max||'')}"></label></div>
@@ -1183,7 +1196,8 @@ function mIedit(m){
 const pnum=v=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?0:x};
 function readTedit(){
   const t=S.modal.t;t.name=$('#f_name').value.trim();t.short=$('#f_short').value.trim();t.turno=$('#f_turno').value;t.station=$('#f_station').value.trim();t.est=parseInt($('#f_est').value)||0;t.unit=$('#f_unit').value;t.order=parseInt($('#f_order').value)||0;
-  t.photo='';t.steps=$('#f_steps').value.split('\n').map(x=>x.trim()).filter(Boolean);t.inLabel=$('#f_inl').value.trim();t.inUnit=$('#f_inu').value;
+  t.photo='';t.inLabel=$('#f_inl').value.trim();t.inUnit=$('#f_inu').value;t.outLabel=$('#f_outl').value.trim();
+  t.asks=$('#f_asks').value.split('\n').map(x=>x.trim()).filter(Boolean).map(l=>{const p=l.split('|');return{label:p[0].trim(),unit:(p.slice(1).join('|')||'').trim()}}).filter(a=>a.label);
   t.yMin=pnum($('#f_ymin').value)/100;t.yMax=pnum($('#f_ymax').value)/100;t.outKg=pnum($('#f_outkg').value);t.max=pnum($('#f_max').value);
 }
 function readTurnos(){const tn=[...document.querySelectorAll('[data-tn]')],th2=[...document.querySelectorAll('[data-th]')];return S.cfg.turnos.map((t,i)=>Object.assign({},t,{nombre:(tn[i]&&tn[i].value.trim())||t.nombre,hora:th2[i]?th2[i].value.trim():(t.hora||'')}))}
