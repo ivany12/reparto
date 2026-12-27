@@ -1,5 +1,7 @@
 # GPS en segundo plano para iPhone (Traccar Client)
 
+> **27/12:** Traccar ahora es **opcional por repartidor**. Panel → Ajustes → Repartidores → casilla **Traccar**. Sin tildar (por defecto) el repartidor sale con el mapa de la app y la pantalla prendida, y la app no le pide Traccar. Tildada, rige todo lo de abajo (en iPhone no deja «Salir» sin Traccar mandando ubicación).
+
 Por qué: Safari o la app web de Reparto no pueden mandar la ubicación con la pantalla bloqueada ni con Google Maps adelante. La app gratis **Traccar Client** sí, y le manda la posición al servidor de Reparto. El panel y el cliente ven la moto igual que siempre (flechita, cuántos faltan y minutos).
 
 ## Una sola vez (vos)
