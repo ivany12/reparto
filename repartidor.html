@@ -110,7 +110,9 @@ let latido = null; // Traccar: última vez que mandó ubicación · null = nunca
 // En iPhone el GPS de la web se corta con la pantalla bloqueada: ahí Traccar es obligatorio, aunque nunca haya mandado nada.
 // 15 min y no 2: Traccar deja de mandar cuando la moto está quieta (esperando en el local) y no queremos trabarlo por eso.
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const traccarOff = () => latido === null ? IOS : Date.now() - latido > 15 * 60000;
+// Traccar solo se exige a quien el local marcó con «Traccar» en Ajustes → Repartidores (LOC.traccar). Quien usa el mapa de esta app (pantalla prendida) sale sin él.
+const usaTraccar = () => !!(LOC && (LOC.traccar || []).includes(keyOf(EMAIL)));
+const traccarOff = () => usaTraccar() && (latido === null ? IOS : Date.now() - latido > 15 * 60000);
 let fin = false, finT = 0, vuelta = false, hadStops = false; // fin: acaba de entregar el último · vuelta: volviendo al local
 const screen = html => { render.last = null; $app.innerHTML = html; };
 const center = html => screen('<div class="center">' + html + '</div>');
@@ -322,7 +324,7 @@ function publish(force) {
   });
 }
 setInterval(() => publish(true), 20000);
-setInterval(() => { if ((latido !== null || IOS) && listos.length) render(); }, 15000); // para que el cartel de Traccar aparezca o se vaya solo
+setInterval(() => { if (usaTraccar() && (latido !== null || IOS) && listos.length) render(); }, 15000); // para que el cartel de Traccar aparezca o se vaya solo
 
 /* ── acciones ── */
 function llego(o) {
