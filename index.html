@@ -290,7 +290,8 @@ function card(o) {
     (acts ? '<div class="row">' + acts + '</div>' : '') + '</div>';
 }
 function promViaje(l) {
-  const v = l.filter(o => o.salio && o.entregaT).map(o => dmin(o.salio, o.entregaT));
+  // Más de 3 h de «viaje» es un pedido que se marcó entregado tarde: no cuenta para el promedio.
+  const v = l.filter(o => o.salio && o.entregaT).map(o => dmin(o.salio, o.entregaT)).filter(m => m <= 180);
   return v.length ? ' · viaje prom. ' + Math.round(v.reduce((a, b) => a + b, 0) / v.length) + ' min' : '';
 }
 function drawList() {
