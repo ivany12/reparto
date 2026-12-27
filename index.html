@@ -84,7 +84,10 @@ h2{margin:0;font-family:var(--display);font-weight:400;font-size:24px;letter-spa
 .chk label{flex-direction:row;align-items:flex-start;gap:10px;font-size:15px;color:var(--ink);background:var(--panel2);border-radius:10px;padding:10px}
 .chk input{width:22px;min-height:22px;height:22px;accent-color:var(--acc);flex:none;margin-top:2px}
 .hnav{display:grid;grid-template-columns:48px 1fr 48px;gap:8px}.hnav .btn{padding:0;font-size:20px;min-height:48px}.md .hnav input{color-scheme:dark;font-weight:700}
-#hl{display:flex;flex-direction:column;gap:10px}#hl .card{background:var(--panel2)}#hl .num{background:#000}.hn{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}.hn .cn{min-width:0}
+#hl{display:flex;flex-direction:column;gap:10px}#hl .card{background:var(--panel2)}#hl .num{background:#000}.hseg{display:flex;gap:6px}.hseg button{flex:1;min-height:42px;border-radius:99px;border:1px solid var(--line);background:none;font-weight:700;cursor:pointer}.hseg button[aria-pressed="true"]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+#hm{display:grid;place-items:center;font-weight:700;font-size:18px}
+.hdia{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;font-size:16px}.hdia small{grid-column:1/-1;font-size:14px;color:var(--mute)}.hdia small:empty{display:none}
+.hn{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}.hn .cn{min-width:0}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#fff;color:#000;border-radius:12px;padding:10px 14px;display:flex;gap:14px;align-items:center;font-weight:600;z-index:3000;max-width:92vw}
 .toast button{background:none;border:0;font-weight:800;text-decoration:underline;cursor:pointer;color:#000}
 /* marcadores */
@@ -172,13 +175,13 @@ function start() {
   if (LOC.color && /^#[0-9a-f]{6}$/i.test(LOC.color)) document.documentElement.style.setProperty('--acc', LOC.color);
   $app.innerHTML = '<header class="top"><span class="wm">' + esc(LOC.nombre || 'Shivo\'s') + '</span><span class="rt">Reparto</span><span class="sp"></span>' +
     '<span class="chip" id="riders"><i></i><span>Sin repartidores</span></span>' +
-    '<button class="btn y" id="nuevo">+ Nuevo pedido</button><button class="btn" id="hist">Historial</button><button class="btn" id="aj">Ajustes</button><button class="btn" id="out">Salir</button></header>' +
+    '<button class="btn y" id="nuevo">+ Nuevo pedido</button>' + (isOwner() ? '<button class="btn" id="hist">Historial</button>' : '') + '<button class="btn" id="aj">Ajustes</button><button class="btn" id="out">Salir</button></header>' +
     '<div class="tabs" role="group" aria-label="Vista"><button type="button" data-tab="pedidos" aria-pressed="true">Pedidos</button><button type="button" data-tab="mapa" aria-pressed="false">Mapa</button></div>' +
     '<div class="layout"><section id="list" aria-label="Pedidos"></section><section id="mapwrap" aria-label="Mapa"><div id="banner" class="banner" hidden></div><div id="map"></div><div style="position:absolute;left:12px;bottom:28px;z-index:900;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="recentrar">Centrar en el local</button><button type="button" class="btn sm" id="vertodos">Ver todos</button></div></section></div>';
   document.getElementById('nuevo').onclick = () => formPedido();
   document.getElementById('recentrar').onclick = () => { const b = (LOC && LOC.base) || BASE_FALLBACK; map && map.flyTo([b.lat, b.lng], 16); };
   document.getElementById('vertodos').onclick = verTodos;
-  document.getElementById('hist').onclick = () => historial();
+  if (isOwner()) document.getElementById('hist').onclick = () => historial(); // solo la cuenta dueña
   document.getElementById('aj').onclick = ajustes;
   document.getElementById('out').onclick = logout;
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
@@ -479,31 +482,46 @@ function cardHist(o) {
     '<span class="cm tm">' + t.map(x => '<span>' + x + '</span>').join('') + '</span>' +
     (ent ? '' : '<span class="cm"><span class="warn">' + (ESTADO_TXT[o.estado] || esc(o.estado)) + '</span></span>') + '</div></div></div>';
 }
+function resumen(l) {
+  const ent = l.filter(o => o.estado === 'entregado'), can = l.filter(o => o.estado === 'cancelado').length, otros = l.length - ent.length - can, por = {};
+  ent.forEach(o => { const r = o.repartidor || 'Sin repartidor'; por[r] = (por[r] || 0) + 1; });
+  const cob = ent.reduce((a, o) => a + (+o.cobrar || 0), 0);
+  return { ent, can, otros, html: ent.length + (ent.length === 1 ? ' entregado' : ' entregados') + (can ? ' · ' + can + (can === 1 ? ' cancelado' : ' cancelados') : '') + (otros ? ' · ' + otros + ' sin cerrar' : '') + promViaje(ent) +
+    (ent.length ? '<br>' + Object.entries(por).sort((a, b) => b[1] - a[1]).map(([r, c]) => '🛵 ' + esc(r) + ' ' + c).join(' · ') : '') + (cob ? '<br>A cobrar en la puerta: ' + money(cob) : '') };
+}
 function historial() {
-  const hoy = dayKey(Date.now());
-  const m = modal('<h2>Historial</h2><div class="hnav"><button class="btn" data-d="-1" aria-label="Día anterior">‹</button><input type="date" id="hd" aria-label="Día" max="' + hoy + '"><button class="btn" data-d="1" aria-label="Día siguiente">›</button></div>' +
+  if (!isOwner()) return;
+  const hoy = dayKey(Date.now()), cap = t => t[0].toUpperCase() + t.slice(1);
+  const m = modal('<h2>Historial</h2><div class="hseg" role="group" aria-label="Ver por"><button type="button" data-v="dia">Día</button><button type="button" data-v="mes">Mes</button></div>' +
+    '<div class="hnav"><button class="btn" data-d="-1" aria-label="Anterior">‹</button><div id="hm"></div><input type="date" id="hd" aria-label="Día" max="' + hoy + '"><button class="btn" data-d="1" aria-label="Siguiente">›</button></div>' +
     '<p id="hr" class="muted" aria-live="polite"></p><div id="hl"></div><div class="acts"><button class="btn" data-x>Cerrar</button></div>');
-  const inp = m.querySelector('#hd'), res = m.querySelector('#hr'), li = m.querySelector('#hl'), sig = m.querySelector('[data-d="1"]');
-  let seq = 0;
-  const ver = async k => {
+  const inp = m.querySelector('#hd'), hmes = m.querySelector('#hm'), res = m.querySelector('#hr'), li = m.querySelector('#hl'), sig = m.querySelector('[data-d="1"]');
+  let seq = 0, vista = 'mes', k = hoy;
+  const mesMs = (x, mas = 0) => { const [y, mm] = x.split('-').map(Number); return new Date(y, mm - 1 + mas, 1).getTime(); };
+  const ver = async () => {
     if (k > hoy) k = hoy;
-    const n = ++seq; inp.value = k; sig.disabled = k >= hoy; li.innerHTML = ''; res.textContent = 'Buscando…';
+    const n = ++seq, mes = vista === 'mes', a = mes ? mesMs(k) : diaMs(k), b = mes ? mesMs(k, 1) : diaMs(k, 1);
+    m.querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === vista));
+    inp.hidden = mes; hmes.hidden = !mes; inp.value = k; sig.disabled = b > Date.now(); li.innerHTML = ''; res.textContent = 'Buscando…';
+    if (mes) hmes.textContent = cap(new Date(a).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' }));
     try {
-      const snap = await getDocs(query(col('pedidos'), where('creado', '>=', diaMs(k)), where('creado', '<', diaMs(k, 1))));
-      if (n !== seq) return; // ya eligió otro día
-      const l = []; snap.forEach(d => l.push(d.data())); l.sort((a, b) => b.creado - a.creado);
-      const ent = l.filter(o => o.estado === 'entregado'), can = l.filter(o => o.estado === 'cancelado').length, otros = l.length - ent.length - can, por = {};
-      ent.forEach(o => { const r = o.repartidor || 'Sin repartidor'; por[r] = (por[r] || 0) + 1; });
-      const dia = new Date(diaMs(k)).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
-      res.innerHTML = '<b style="color:var(--ink)">' + dia[0].toUpperCase() + dia.slice(1) + '</b><br>' + (l.length ? ent.length + (ent.length === 1 ? ' entregado' : ' entregados') + (can ? ' · ' + can + (can === 1 ? ' cancelado' : ' cancelados') : '') + (otros ? ' · ' + otros + ' sin cerrar' : '') + promViaje(ent) +
-        (ent.length ? '<br>' + Object.entries(por).sort((a, b) => b[1] - a[1]).map(([r, c]) => '🛵 ' + esc(r) + ' ' + c).join(' · ') : '') : 'No hubo pedidos ese día.');
-      li.innerHTML = l.map(cardHist).join('');
+      const snap = await getDocs(query(col('pedidos'), where('creado', '>=', a), where('creado', '<', b)));
+      if (n !== seq) return; // ya eligió otra fecha
+      const l = []; snap.forEach(d => l.push(d.data())); l.sort((x, y) => y.creado - x.creado);
+      const tit = mes ? '' : '<b style="color:var(--ink)">' + cap(new Date(a).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })) + '</b><br>';
+      res.innerHTML = tit + (l.length ? resumen(l).html : mes ? 'No hubo pedidos ese mes.' : 'No hubo pedidos ese día.');
+      if (!mes) { li.innerHTML = l.map(cardHist).join(''); return; }
+      const dias = {}; l.forEach(o => { const d = dayKey(o.creado); (dias[d] = dias[d] || []).push(o); });
+      li.innerHTML = Object.keys(dias).sort().reverse().map(d => { const x = resumen(dias[d]), v = promViaje(x.ent).replace(' · ', '');
+        return '<button type="button" class="hdia" data-dia="' + d + '"><b>' + cap(new Date(diaMs(d)).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric' })) + '</b><span>' + x.ent.length + (x.ent.length === 1 ? ' entregado' : ' entregados') + '</span><small>' + [x.can ? x.can + (x.can === 1 ? ' cancelado' : ' cancelados') : '', x.otros ? x.otros + ' sin cerrar' : '', v].filter(Boolean).join(' · ') + '</small></button>'; }).join('');
     } catch (e) { if (n !== seq) return; console.error(e); res.textContent = 'No se pudo cargar: ' + (e.code || e.message); }
   };
-  m.querySelectorAll('[data-d]').forEach(b => b.onclick = () => ver(dayKey(diaMs(inp.value || hoy, +b.dataset.d))));
-  inp.onchange = () => { if (inp.value) ver(inp.value); };
+  m.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { k = dayKey(vista === 'mes' ? mesMs(k, +b.dataset.d) : diaMs(k, +b.dataset.d)); ver(); });
+  m.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { vista = b.dataset.v; ver(); });
+  li.onclick = e => { const b = e.target.closest('[data-dia]'); if (b) { k = b.dataset.dia; vista = 'dia'; ver(); m.scrollTop = 0; } };
+  inp.onchange = () => { if (inp.value) { k = inp.value; ver(); } };
   m.querySelector('[data-x]').onclick = closeModal;
-  ver(dayKey(diaMs(hoy, -1)));
+  ver();
 }
 function formPedido(ed) {
   const m = modal('<h2>' + (ed ? 'Editar pedido #' + ed.num : 'Nuevo pedido') + '</h2><form id="f" autocomplete="off" style="display:flex;flex-direction:column;gap:12px">' +
