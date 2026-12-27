@@ -83,6 +83,8 @@ h2{margin:0;font-family:var(--display);font-weight:400;font-size:24px;letter-spa
 .chk{display:flex;flex-direction:column;gap:8px;max-height:36dvh;overflow-y:auto}
 .chk label{flex-direction:row;align-items:flex-start;gap:10px;font-size:15px;color:var(--ink);background:var(--panel2);border-radius:10px;padding:10px}
 .chk input{width:22px;min-height:22px;height:22px;accent-color:var(--acc);flex:none;margin-top:2px}
+.hnav{display:grid;grid-template-columns:48px 1fr 48px;gap:8px}.hnav .btn{padding:0;font-size:20px;min-height:48px}.md .hnav input{color-scheme:dark;font-weight:700}
+#hl{display:flex;flex-direction:column;gap:10px}#hl .card{background:var(--panel2)}#hl .num{background:#000}.hn{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}.hn .cn{min-width:0}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#fff;color:#000;border-radius:12px;padding:10px 14px;display:flex;gap:14px;align-items:center;font-weight:600;z-index:3000;max-width:92vw}
 .toast button{background:none;border:0;font-weight:800;text-decoration:underline;cursor:pointer;color:#000}
 /* marcadores */
@@ -111,7 +113,7 @@ h2{margin:0;font-family:var(--display);font-weight:400;font-size:24px;letter-spa
 <script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
 <script src="map.js"></script>
 <script type="module">
-import { app, ref, col, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, deleteField, keyOf, trackUrl, login, onUser, logout } from './fb.js';
+import { app, ref, col, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, query, where, deleteField, keyOf, trackUrl, login, onUser, logout } from './fb.js';
 const $app = document.getElementById('app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = n => '$ ' + Math.round(n || 0).toLocaleString('es-AR');
@@ -170,12 +172,13 @@ function start() {
   if (LOC.color && /^#[0-9a-f]{6}$/i.test(LOC.color)) document.documentElement.style.setProperty('--acc', LOC.color);
   $app.innerHTML = '<header class="top"><span class="wm">' + esc(LOC.nombre || 'Shivo\'s') + '</span><span class="rt">Reparto</span><span class="sp"></span>' +
     '<span class="chip" id="riders"><i></i><span>Sin repartidores</span></span>' +
-    '<button class="btn y" id="nuevo">+ Nuevo pedido</button><button class="btn" id="aj">Ajustes</button><button class="btn" id="out">Salir</button></header>' +
+    '<button class="btn y" id="nuevo">+ Nuevo pedido</button><button class="btn" id="hist">Historial</button><button class="btn" id="aj">Ajustes</button><button class="btn" id="out">Salir</button></header>' +
     '<div class="tabs" role="group" aria-label="Vista"><button type="button" data-tab="pedidos" aria-pressed="true">Pedidos</button><button type="button" data-tab="mapa" aria-pressed="false">Mapa</button></div>' +
     '<div class="layout"><section id="list" aria-label="Pedidos"></section><section id="mapwrap" aria-label="Mapa"><div id="banner" class="banner" hidden></div><div id="map"></div><div style="position:absolute;left:12px;bottom:28px;z-index:900;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="recentrar">Centrar en el local</button><button type="button" class="btn sm" id="vertodos">Ver todos</button></div></section></div>';
   document.getElementById('nuevo').onclick = () => formPedido();
   document.getElementById('recentrar').onclick = () => { const b = (LOC && LOC.base) || BASE_FALLBACK; map && map.flyTo([b.lat, b.lng], 16); };
   document.getElementById('vertodos').onclick = verTodos;
+  document.getElementById('hist').onclick = () => historial();
   document.getElementById('aj').onclick = ajustes;
   document.getElementById('out').onclick = logout;
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
@@ -457,6 +460,50 @@ function closeModal() { document.querySelectorAll('.ov').forEach(x => x.remove()
 function confirmar(texto, label, fn) {
   const m = modal('<h2>' + esc(texto) + '</h2><div class="acts"><button class="btn" data-x>Volver</button><button class="btn y" data-ok>' + esc(label) + '</button></div>');
   m.querySelector('[data-x]').onclick = closeModal; m.querySelector('[data-ok]').onclick = () => { closeModal(); fn(); };
+}
+/* ── historial: pedidos de otros días, solo lectura (la lista principal trae solo ayer y hoy) ── */
+const diaMs = (k, mas = 0) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d + mas).getTime(); };
+const ESTADO_TXT = { cocina: 'Quedó en cocina', listo: 'Quedó listo sin salir', camino: 'Quedó en camino', entregado: 'Entregado', cancelado: 'Cancelado' };
+function cardHist(o) {
+  const cobrar = +o.cobrar || 0, can = o.estado === 'cancelado', ent = o.estado === 'entregado', t = [];
+  if (o.creado) t.push('Cargado <b>' + hm(o.creado) + '</b>');
+  if (o.salio) t.push('Salió <b>' + hm(o.salio) + '</b>');
+  if (o.entregaT) t.push('Entregado <b>' + hm(o.entregaT) + '</b>');
+  if (ent && o.salio && o.entregaT) t.push('viaje ' + dmin(o.salio, o.entregaT) + ' min');
+  if (ent && o.creado && o.entregaT) t.push('total ' + dmin(o.creado, o.entregaT) + ' min');
+  return '<div class="card"><div class="ct"><div class="num">' + esc(o.num) + '</div><div class="cb"><div class="hn"><span class="cn">' + esc(o.nombre) + '</span>' +
+    (can ? '' : '<span class="tag' + (cobrar > 0 ? '' : ' ok') + '">' + (cobrar > 0 ? 'A cobrar ' + money(cobrar) : 'Pagado') + '</span>') + '</div>' +
+    '<span class="cd">' + esc(o.dir) + (o.depto ? ' · ' + esc(o.depto) : '') + '</span>' +
+    '<span class="cm"><span>' + esc(o.tel) + '</span>' + (o.repartidor ? '<span>🛵 ' + esc(o.repartidor) + '</span>' : '') + (o.fudo ? '<span>Fudo #' + esc(o.fudo) + '</span>' : '') + '</span>' +
+    (o.pagoFudo ? '<span class="cm">Pago en Fudo: ' + esc(o.pagoFudo) + '</span>' : '') + (o.nota ? '<span class="cm">» ' + esc(o.nota) + '</span>' : '') +
+    '<span class="cm tm">' + t.map(x => '<span>' + x + '</span>').join('') + '</span>' +
+    (ent ? '' : '<span class="cm"><span class="warn">' + (ESTADO_TXT[o.estado] || esc(o.estado)) + '</span></span>') + '</div></div></div>';
+}
+function historial() {
+  const hoy = dayKey(Date.now());
+  const m = modal('<h2>Historial</h2><div class="hnav"><button class="btn" data-d="-1" aria-label="Día anterior">‹</button><input type="date" id="hd" aria-label="Día" max="' + hoy + '"><button class="btn" data-d="1" aria-label="Día siguiente">›</button></div>' +
+    '<p id="hr" class="muted" aria-live="polite"></p><div id="hl"></div><div class="acts"><button class="btn" data-x>Cerrar</button></div>');
+  const inp = m.querySelector('#hd'), res = m.querySelector('#hr'), li = m.querySelector('#hl'), sig = m.querySelector('[data-d="1"]');
+  let seq = 0;
+  const ver = async k => {
+    if (k > hoy) k = hoy;
+    const n = ++seq; inp.value = k; sig.disabled = k >= hoy; li.innerHTML = ''; res.textContent = 'Buscando…';
+    try {
+      const snap = await getDocs(query(col('pedidos'), where('creado', '>=', diaMs(k)), where('creado', '<', diaMs(k, 1))));
+      if (n !== seq) return; // ya eligió otro día
+      const l = []; snap.forEach(d => l.push(d.data())); l.sort((a, b) => b.creado - a.creado);
+      const ent = l.filter(o => o.estado === 'entregado'), can = l.filter(o => o.estado === 'cancelado').length, otros = l.length - ent.length - can, por = {};
+      ent.forEach(o => { const r = o.repartidor || 'Sin repartidor'; por[r] = (por[r] || 0) + 1; });
+      const dia = new Date(diaMs(k)).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+      res.innerHTML = '<b style="color:var(--ink)">' + dia[0].toUpperCase() + dia.slice(1) + '</b><br>' + (l.length ? ent.length + (ent.length === 1 ? ' entregado' : ' entregados') + (can ? ' · ' + can + (can === 1 ? ' cancelado' : ' cancelados') : '') + (otros ? ' · ' + otros + ' sin cerrar' : '') + promViaje(ent) +
+        (ent.length ? '<br>' + Object.entries(por).sort((a, b) => b[1] - a[1]).map(([r, c]) => '🛵 ' + esc(r) + ' ' + c).join(' · ') : '') : 'No hubo pedidos ese día.');
+      li.innerHTML = l.map(cardHist).join('');
+    } catch (e) { if (n !== seq) return; console.error(e); res.textContent = 'No se pudo cargar: ' + (e.code || e.message); }
+  };
+  m.querySelectorAll('[data-d]').forEach(b => b.onclick = () => ver(dayKey(diaMs(inp.value || hoy, +b.dataset.d))));
+  inp.onchange = () => { if (inp.value) ver(inp.value); };
+  m.querySelector('[data-x]').onclick = closeModal;
+  ver(dayKey(diaMs(hoy, -1)));
 }
 function formPedido(ed) {
   const m = modal('<h2>' + (ed ? 'Editar pedido #' + ed.num : 'Nuevo pedido') + '</h2><form id="f" autocomplete="off" style="display:flex;flex-direction:column;gap:12px">' +
