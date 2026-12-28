@@ -8,7 +8,6 @@
 <link rel="icon" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
 @font-face{font-family:'HighVoltage';src:url(hv.woff2) format('woff2');font-weight:400;font-display:swap}
@@ -73,25 +72,23 @@ h2{margin:0;font-family:var(--display);font-weight:400;font-size:24px;letter-spa
 .navwrap.full .nfoot{display:flex;flex-direction:column;gap:8px;padding:10px max(12px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));background:#000;border-top:1px solid var(--line)}
 .nfoot .ninfo{font-size:15px;overflow-wrap:anywhere}
 .nfoot .go{min-height:60px;font-size:24px}
-.leaflet-container{background:#0b0b0b;font-family:var(--body)}
-.osm-dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.5)}
-.ncen{position:absolute;right:10px;bottom:24px;z-index:600;min-height:40px;font-size:14px}
+.maplibregl-map{background:#0b0b0b;font-family:var(--body)}
+.maplibregl-ctrl-attrib{background:rgba(0,0,0,.55)!important}.maplibregl-ctrl-attrib a{color:#aaa!important}.maplibregl-ctrl-attrib-button{filter:invert(1)}
+.ncen{position:absolute;right:10px;bottom:34px;z-index:5;min-height:40px;font-size:14px}
 .mk-dest{width:40px;height:40px;border-radius:50%;background:var(--acc);display:grid;place-items:center;border:3px solid #000}.mk-dest svg{width:22px;height:22px}
 .mk-stop{width:28px;height:28px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font-weight:800;border:2px solid #000}
 .mv{min-width:48px;padding:0 12px;font-size:20px}
 .ordn{flex:none;min-width:26px;height:26px;padding:0 6px;border-radius:8px;background:var(--acc);color:var(--on-acc);display:inline-grid;place-items:center;font-family:var(--display);font-size:17px;line-height:1;margin-right:6px}
 .btn.sm{min-height:38px;padding:0 12px;font-size:14px}
 .btn:disabled{opacity:.35;cursor:default}
-.mk-me{width:44px;height:44px;display:grid;place-items:center}.mk-me .dot{width:30px;height:30px;border-radius:50%;background:var(--acc);border:3px solid #fff;display:grid;place-items:center;box-shadow:0 0 0 3px rgba(0,0,0,.5)}.mk-me .dot svg{width:16px;height:16px}
+.mk-me{width:44px;height:44px;display:grid;place-items:center;z-index:5}.mk-me .dot{width:30px;height:30px;border-radius:50%;background:var(--acc);border:3px solid #fff;display:grid;place-items:center;box-shadow:0 0 0 3px rgba(0,0,0,.5)}.mk-me .dot svg{width:16px;height:16px}
 </style>
 </head>
 <body>
 <div id="app"><div class="center"><p class="muted">Cargando…</p></div></div>
 <script src="config.js"></script>
 <script src="geo.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
 <script src="map.js"></script>
 <script type="module">
 import { ref, col, getDoc, setDoc, updateDoc, onSnapshot, query, where, deleteField, keyOf, login, onUser, logout } from './fb.js';
@@ -196,13 +193,13 @@ function desbloquearSonido(probar) {
   try {
     const a = tono(); a.muted = !probar; a.currentTime = 0;
     const p = a.play();
-    const listo = () => { sonidoOK = true; if (!probar) { a.pause(); a.currentTime = 0; } a.muted = false; render(); };
+    const listo = () => { sonidoOK = true; if (!probar) { a.pause(); a.currentTime = 0; } a.muted = false; setTimeout(render, 350); }; // el redibujo espera: si sacaba el cartel en medio del toque, el toque se perdía
     if (p && p.then) p.then(listo).catch(() => { });
     else listo();
   } catch { }
   try { const C = window.AudioContext || window.webkitAudioContext; if (C) { const x = beep.a || (beep.a = new C()); x.resume && x.resume(); } } catch { }
 }
-['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (!sonidoOK) desbloquearSonido(false); }, { passive: true }));
+['touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (!sonidoOK) desbloquearSonido(false); }, { passive: true })); // (no en pointerdown: al desbloquear se redibuja y sale el cartel del sonido; si pasaba en medio del toque, el primer toque se perdía)
 function beep() {
   try { const a = tono(); a.muted = false; a.currentTime = 0; const p = a.play(); if (p && p.catch) p.catch(beepWA); } catch { beepWA(); }
 }
@@ -289,10 +286,13 @@ function stopGps() {
 }
 function onPos(p) {
   const c = { lat: p.coords.latitude, lng: p.coords.longitude };
-  let hdg = pos ? pos.hdg : 0;
+  let hdg = pos ? pos.hdg : 0, spd = p.coords.speed;
+  if (typeof spd !== 'number' || !isFinite(spd) || spd < 0) { // el GPS no informó velocidad (viene null): se calcula con el punto anterior
+    const dt = pos ? (Date.now() - pos.t) / 1000 : 0; spd = pos && dt > .3 && dt < 10 ? GEO.dist(pos, c) / dt : 0;
+  }
   if (p.coords.heading != null && isFinite(p.coords.heading) && (p.coords.speed || 0) > 1) hdg = p.coords.heading;
   else if (pos && GEO.dist(pos, c) > 8) hdg = GEO.bearing(pos, c);
-  pos = { ...c, hdg: Math.round(hdg), acc: Math.round(p.coords.accuracy || 0), t: Date.now() };
+  pos = { ...c, hdg: Math.round(hdg), spd: +spd.toFixed(1), acc: Math.round(p.coords.accuracy || 0), t: Date.now() };
   gps = 'ok';
   publish(false); render();
 }
@@ -471,18 +471,87 @@ const navUrl = o => 'https://www.google.com/maps/dir/?api=1&travelmode=driving&d
 const routeUrl = s => { const p = s.slice(0, 10), last = p[p.length - 1], mid = p.slice(0, -1).map(mapsQ).join('|');
   return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(mapsQ(last)) + (mid ? '&waypoints=' + encodeURIComponent(mid) : ''); };
 
-/* ── mapa de navegación dentro de la app (la app queda abierta, así el GPS no se corta) ── */
+/* ── mapa de navegación dentro de la app (la app queda abierta, así el GPS no se corta) ──
+   MapLibre GL: mapa vectorial que gira y se inclina. Siguiendo la ruta el mapa va «de frente» (lo que tenés adelante queda arriba),
+   inclinado en 3D, con la moto abajo y movimiento fluido entre un GPS y el siguiente. Si lo movés con el dedo deja de seguirte
+   (vuelve solo a los 12 s o tocando «Seguirme»); «Ver ruta» muestra todo el recorrido. */
 const ARROW = '<svg viewBox="0 0 16 16"><path d="M8 1L14 14L8 11L2 14Z" fill="#000"/></svg>';
 const HOUSE = '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11L12 3L21 11M6 9.5V21H18V9.5"/></svg>';
 const navWrap = document.createElement('div'); navWrap.className = 'navwrap';
 navWrap.innerHTML = '<div class="navbar"><span class="na">↑</span><div class="nt"><b class="nd"></b><span class="nx"></span></div><button class="chip nvoz" type="button"></button><button class="chip nclose" type="button" aria-label="Cerrar mapa">✕</button></div><div class="nmapbox"><div id="navmap"></div><button class="btn ncen" type="button">Ver ruta</button></div><div class="nfoot"><div class="ninfo"></div><button class="go ngo" type="button"></button><button class="btn nno" type="button" hidden>Me equivoqué: todavía no llegué</button></div>';
 const nq = c => navWrap.querySelector(c);
-let nmap = null, meM = null, routeLine = null, route = null, stepIdx = 1, follow = true, fetching = false, lastFetch = 0, voz = ls.get('rep_voz') !== '0';
+let nmap = null, mapInit = false, meM = null, route = null, stepIdx = 1, follow = true, overview = false, fetching = false, lastFetch = 0, voz = ls.get('rep_voz') !== '0';
 const destMs = {}, spoken = new Set();
-const nicon = (html, size) => L.divIcon({ html, className: '', iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
-function setVoz(on, speakIt) { voz = on; ls.set('rep_voz', on ? '1' : '0'); nq('.nvoz').textContent = on ? 'Voz: sí' : 'Voz: no'; if (on && speakIt) hablar('Voz activada'); if (!on && window.speechSynthesis) speechSynthesis.cancel(); }
-function hablar(t) { try { if (!voz || !window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(t); u.lang = 'es-AR'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { } }
+const NAV_PITCH = 58;                                   // inclinación del mapa (0 = visto desde arriba)
+const cam = { lat: 0, lng: 0, hdg: 0, zoom: 17.4, on: false };
+let fix = null, rafId = 0, lastDraw = 0, resumeT = 0, userZ = 0, userZUntil = 0, settleUntil = 0, gesture = false, navD = 1e9, pendingRoute = null, lastRouteAt = -1, boxW = 0, boxH = 0;
+const angDiff = (a, b) => ((b - a + 540) % 360) - 180;
+
+/* ── voz ──
+   En iPhone la voz del navegador: (1) solo suena si antes se la «despertó» con un toque, (2) necesita que haya una voz en español elegida,
+   (3) a veces no suena con el celu en silencio. Por eso: se despierta con el primer toque, se elige una voz en español y antes de cada
+   indicación suena un «ding» de audio (un <audio> suena incluso en silencio). Si la voz no arranca, se avisa. */
+let voice = null, audioUp = false, chimeEl = null, chimeReady = false;
+const audioSession = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch { } };
+function pickVoice() {
+  try {
+    const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [], lang = v => String(v.lang || '').replace('_', '-').toLowerCase();
+    voice = null;
+    for (const l of ['es-ar', 'es-mx', 'es-us', 'es-419', 'es-es']) { voice = vs.find(v => lang(v) === l && v.localService !== false) || vs.find(v => lang(v) === l); if (voice) break; }
+    if (!voice) voice = vs.find(v => /^es\b/.test(lang(v))) || null;
+  } catch { }
+}
+if (window.speechSynthesis) { pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch { } }
+function mkChime() { // dos tonos cortos (WAV generado acá)
+  const sr = 22050, n = Math.floor(sr * .42), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) {
+    const t = i / sr, a = t < .17, tt = a ? t : t - .17, f = a ? 880 : 1175, e = Math.min(1, tt / .01) * Math.max(0, 1 - tt / (a ? .17 : .25) * (a ? .4 : 1));
+    v.setInt16(44 + i * 2, Math.round(Math.sin(2 * Math.PI * f * t) * e * .5 * 32767), true);
+  }
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+}
+function unlockAudio() { // se llama con cualquier toque: el navegador solo deja sonar cosas que «despertó» un toque
+  if (audioUp) return; audioUp = true;
+  try {
+    chimeEl = new Audio(mkChime()); chimeEl.preload = 'auto'; chimeEl.muted = true;
+    const p = chimeEl.play();
+    Promise.resolve(p).then(() => { chimeEl.pause(); chimeEl.currentTime = 0; chimeEl.muted = false; chimeReady = true; }).catch(() => { chimeEl.muted = false; audioUp = false; });
+  } catch { audioUp = false; }
+  try { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch { }
+}
+['pointerup', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true }));
+function hablar(t, test) {
+  if (!voz) return;
+  try {
+    audioSession('transient'); // sonido corto: pasa aunque el celu esté en silencio y baja la música en vez de cortarla
+    let ding = false;
+    if (chimeEl && chimeReady) { try { chimeEl.currentTime = 0; const p = chimeEl.play(); if (p && p.catch) p.catch(() => { }); ding = true; } catch { } }
+    if (!window.speechSynthesis) { setTimeout(() => audioSession('auto'), 1500); return; }
+    const go = () => {
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = voice ? voice.lang : 'es-AR'; if (voice) u.voice = voice; u.rate = 1.03; u.volume = 1;
+      let oyo = false;
+      u.onstart = () => { oyo = true; };
+      u.onend = u.onerror = () => audioSession('auto');
+      window._navU = u; // si nadie la guarda, el navegador la descarta y se corta a la mitad
+      try { speechSynthesis.resume(); } catch { }
+      speechSynthesis.speak(u);
+      if (test) setTimeout(() => { if (!oyo) toast('La voz no arrancó. Fijate el volumen y que el celu no esté en silencio.'); }, 3000);
+    };
+    const wait = ding ? 480 : 0;
+    if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, Math.max(wait, 150)); }
+    else if (wait) setTimeout(go, wait); else go();
+  } catch { }
+}
+function setVoz(on, speakIt) {
+  voz = on; ls.set('rep_voz', on ? '1' : '0'); nq('.nvoz').textContent = on ? 'Voz: sí' : 'Voz: no';
+  if (on && speakIt) { unlockAudio(); setTimeout(() => hablar('Voz activada', true), 300); } // el «ding» necesita un momento para despertar
+  if (!on && window.speechSynthesis) { try { speechSynthesis.cancel(); } catch { } }
+}
 nq('.nvoz').onclick = () => setVoz(!voz, true); setVoz(voz, false);
+
 /* Pantalla completa (como Google Maps): se abre tocando el mapa. Mientras está abierta el mapa vive en <body>, fuera del #app que se redibuja. */
 let full = false;
 function setFull(on) {
@@ -490,27 +559,92 @@ function setFull(on) {
   full = on; navWrap.classList.toggle('full', on);
   if (on) { document.body.appendChild(navWrap); try { history.pushState({ nav: 1 }, ''); } catch { } }
   else { render.last = null; render(); }
-  setTimeout(() => { if (nmap) nmap.invalidateSize(); updateNav(); }, 80);
+  setTimeout(() => { fitMap(true); updateNav(); }, 80);
 }
 nq('.nclose').onclick = () => { if (history.state && history.state.nav) history.back(); else setFull(false); };
 window.addEventListener('popstate', () => { if (full) setFull(false); });
 nq('.nno').onclick = () => { const o = stops()[0]; if (o) noLlegue(o); };
 nq('.ngo').onclick = () => { const o = stops()[0]; if (o) o.llegoT ? entregado(o) : llego(o); else if (vuelta) llegueLocal(); };
+
+const camPad = () => ({ top: Math.round((nmap.getContainer().clientHeight || 400) * .46), bottom: 0, left: 0, right: 0 }); // la moto queda en el tercio de abajo
+function pauseFollow(ms) { follow = false; nq('.ncen').textContent = 'Seguirme'; clearTimeout(resumeT); if (ms) resumeT = setTimeout(resumeFollow, ms); }
+function resumeFollow() {
+  follow = true; overview = false; clearTimeout(resumeT); nq('.ncen').textContent = 'Ver ruta';
+  if (nmap && cam.on) { settleUntil = Date.now() + 750; nmap.easeTo({ center: [cam.lng, cam.lat], bearing: cam.hdg, pitch: NAV_PITCH, zoom: cam.zoom, padding: camPad(), duration: 650 }); }
+}
 nq('.ncen').onclick = () => {
   if (!nmap) return;
-  if (follow) { follow = false; nq('.ncen').textContent = 'Seguirme'; const s = stops(), pts = [pos, ...s.filter(o => o.geo)].filter(Boolean).map(p => [p.lat, p.lng]); if (pts.length > 1) nmap.fitBounds(pts, { padding: [40, 40], maxZoom: 17 }); }
-  else { follow = true; nq('.ncen').textContent = 'Ver ruta'; if (pos) nmap.setView([pos.lat, pos.lng], Math.max(nmap.getZoom(), 16)); }
+  if (!follow) return resumeFollow();
+  overview = true; pauseFollow(0);
+  const bb = new maplibregl.LngLatBounds(), s0 = stops();
+  if (pos) bb.extend([pos.lng, pos.lat]);
+  (s0.length ? s0 : (vuelta ? [baseStop()] : [])).forEach(o => o.geo && bb.extend([o.geo.lng, o.geo.lat]));
+  if (!bb.isEmpty()) nmap.fitBounds(bb, { padding: { top: 60, bottom: 60, left: 50, right: 50 }, maxZoom: 17, pitch: 0, bearing: 0, duration: 600 });
 };
-function ensureMap() {
-  if (nmap || !window.L) return;
-  try {
-    const b = LOC && LOC.base && isFinite(LOC.base.lat) ? LOC.base : { lat: -34.6037, lng: -58.3816 };
-    nmap = L.map(nq('#navmap'), { zoomControl: false, attributionControl: true }).setView([pos ? pos.lat : b.lat, pos ? pos.lng : b.lng], 16);
-    baseMap(nmap); nmap.attributionControl.setPrefix(false);
-    nmap.on('click', () => { if (!full) setFull(true); });
-    nmap.on('dragstart', () => { if (follow) { follow = false; nq('.ncen').textContent = 'Seguirme'; } });
-  } catch (e) { console.error(e); nmap = null; navWrap.querySelector('#navmap').hidden = true; }
+const RASTER = { version: 8, sources: { osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap' } }, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#121212' } }, { id: 'osm', type: 'raster', source: 'osm', paint: { 'raster-brightness-max': .4, 'raster-saturation': -.85, 'raster-contrast': .15 } }] };
+function addRouteLayers(m) {
+  const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#F1BB00';
+  m.addSource('route', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [] } } });
+  m.addLayer({ id: 'route-casing', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#000', 'line-opacity': .7, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 5, 18, 17] } });
+  m.addLayer({ id: 'route-line', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': acc, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 3, 18, 10] } });
+  if (pendingRoute) setRouteLine(pendingRoute);
 }
+function setRouteLine(latlngs) { // [[lat,lng],…]
+  pendingRoute = latlngs;
+  try { const src = nmap && nmap.getSource('route'); if (src) src.setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: latlngs.map(c => [c[1], c[0]]) } }); } catch { }
+}
+function ensureMap() {
+  if (nmap || mapInit) return;
+  const box = navWrap.querySelector('#navmap');
+  if (!window.maplibregl) { box.hidden = true; return; }
+  mapInit = true;
+  const b = LOC && LOC.base && isFinite(LOC.base.lat) ? LOC.base : { lat: -34.6037, lng: -58.3816 };
+  const make = style => {
+    try {
+      const m = new maplibregl.Map({ container: box, style, center: [pos ? pos.lng : b.lng, pos ? pos.lat : b.lat], zoom: 17, pitch: NAV_PITCH, bearing: 0, attributionControl: false, dragRotate: false, pitchWithRotate: false, touchPitch: false, maxPitch: 75, fadeDuration: 120 });
+      m.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: (window.baseMap && baseMap.attr) || '© OpenStreetMap' }));
+      m.touchZoomRotate.disableRotation();
+      m.on('style.load', () => { try { addRouteLayers(m); } catch (e) { console.warn('capas', e); } });
+      m.on('click', () => { if (!full) setFull(true); });
+      m.on('dragstart', e => { if (e.originalEvent) pauseFollow(12000); });
+      // Mientras hay un dedo en el mapa la cámara automática no toca nada (si no, se pelea con el gesto y no te deja moverlo)
+      const cont = m.getContainer(); let ptrs = 0;
+      cont.addEventListener('pointerdown', () => { ptrs++; gesture = true; }, true);
+      const up = () => { ptrs = Math.max(0, ptrs - 1); if (!ptrs) gesture = false; };
+      cont.addEventListener('pointerup', up, true); cont.addEventListener('pointercancel', up, true);
+      m.on('zoomend', e => { if (e.originalEvent) { userZ = cam.zoom = m.getZoom(); userZUntil = Date.now() + 25000; } }); // si hiciste zoom con los dedos, se respeta un rato
+      nmap = m; updateNav();
+    } catch (e) { console.error(e); nmap = null; box.hidden = true; }
+  };
+  (window.baseMap && baseMap.load ? baseMap.load() : Promise.reject()).then(make, () => make(RASTER));
+}
+function fitMap(force) { // avisa al mapa cuando cambió el tamaño de su caja (pantalla completa, giro del celu)
+  if (!nmap) return;
+  const c = nmap.getContainer(), w = c.clientWidth, h = c.clientHeight;
+  if (force || w !== boxW || h !== boxH) { boxW = w; boxH = h; nmap.resize(); }
+}
+/* Cámara: cada ~30 ms se acerca suave a la posición (adelantándose según la velocidad), gira hacia donde va el camino y ajusta el zoom. */
+function camLoop(ts) {
+  rafId = 0;
+  if (!nmap || !navWrap.isConnected || document.visibilityState !== 'visible') return;
+  rafId = requestAnimationFrame(camLoop);
+  if (ts - lastDraw < 30) return;
+  const dt = Math.min(.12, (ts - (lastDraw || ts - 33)) / 1000); lastDraw = ts;
+  if (!fix) return;
+  const age = Math.min(1.4, (Date.now() - fix.t) / 1000), kc = Math.cos(fix.lat * Math.PI / 180);
+  let tl = fix.lat, tg = fix.lng;
+  if (fix.spd > 1.5) { const d = fix.spd * age, h = fix.mv * Math.PI / 180; tl += Math.cos(h) * d / 111320; tg += Math.sin(h) * d / (111320 * kc); }
+  if (!cam.on) { cam.lat = tl; cam.lng = tg; cam.hdg = fix.nh; cam.on = true; }
+  const k = 1 - Math.exp(-dt / .4);
+  cam.lat += (tl - cam.lat) * k; cam.lng += (tg - cam.lng) * k;
+  if (fix.spd > 1.2 || fix.onRoute) cam.hdg = (cam.hdg + angDiff(cam.hdg, fix.nh) * (1 - Math.exp(-dt / .7)) + 360) % 360;
+  const zt = Date.now() < userZUntil ? userZ : Math.max(16.6, Math.min(17.9, 17.9 - fix.spd * .075)) + (navD < 110 ? .45 : 0);
+  cam.zoom += (zt - cam.zoom) * (1 - Math.exp(-dt / 1.2));
+  if (meM) { meM.setLngLat([cam.lng, cam.lat]); meM.setRotation(cam.hdg); }
+  if (follow && !gesture && !nmap.isMoving() && Date.now() > settleUntil) nmap.jumpTo({ center: [cam.lng, cam.lat], bearing: cam.hdg, pitch: NAV_PITCH, zoom: cam.zoom, padding: camPad() });
+}
+const startLoop = () => { if (!rafId && nmap) rafId = requestAnimationFrame(camLoop); };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') startLoop(); });
 function segProj(p, a, b) {
   const k = Math.cos(p.lat * Math.PI / 180), R = 111320;
   const ax = (a[1] - p.lng) * k * R, ay = (a[0] - p.lat) * R, bx = (b[1] - p.lng) * k * R, by = (b[0] - p.lat) * R, dx = bx - ax, dy = by - ay, L2 = (dx * dx + dy * dy) || 1;
@@ -519,9 +653,23 @@ function segProj(p, a, b) {
 }
 /* Distancia de p a la ruta y metros ya recorridos sobre ella. */
 function onRoute(p, rt) {
-  let best = { d: 1e9, at: 0 };
-  for (let i = 1; i < rt.coords.length; i++) { const q = segProj(p, rt.coords[i - 1], rt.coords[i]); if (q.d < best.d) best = { d: q.d, at: rt.cum[i - 1] + q.t * q.len }; }
+  let best = { d: 1e9, at: 0, i: 1, pt: null };
+  for (let i = 1; i < rt.coords.length; i++) { const q = segProj(p, rt.coords[i - 1], rt.coords[i]); if (q.d < best.d) best = { d: q.d, at: rt.cum[i - 1] + q.t * q.len, i, pt: [rt.coords[i - 1][0] + (rt.coords[i][0] - rt.coords[i - 1][0]) * q.t, rt.coords[i - 1][1] + (rt.coords[i][1] - rt.coords[i - 1][1]) * q.t] }; }
   return best;
+}
+/* Punto de la ruta a s metros del inicio. */
+function pointAt(rt, s) {
+  const cum = rt.cum, n = cum.length, last = rt.coords[n - 1];
+  if (s <= 0) return { lat: rt.coords[0][0], lng: rt.coords[0][1] };
+  if (s >= cum[n - 1]) return { lat: last[0], lng: last[1] };
+  let lo = 0, hi = n - 1; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (cum[mid] <= s) lo = mid; else hi = mid; }
+  const f = (s - cum[lo]) / ((cum[hi] - cum[lo]) || 1), a = rt.coords[lo], b = rt.coords[hi];
+  return { lat: a[0] + (b[0] - a[0]) * f, lng: a[1] + (b[1] - a[1]) * f };
+}
+/* Hacia dónde mirar: el rumbo del camino unos metros adelante (más estable que el del GPS); si no hay ruta o te saliste, el rumbo del GPS. */
+function navHeading(prog) {
+  if (route && prog && prog.d < 40) { const a = pointAt(route, prog.at + 3), b = pointAt(route, prog.at + 28); if (GEO.dist(a, b) > 5) return { h: GEO.bearing(a, b), onRoute: true }; }
+  return { h: pos.hdg || 0, onRoute: false };
 }
 const DIRS = { 'left': 'a la izquierda', 'right': 'a la derecha', 'slight left': 'levemente a la izquierda', 'slight right': 'levemente a la derecha', 'sharp left': 'cerrado a la izquierda', 'sharp right': 'cerrado a la derecha' };
 const ARR = { 'left': '←', 'right': '→', 'slight left': '↖', 'slight right': '↗', 'sharp left': '↙', 'sharp right': '↘', 'straight': '↑', 'uturn': '↶' };
@@ -533,7 +681,7 @@ function say(st) {
   if (mod === 'straight' || m.type === 'continue' || m.type === 'new name') return { a: '↑', t: 'Seguí derecho' + n };
   return { a: ARR[mod] || '↑', t: 'Girá ' + (DIRS[mod] || '') + n };
 }
-async function fetchRoute(cur) {
+async function fetchRoute(cur, reroute) {
   fetching = true; lastFetch = Date.now();
   try {
     const u = 'https://router.project-osrm.org/route/v1/driving/' + pos.lng + ',' + pos.lat + ';' + cur.geo.lng + ',' + cur.geo.lat + '?overview=full&geometries=geojson&steps=true';
@@ -542,8 +690,10 @@ async function fetchRoute(cur) {
     route = { id: cur.id, t: Date.now(), coords: rt.geometry.coordinates.map(c => [c[1], c[0]]), steps: rt.legs[0].steps, dist: rt.distance, dur: rt.duration };
     route.cum = [0]; for (let i = 1; i < route.coords.length; i++) route.cum.push(route.cum[i - 1] + GEO.dist({ lat: route.coords[i - 1][0], lng: route.coords[i - 1][1] }, { lat: route.coords[i][0], lng: route.coords[i][1] }));
     route.stepAt = []; let acc = 0; route.steps.forEach(st => { route.stepAt.push(acc); acc += st.distance; });
-    stepIdx = 1; spoken.clear();
-    if (nmap) { if (routeLine) routeLine.remove(); routeLine = L.polyline(route.coords, { color: getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#F1BB00', weight: 6, opacity: .95, lineCap: 'round', lineJoin: 'round' }).addTo(nmap); }
+    stepIdx = 1; spoken.clear(); lastRouteAt = -1;
+    setRouteLine(route.coords);
+    const km = rt.distance >= 1000 ? (rt.distance / 1000).toFixed(1).replace('.', ',') + ' kilómetros' : Math.round(rt.distance / 10) * 10 + ' metros';
+    hablar(reroute ? 'Recalculando' : 'Ruta a ' + (cur.esBase ? 'el local' : cur.nombre || 'destino') + ', ' + km);
   } catch (e) { console.warn('ruta', e); }
   fetching = false; updateNav();
 }
@@ -553,35 +703,41 @@ function updateNav() {
   const bar = { a: nq('.na'), d: nq('.nd'), x: nq('.nx') };
   nq('.ninfo').textContent = cur.esBase ? 'Volvés a ' + cur.nombre + (cur.dir ? ' · ' + cur.dir : '') : cur.nombre + ' · ' + cur.dir + (cur.depto ? ' · ' + cur.depto : '') + ((+cur.cobrar || 0) > 0 ? ' · Cobrar ' + money(cur.cobrar) : '');
   const goB = nq('.ngo'); goB.textContent = cur.esBase ? 'Llegué al local' : cur.llegoT ? 'Entregado ✓' : 'Llegué a ' + (cur.nombre || 'destino'); goB.classList.toggle('ok', !!cur.llegoT); nq('.nno').hidden = !cur.llegoT || !!cur.esBase;
+  const prog = route && route.id === cur.id && pos ? onRoute(pos, route) : null;
   if (nmap) {
     if (pos) {
-      if (!meM) meM = L.marker([pos.lat, pos.lng], { icon: nicon('<div class="mk-me"><div class="dot">' + ARROW + '</div></div>', 44), interactive: false, keyboard: false, zIndexOffset: 1000 }).addTo(nmap);
-      else meM.setLatLng([pos.lat, pos.lng]);
-      const dot = meM.getElement() && meM.getElement().querySelector('.dot'); if (dot) dot.style.transform = 'rotate(' + (pos.hdg || 0) + 'deg)';
-      if (follow) nmap.setView([pos.lat, pos.lng], Math.max(nmap.getZoom(), 16), { animate: false });
+      if (!meM) { const el = document.createElement('div'); el.className = 'mk-me'; el.innerHTML = '<div class="dot">' + ARROW + '</div>'; meM = new maplibregl.Marker({ element: el, rotationAlignment: 'map', pitchAlignment: 'viewport' }).setLngLat([pos.lng, pos.lat]).addTo(nmap); }
+      if (!fix || fix.t !== pos.t) { const nh = navHeading(prog); fix = { lat: pos.lat, lng: pos.lng, spd: pos.spd || 0, mv: pos.hdg || 0, nh: nh.h, onRoute: nh.onRoute, t: pos.t }; }
+    }
+    if (prog && route) { // la línea muestra solo lo que falta
+      if (Math.abs(prog.at - lastRouteAt) > 4) { lastRouteAt = prog.at; setRouteLine([prog.pt, ...route.coords.slice(prog.i)]); }
     }
     s.forEach((o, i) => {
       if (!o.geo) return;
-      const html = i === 0 ? '<div class="mk-dest">' + HOUSE + '</div>' : '<div class="mk-stop">' + (i + 1) + '</div>', sz = i === 0 ? 40 : 28, key = o.id + (i === 0 ? 'c' : 'n');
+      const html = i === 0 ? '<div class="mk-dest">' + HOUSE + '</div>' : '<div class="mk-stop">' + (i + 1) + '</div>', key = o.id + (i === 0 ? 'c' : 'n');
       if (destMs[o.id] && destMs[o.id].key !== key) { destMs[o.id].m.remove(); delete destMs[o.id]; }
-      if (!destMs[o.id]) destMs[o.id] = { key, m: L.marker([o.geo.lat, o.geo.lng], { icon: nicon(html, sz), interactive: false, keyboard: false }).addTo(nmap) };
+      if (!destMs[o.id]) { const el = document.createElement('div'); el.innerHTML = html; const e1 = el.firstChild; destMs[o.id] = { key, m: new maplibregl.Marker({ element: e1, pitchAlignment: 'viewport', rotationAlignment: 'viewport' }).setLngLat([o.geo.lng, o.geo.lat]).addTo(nmap) }; }
     });
     Object.keys(destMs).forEach(id => { if (!s.some(o => o.id === id)) { destMs[id].m.remove(); delete destMs[id]; } });
+    startLoop();
   }
   if (cur.esBase && pos && cur.geo && GEO.dist(pos, cur.geo) < 50) { llegueLocal(); return; } // llegó al local: se corta solo
   if (!pos) { bar.a.textContent = '…'; bar.d.textContent = 'Buscando GPS'; bar.x.textContent = 'Un momento'; return; }
   if (!cur.geo) { bar.a.textContent = '?'; bar.d.textContent = 'Sin ubicar'; bar.x.textContent = 'No encuentro esa dirección en el mapa. Usá «Ir con Google Maps».'; return; }
-  const prog = route && route.id === cur.id ? onRoute(pos, route) : null, off = !!prog && prog.d > 80;
-  if (route && route.id !== cur.id) route = null;
-  if (!fetching && (!route || off) && Date.now() - lastFetch > 15000) fetchRoute(cur);
+  const off = !!prog && prog.d > 80;
+  if (route && route.id !== cur.id) { route = null; setRouteLine([]); lastRouteAt = -1; }
+  if (!fetching && (!route || off) && Date.now() - lastFetch > 15000) fetchRoute(cur, off);
   if (!route) { const d = GEO.dist(pos, cur.geo); bar.a.textContent = '↑'; bar.d.textContent = d >= 1000 ? (d / 1000).toFixed(1) + ' km' : Math.round(d / 10) * 10 + ' m'; bar.x.textContent = 'Calculando ruta…'; return; }
   while (stepIdx < route.steps.length - 1 && route.stepAt[stepIdx] < prog.at - 20) stepIdx++;
   const st = route.steps[stepIdx], sy = say(st), d = Math.max(0, route.stepAt[stepIdx] - prog.at);
   bar.a.textContent = sy.a;
   bar.d.textContent = d >= 1000 ? (d / 1000).toFixed(1) + ' km' : Math.max(10, Math.round(d / 10) * 10) + ' m';
   bar.x.textContent = sy.t;
-  if (d < 180 && !spoken.has(stepIdx + 'a') && d >= 45) { spoken.add(stepIdx + 'a'); hablar('En ' + Math.round(d / 10) * 10 + ' metros, ' + sy.t); }
-  if (d < 45 && !spoken.has(stepIdx + 'b')) { spoken.add(stepIdx + 'b'); spoken.add(stepIdx + 'a'); hablar(sy.t); }
+  navD = d;
+  // Avisos de voz por cada giro: a ~350 m, a ~130 m y al llegar. Si ya estás más cerca que un aviso, ese se saltea.
+  let hit = null;
+  [[350, 'f'], [130, 'm'], [35, 'n']].forEach(([thr, k]) => { if (d < thr && !spoken.has(stepIdx + k)) { spoken.add(stepIdx + k); hit = k; } });
+  if (hit) { const r = d >= 100 ? Math.round(d / 50) * 50 : Math.max(10, Math.round(d / 10) * 10); hablar(hit === 'n' ? sy.t : 'En ' + r + ' metros, ' + sy.t); }
 }
 function attachNav() {
   const slot = document.getElementById('mapslot');
@@ -589,7 +745,7 @@ function attachNav() {
   if (!slot) return;
   if (navWrap.parentNode !== slot) slot.appendChild(navWrap);
   ensureMap();
-  if (nmap) setTimeout(() => nmap.invalidateSize(), 0);
+  if (nmap) setTimeout(() => fitMap(false), 0);
   updateNav();
 }
 function render() {

@@ -47,4 +47,11 @@
     }).catch(function () { raster(map); });
   };
   window.baseMap._darken = darken;
+  /* Estilo oscuro para usar con MapLibre GL directo (Reparto lo usa así para poder girar e inclinar el mapa). */
+  window.baseMap.attr = ATTR;
+  window.baseMap.load = function () {
+    var timeout = new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, 7000); });
+    var get = fetch(STYLE).then(function (r) { if (!r.ok) throw new Error('style'); return r.json(); }).then(darken);
+    return Promise.race([get, timeout]);
+  };
 })();
