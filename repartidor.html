@@ -110,7 +110,7 @@ const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform 
 // Traccar solo se exige a quien el local marcó con «Traccar» en Ajustes → Repartidores (LOC.traccar). Quien usa el mapa de esta app (pantalla prendida) sale sin él.
 const usaTraccar = () => !!(LOC && (LOC.traccar || []).includes(keyOf(EMAIL)));
 const traccarOff = () => usaTraccar() && (latido === null ? IOS : Date.now() - latido > 15 * 60000);
-let fin = false, finT = 0, vuelta = false, hadStops = false; // fin: acaba de entregar el último · vuelta: volviendo al local
+let vuelta = false, hadStops = false; // vuelta: volviendo al local (arranca solo al entregar el último pedido)
 const screen = html => { render.last = null; $app.innerHTML = html; };
 const center = html => screen('<div class="center">' + html + '</div>');
 
@@ -262,10 +262,10 @@ function ensureGeo(o) {
 function sync() {
   const s = stops();
   s.forEach(ensureGeo);
-  if (s.length) { hadStops = true; fin = false; vuelta = false; }
-  else if (hadStops && !vuelta && !fin) { fin = true; finT = Date.now(); hadStops = false; } // entregó el último: le ofrecemos avisar que vuelve
-  if (s.length && watchId === null) startGps();
-  if (!s.length && watchId !== null && !fin && !vuelta) stopGps();
+  if (s.length) { hadStops = true; vuelta = false; }
+  else if (hadStops && !vuelta) { hadStops = false; vuelta = true; route = null; } // entregó el último: pasa directo a «volviendo al local», sin pantalla intermedia
+  if ((s.length || vuelta) && watchId === null) startGps();
+  if (!s.length && watchId !== null && !vuelta) stopGps();
   s.forEach(o => { if (o.track) updateDoc(ref('track', o.track), { estado: o.llegoT ? 'llego' : 'camino', repartidor: ME, upd: Date.now() }).catch(() => { }); });
   publish(true); render();
 }
@@ -394,17 +394,11 @@ function salirYa() {
   render();
 }
 const baseStop = () => ({ id: 'base', esBase: true, nombre: LOC.nombre || 'el local', dir: LOC.dir || '', geo: LOC.base || null });
-function volviendo() {
-  vuelta = true; fin = false; route = null;
-  if (watchId === null) startGps();
-  publish(true); render();
-}
 function llegueLocal() {
-  vuelta = false; fin = false; hadStops = false;
+  vuelta = false; hadStops = false;
   stopGps(); toast('Llegaste al local');
   render();
 }
-function terminar() { fin = false; vuelta = false; stopGps(); render(); }
 // Orden del recorrido: queda guardado en el celu y en el pedido (campo 'orden'), así sobrevive si se recarga la app.
 function aplicarOrden(ids) {
   order = ids.slice(); ls.set('rep_order', JSON.stringify(order));
@@ -764,20 +758,17 @@ function render() {
   const chosen = listos.filter(o => !quitados.has(o.id));
   const lord = listosOrd(), lch = lord.filter(o => !quitados.has(o.id));
   const avL = avisoL && Date.now() - avisoL.t < 60000 ? '<div class="banner" style="border-color:#F1BB00;background:#2a2100;font-weight:700">🛵 ' + esc(avisoL.txt) + '. Elegí cuáles llevás y tocá «Salir». Dejá la app abierta: sin la app el cliente no ve la moto.</div>' : '';
-  const gpsMsg = gps === 'denied' && !s.length && !vuelta && !fin ? '<div class="banner" style="border-color:#e5534b;background:#2a1010;font-weight:600">📍 La ubicación está bloqueada: sin ella no podés salir y el cliente no ve la moto.<br><br><b>Android (Chrome):</b> tocá el candado de la barra de arriba → Permisos → Ubicación → Permitir.<br><b>iPhone:</b> Ajustes → Privacidad y seguridad → Localización → Safari → «Al usar la app».<br><b>Si abriste el link desde WhatsApp o Instagram:</b> abrilo en Chrome o Safari.<br><button class="btn y" id="gpsretry" style="margin-top:10px;width:100%">Ya la activé, reintentar</button></div>' : '';
+  const gpsMsg = gps === 'denied' && !s.length && !vuelta ? '<div class="banner" style="border-color:#e5534b;background:#2a1010;font-weight:600">📍 La ubicación está bloqueada: sin ella no podés salir y el cliente no ve la moto.<br><br><b>Android (Chrome):</b> tocá el candado de la barra de arriba → Permisos → Ubicación → Permitir.<br><b>iPhone:</b> Ajustes → Privacidad y seguridad → Localización → Safari → «Al usar la app».<br><b>Si abriste el link desde WhatsApp o Instagram:</b> abrilo en Chrome o Safari.<br><button class="btn y" id="gpsretry" style="margin-top:10px;width:100%">Ya la activé, reintentar</button></div>' : '';
   const trMsg = traccarOff() ? '<div class="banner" style="border-color:#e5534b;background:#2a1010;font-weight:600">📍 Traccar está apagado: así no podés salir y el cliente no ve la moto.<br><br>1. Abrí la app <b>Traccar Client</b>.<br>2. Prendé <b>Service status</b> (tiene que decir «Started»).<br>3. En Traccar, <b>Advanced settings</b> → apagá <b>Stop detection</b> (si no, se duerme y no manda ubicación aunque diga «Started»).<br>4. Caminá unos segundos con el celu: cuando llega la primera ubicación se destraba «Salir».<br><br>No la cierres deslizándola para arriba. Si apagaste el celu, abrila de nuevo.<br>Si sigue trabado, revisá que el «Device identifier» sea el del panel.</div>' : '';
   const listosHtml = listos.length ? trMsg + gpsMsg + avL + '<h3>Listos para salir</h3>' + (lch.length > 1 ? '<div class="cm">Elegí el orden en que los llevás con ↑ y ↓. El número es el orden de entrega.</div><button type="button" class="btn" id="sugl">Sugerir orden por cercanía</button>' : '') + lord.map(o => {
     const cobrar = +o.cobrar || 0, ix = lch.findIndex(x => x.id === o.id), mvs = ix >= 0 && lch.length > 1 ? '<span class="row"><button type="button" class="btn sm" data-lup="' + o.id + '"' + (ix === 0 ? ' disabled' : '') + ' aria-label="Llevar antes">↑ Antes</button><button type="button" class="btn sm" data-ldown="' + o.id + '"' + (ix === lch.length - 1 ? ' disabled' : '') + ' aria-label="Llevar después">↓ Después</button></span>' : '';
     return '<label class="card pick"><input type="checkbox" data-pick="' + o.id + '"' + (quitados.has(o.id) ? '' : ' checked') + '><span class="cb"><span class="cn">' + (ix >= 0 && lch.length > 1 ? '<span class="ordn">' + (ix + 1) + '</span>' : '') + '#' + o.num + ' ' + esc(o.nombre) + '</span><span class="cd">' + esc(o.dir) + (o.depto ? ' · ' + esc(o.depto) : '') + '</span>' + (o.nota ? '<span class="cm">' + esc(o.nota) + '</span>' : '') + mvs + '</span>' +
       '<span class="pay ' + (cobrar > 0 ? 'cobrar' : 'ok') + '">' + (cobrar > 0 ? 'Cobrar ' + money(cobrar) : 'Pagado') + '</span></label>';
-  }).join('') + (s.length || vuelta || fin ? '<button class="btn y" id="salir2"' + (chosen.length ? '' : ' disabled') + '>Sumar al recorrido (' + chosen.length + ')</button>' : '') : '';
+  }).join('') + (s.length || vuelta ? '<button class="btn y" id="salir2"' + (chosen.length ? '' : ' disabled') + '>Sumar al recorrido (' + chosen.length + ')</button>' : '') : '';
   if (!s.length && vuelta) {
     const w2 = gps === 'denied' ? '<div class="banner">Activá la ubicación de este navegador para que el local vea que volvés.</div>' : '';
     body = '<div class="scroll">' + w2 + '<div id="mapslot"></div><div class="cm">Volviendo al local. El local ve que venís y cuánto falta. Se corta solo cuando llegás.</div>' + listosHtml + rec + '</div>';
     act = '<div class="act"><button class="go" id="go">Llegué al local</button></div>';
-  } else if (!s.length && fin) {
-    body = '<div class="scroll"><div style="text-align:center;padding:28px 0 12px"><h2>¡Todo entregado!</h2><p class="muted">Avisá que volvés: el local ve cuánto falta y va armando el próximo.</p></div>' + listosHtml + rec + '</div>';
-    act = '<div class="act"><button class="go" id="vuelvo">Volviendo al local</button><button class="btn" id="fin" style="margin-top:8px;width:100%">Terminar por hoy</button></div>';
   } else if (!s.length && !listos.length) {
     body = rec ? '<div class="scroll"><div style="text-align:center;padding:28px 0 12px"><h2>Sin pedidos para repartir</h2><p class="muted">Cuando un pedido esté listo en el local aparece acá.</p></div>' + rec + '</div>' : '<div class="center"><h2>Sin pedidos para repartir</h2><p class="muted">Cuando un pedido esté listo en el local aparece acá. Elegís cuáles llevás y tocás «Salir». El GPS se prende solo.</p></div>';
   } else if (!s.length) {
@@ -820,11 +811,9 @@ function render() {
   const g = document.getElementById('go'); if (g) g.onclick = () => { const o = stops()[0]; if (o) o.llegoT ? entregado(o) : llego(o); else if (vuelta) llegueLocal(); };
   document.querySelectorAll('[data-undo]').forEach(b => b.onclick = () => volverAtras(b.dataset.undo, b.dataset.track, b.dataset.nom));
   const nl = document.getElementById('nollegue'); if (nl) nl.onclick = () => { const o = stops()[0]; if (o) noLlegue(o); };
-  const vv = document.getElementById('vuelvo'); if (vv) vv.onclick = volviendo;
-  const ff = document.getElementById('fin'); if (ff) ff.onclick = terminar;
   attachNav();
 }
-setInterval(() => { if (ME) { if (fin && Date.now() - finT > 180000) { fin = false; if (!vuelta) stopGps(); } recordarListos(); render(); } }, 15000);
+setInterval(() => { if (ME) { recordarListos(); render(); } }, 15000);
 </script>
 </body>
 </html>

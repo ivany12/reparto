@@ -6,19 +6,25 @@ firebase.initializeApp(self.FIREBASE_CONFIG);
 const messaging = firebase.messaging();
 
 // El servidor manda solo "data" (sin "notification"), así la notificación la armamos acá y controlamos vibración y reemplazo.
+// Un solo aviso por tipo en pantalla, pero SIN reemplazar en el lugar: en iPhone (Safari) una notificación con el mismo "tag"
+// reemplaza a la anterior en silencio (renotify no existe ahí), por eso "me llega pero no suena". Entonces cerramos la vieja
+// del mismo tipo y mostramos la nueva con un tag único: para el sistema es una notificación nueva y suena.
 messaging.onBackgroundMessage(payload => {
   const d = payload.data || {};
-  return self.registration.showNotification(d.title || 'Shivo\'s Reparto', {
+  const tipo = d.tag || 'sin-senal';
+  const mostrar = () => self.registration.showNotification(d.title || 'Shivo\'s Reparto', {
     body: d.body || '',
-    tag: d.tag || 'sin-senal',   // un solo aviso por tipo en pantalla: el nuevo reemplaza al anterior
-    renotify: true,              // y vuelve a vibrar
+    tag: tipo + '-' + Date.now(),
     requireInteraction: true,    // queda hasta que lo toque
     vibrate: [400, 150, 400, 150, 400, 150, 400],
     silent: false,               // con sonido del celu
     icon: 'icon-192.png',
     badge: 'icon-192.png',
-    data: { url: d.url || 'repartidor.html' }
+    data: { url: d.url || 'repartidor.html', tipo }
   });
+  return self.registration.getNotifications().then(list => {
+    list.forEach(n => { if (n.data && n.data.tipo === tipo) n.close(); });
+  }).catch(() => {}).then(mostrar);
 });
 
 self.addEventListener('notificationclick', e => {
